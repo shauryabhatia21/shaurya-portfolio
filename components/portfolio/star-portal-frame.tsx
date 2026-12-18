@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ShaderButtons } from "@designcodeio/threeui";
+import { ShaderButtons } from "@designcodeio/threeui/components/ShaderButtons";
 import "@designcodeio/threeui/style.css";
 
 export function StarPortalFrame({

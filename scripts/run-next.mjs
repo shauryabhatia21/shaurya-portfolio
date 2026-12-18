@@ -8,7 +8,8 @@ const root = path.resolve(import.meta.dirname, "..");
 const nextBin = path.join(root, "node_modules", "next", "dist", "bin", "next");
 
 let useWasm = process.env.NEXT_TEST_WASM === "1";
-if (!useWasm) {
+// Only probe MSVC SWC fallback on Windows where App Control can block native .node addons
+if (!useWasm && process.platform === "win32") {
   const nativeBinding = path.join(
     root,
     "node_modules",
@@ -18,14 +19,11 @@ if (!useWasm) {
   );
   if (fs.existsSync(nativeBinding)) {
     try {
-      // Probe if OS policy allows loading the native .node addon
       const mod = { exports: {} };
       process.dlopen(mod, nativeBinding);
     } catch {
       useWasm = true;
     }
-  } else {
-    useWasm = true;
   }
 }
 
