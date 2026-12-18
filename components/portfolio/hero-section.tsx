@@ -1,0 +1,719 @@
+"use client";
+
+import * as React from "react";
+import { motion, useMotionValue, useSpring } from "motion/react";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  FileText,
+  Layers,
+  MapPin,
+  MoveHorizontal,
+  Pause,
+  Play,
+  Sparkles,
+} from "lucide-react";
+import {
+  GitHubIcon,
+  LinkedInIcon,
+  ProjectCardArt,
+} from "@/components/portfolio/brand-icons";
+import { Magnetic } from "@/components/ui/magnetic";
+import { ShaderActionButton } from "@/components/ui/shader-action-button";
+import type { InspectableProject } from "@/components/portfolio/project-modal";
+import {
+  ENGINEERING_REPOS,
+  FEATURED_PROJECTS,
+  HERO_STATS,
+  IDENTITY,
+} from "@/lib/portfolio-data";
+import { cn } from "@/lib/utils";
+
+interface ArcCardItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  badge: string;
+  scope: string;
+  metric: string;
+  liveUrl?: string;
+  repoUrl: string;
+  inspectable: InspectableProject;
+}
+
+const ARC_PROJECT_ITEMS: ArcCardItem[] = [
+  ...FEATURED_PROJECTS.map((p) => ({
+    id: p.id,
+    title: p.shortTitle,
+    subtitle: p.category,
+    badge: p.badge,
+    scope: p.locationOrScope,
+    metric: p.cardMetric,
+    liveUrl: p.liveUrl,
+    repoUrl: p.repoUrl ?? p.liveUrl,
+    inspectable: { kind: "featured" as const, data: p },
+  })),
+  ...ENGINEERING_REPOS.slice(0, 3).map((r) => ({
+    id: r.id,
+    title: r.title,
+    subtitle: r.category,
+    badge: r.stack[0] ?? "CS Suite",
+    scope: r.stack.slice(0, 3).join(" · "),
+    metric: r.deepDive.engineeringMetrics[0] ?? "Open Source",
+    repoUrl: r.repoUrl,
+    inspectable: { kind: "repo" as const, data: r },
+  })),
+];
+
+function AnimatedStatNumber({ target }: { target: string }) {
+  const numeric = Number.parseInt(target, 10);
+  const [display, setDisplay] = React.useState(0);
+
+  React.useEffect(() => {
+    if (Number.isNaN(numeric)) return;
+    let raf = 0;
+    const start = performance.now();
+    const duration = 750;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(Math.round(eased * numeric));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [numeric]);
+
+  return <>{Number.isNaN(numeric) ? target : display}</>;
+}
+
+export function HeroSection({
+  onInspect,
+  onOpenResume,
+}: {
+  onInspect: (item: InspectableProject) => void;
+  onOpenResume?: () => void;
+}) {
+  const total = ARC_PROJECT_ITEMS.length;
+
+  // Continuous float carousel position for 1:1 mouse drag, wheel slide & momentum
+  const [targetPos, setTargetPos] = React.useState(0);
+  const [displayPos, setDisplayPos] = React.useState(0);
+  const [isDragging, setIsDragging] = React.useState(false);
+  const [autoRotate, setAutoRotate] = React.useState(true);
+  const [isPaused, setIsPaused] = React.useState(false);
+  const [cardStepX, setCardStepX] = React.useState(260);
+  const [isMobileVp, setIsMobileVp] = React.useState(false);
+
+  const posRef = React.useRef(0);
+  const targetPosRef = React.useRef(0);
+  const rafRef = React.useRef(0);
+  const wakeSpringRef = React.useRef<() => void>(() => {});
+  const isDraggingRef = React.useRef(false);
+  const dragStartClientX = React.useRef(0);
+  const dragStartPos = React.useRef(0);
+  const lastMoveClientX = React.useRef(0);
+  const lastMoveTime = React.useRef(0);
+  const velocityRef = React.useRef(0);
+  const didDragRef = React.useRef(false);
+  const stepXRef = React.useRef(260);
+
+  const rawTiltX = useMotionValue(0);
+  const rawTiltY = useMotionValue(0);
+  const stageRotateX = useSpring(rawTiltX, { stiffness: 150, damping: 22 });
+  const stageRotateY = useSpring(rawTiltY, { stiffness: 150, damping: 22 });
+
+  React.useEffect(() => {
+    const syncStep = () => {
+      const w = window.innerWidth;
+      setIsMobileVp(w < 640);
+      const nextStep = w < 640 ? 195 : w < 1024 ? 225 : 260;
+      setCardStepX(nextStep);
+      stepXRef.current = nextStep;
+    };
+    syncStep();
+    window.addEventListener("resize", syncStep);
+    return () => window.removeEventListener("resize", syncStep);
+  }, []);
+
+  // Demand-driven spring RAF loop: runs only while settling, pauses cleanly at rest
+  React.useEffect(() => {
+    const tick = () => {
+      const diff = targetPosRef.current - posRef.current;
+      if (Math.abs(diff) > 0.0005) {
+        const factor = isDraggingRef.current ? 0.42 : 0.14;
+        posRef.current += diff * factor;
+        setDisplayPos(posRef.current);
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        rafRef.current = 0;
+        if (posRef.current !== targetPosRef.current) {
+          posRef.current = targetPosRef.current;
+          setDisplayPos(posRef.current);
+        }
+      }
+    };
+
+    const wake = () => {
+      if (!rafRef.current) {
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    };
+    wakeSpringRef.current = wake;
+    wake();
+
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    };
+  }, []);
+
+  React.useEffect(() => {
+    targetPosRef.current = targetPos;
+    wakeSpringRef.current();
+  }, [targetPos]);
+
+  // Auto-orbit when idle and not dragging/hovered
+  React.useEffect(() => {
+    if (!autoRotate || isPaused || isDragging) return;
+    const timer = window.setInterval(() => {
+      setTargetPos((prev) => Math.round(prev) + 1);
+    }, 3400);
+    return () => window.clearInterval(timer);
+  }, [autoRotate, isPaused, isDragging]);
+
+  // Window-level pointer drag listeners so dragging never drops off-card
+  React.useEffect(() => {
+    const onWindowPointerMove = (e: PointerEvent) => {
+      if (!isDraggingRef.current) return;
+      const dx = e.clientX - dragStartClientX.current;
+      if (Math.abs(dx) > 6) {
+        didDragRef.current = true;
+      }
+      const now = performance.now();
+      const dt = Math.max(1, now - lastMoveTime.current);
+      const stepDx = e.clientX - lastMoveClientX.current;
+      velocityRef.current = -stepDx / stepXRef.current / (dt / 16.67);
+      lastMoveClientX.current = e.clientX;
+      lastMoveTime.current = now;
+
+      const next = dragStartPos.current - dx / stepXRef.current;
+      targetPosRef.current = next;
+      wakeSpringRef.current();
+      setTargetPos(next);
+    };
+
+    const onWindowPointerUp = () => {
+      if (!isDraggingRef.current) return;
+      isDraggingRef.current = false;
+      setIsDragging(false);
+
+      // Apply flick momentum and snap cleanly to nearest card
+      const momentum = Math.max(-2.2, Math.min(2.2, velocityRef.current * 3.5));
+      const snapped = Math.round(targetPosRef.current + momentum);
+      targetPosRef.current = snapped;
+      wakeSpringRef.current();
+      setTargetPos(snapped);
+      window.setTimeout(() => {
+        didDragRef.current = false;
+      }, 60);
+    };
+
+    window.addEventListener("pointermove", onWindowPointerMove);
+    window.addEventListener("pointerup", onWindowPointerUp);
+    window.addEventListener("pointercancel", onWindowPointerUp);
+    return () => {
+      window.removeEventListener("pointermove", onWindowPointerMove);
+      window.removeEventListener("pointerup", onWindowPointerUp);
+      window.removeEventListener("pointercancel", onWindowPointerUp);
+    };
+  }, []);
+
+  const activeIndex =
+    ((Math.round(displayPos) % total) + total) % total;
+
+  const stepBy = (delta: number) => {
+    setTargetPos((prev) => Math.round(prev) + delta);
+  };
+
+  const selectIndex = (index: number) => {
+    const curMod = ((Math.round(targetPosRef.current) % total) + total) % total;
+    let diff = index - curMod;
+    if (diff > total / 2) diff -= total;
+    if (diff < -total / 2) diff += total;
+    setTargetPos((prev) => Math.round(prev) + diff);
+  };
+
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Allow interactive buttons/links inside cards to click normally without starting drag unless dragged
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    isDraggingRef.current = true;
+    setIsDragging(true);
+    didDragRef.current = false;
+    dragStartClientX.current = e.clientX;
+    dragStartPos.current = targetPosRef.current;
+    lastMoveClientX.current = e.clientX;
+    lastMoveTime.current = performance.now();
+    velocityRef.current = 0;
+  };
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+    const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+    rawTiltY.set(nx * 11);
+    rawTiltX.set(-ny * 6.5);
+  };
+
+  const handleStagePointerLeave = () => {
+    setIsPaused(false);
+    rawTiltX.set(0);
+    rawTiltY.set(0);
+  };
+
+  // Trackpad horizontal scroll (deltaX) or Shift+Wheel slides the 3D carousel smoothly
+  const wheelSnapTimeout = React.useRef<number | null>(null);
+  const handleStageWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    const useHorizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey;
+    if (!useHorizontal) return;
+    e.preventDefault();
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    const next = targetPosRef.current + delta / 260;
+    targetPosRef.current = next;
+    setTargetPos(next);
+    if (wheelSnapTimeout.current) window.clearTimeout(wheelSnapTimeout.current);
+    wheelSnapTimeout.current = window.setTimeout(() => {
+      const snapped = Math.round(targetPosRef.current);
+      targetPosRef.current = snapped;
+      setTargetPos(snapped);
+    }, 180);
+  };
+
+  // Wheel directly on the slider track always slides cards left/right
+  const handleTrackWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (Math.abs(delta) < 2) return;
+    e.preventDefault();
+    const next = targetPosRef.current + (delta > 0 ? 1 : -1);
+    targetPosRef.current = next;
+    setTargetPos(next);
+  };
+
+  return (
+    <section
+      id="hero"
+      className="relative overflow-hidden bg-[var(--band-hero-bg)] text-[var(--band-hero-fg)] pt-4 pb-10 sm:pt-6 sm:pb-12 lg:pt-7 lg:pb-14"
+    >
+      {/* Animated AURELLO ambient citrus glows */}
+      <motion.div
+        animate={{ scale: [1, 1.12, 1], opacity: [0.22, 0.34, 0.22] }}
+        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute -top-24 left-1/4 h-[380px] w-[380px] rounded-full bg-[#ef5530]/25 blur-[120px]"
+        aria-hidden="true"
+      />
+      <motion.div
+        animate={{ scale: [1, 1.16, 1], opacity: [0.14, 0.26, 0.14] }}
+        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
+        className="pointer-events-none absolute right-0 bottom-10 h-[340px] w-[340px] rounded-full bg-[#e5a97c]/18 blur-[120px]"
+        aria-hidden="true"
+      />
+
+      <div className="relative mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
+        {/* Top Row: Left Positioning Pill + Right Stats Stack */}
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-8">
+            <motion.div
+              initial={{ y: 10 }}
+              animate={{ y: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-wrap items-center gap-2"
+            >
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef5530] px-3.5 py-1.5 font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase leading-none tracking-[0.06em] text-[#fff4d8] sm:text-xs">
+                <motion.span
+                  animate={{ rotate: [0, 18, -12, 0] }}
+                  transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                </motion.span>
+                Google STEP &amp; SWE Internships Track
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-current/25 bg-black/15 px-3.5 py-1.5 font-[family-name:var(--font-display)] text-[11px] font-medium uppercase leading-none tracking-[0.06em] sm:text-xs">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#ef5530]" />
+                Noida / Greater Noida · Hybrid &amp; On-site
+              </span>
+            </motion.div>
+
+            {/* Green Circle Text Replacement: GSAP Split-Char Kinetic Wave Reveal */}
+            <div className="mt-4 select-none">
+              <div className="overflow-hidden">
+                <h1
+                  aria-label="SHAURYA BHATIA"
+                  className="font-condensed text-[clamp(3.1rem,9.5vw,8.4rem)] uppercase tracking-[-0.025em] leading-[0.86]"
+                >
+                  {"SHAURYA BHATIA".split(" ").map((word, wIdx) => (
+                    <React.Fragment key={word}>
+                      {wIdx > 0 ? " " : null}
+                      <span className="inline-block whitespace-nowrap">
+                        {word.split("").map((ch, cIdx) => (
+                          <span
+                            key={`${word}-${cIdx}`}
+                            data-gsap-char
+                            className="inline-block will-change-transform"
+                          >
+                            {ch}
+                          </span>
+                        ))}
+                      </span>
+                    </React.Fragment>
+                  ))}
+                </h1>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-3 overflow-hidden">
+                <span
+                  data-gsap-char
+                  className="inline-block font-condensed text-[clamp(2rem,6.5vw,5.2rem)] uppercase tracking-tight leading-[0.88] text-[#ef5530]"
+                >
+                  PORTFOLIO
+                </span>
+                <motion.span
+                  initial={{ x: -12 }}
+                  animate={{ x: 0 }}
+                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                  className="max-w-md border-l-2 border-[#ef5530] pl-3 text-xs leading-snug opacity-90 sm:text-sm"
+                >
+                  {IDENTITY.headline}
+                </motion.span>
+              </div>
+            </div>
+          </div>
+
+          {/* Orange Circle Replacement: Animated Count-Up Stat Stack */}
+          <motion.div
+            initial={{ x: 18 }}
+            animate={{ x: 0 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-4 lg:pt-2"
+          >
+            <div className="rounded-2xl border border-current/20 bg-black/15 p-4 backdrop-blur-sm sm:p-5">
+              {HERO_STATS.map((stat, idx) => (
+                <div
+                  key={stat.label}
+                  className="relative flex items-baseline justify-between gap-4 py-2.5"
+                >
+                  <span className="font-condensed text-3xl tracking-tight text-[#ef5530] sm:text-4xl">
+                    <AnimatedStatNumber target={stat.value} />
+                  </span>
+                  <span className="text-right font-[family-name:var(--font-display)] text-xs font-medium uppercase tracking-[0.06em] opacity-90 sm:text-sm">
+                    {stat.label}
+                  </span>
+                  {idx !== HERO_STATS.length - 1 ? (
+                    <motion.span
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.65, delay: 0.25 + idx * 0.12 }}
+                      className="absolute right-0 bottom-0 left-0 h-px origin-left bg-current/20"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+
+        {/* White Circle Replacement: Continuous Mouse-Draggable & Wheel-Scrollable 3D Project Carousel */}
+        <div
+          className="relative mt-4 touch-pan-y select-none sm:mt-5 lg:-mt-7"
+          onMouseEnter={() => setIsPaused(true)}
+          onPointerDown={handleStagePointerDown}
+          onPointerMove={handleStagePointerMove}
+          onPointerLeave={handleStagePointerLeave}
+          onWheel={handleStageWheel}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft") stepBy(-1);
+            if (e.key === "ArrowRight") stepBy(1);
+          }}
+          tabIndex={0}
+          aria-label="3D Project Carousel — drag with mouse, swipe, or scroll horizontally"
+        >
+          <div
+            data-gsap-hero-float
+            className={cn(
+              "relative mx-auto flex h-[310px] w-full items-center justify-center sm:h-[345px] lg:h-[365px]",
+              isDragging ? "cursor-grabbing" : "cursor-grab",
+            )}
+            style={{ perspective: "1350px" }}
+          >
+            <motion.div
+              style={{
+                rotateX: stageRotateX,
+                rotateY: stageRotateY,
+                transformStyle: "preserve-3d",
+              }}
+              className="relative flex h-full w-full items-center justify-center lg:-rotate-3"
+            >
+              {ARC_PROJECT_ITEMS.map((item, idx) => {
+                let offset = (((idx - displayPos) % total) + total) % total;
+                if (offset > total / 2) offset -= total;
+
+                const absOffset = Math.abs(offset);
+                const isVisible = isMobileVp ? absOffset <= 1.65 : absOffset <= 2.45;
+                const isCenter = absOffset < 0.45;
+
+                const rotateY = isMobileVp ? offset * 18 : offset * 24;
+                const translateX = offset * cardStepX;
+                const translateZ = 90 - absOffset * 175;
+                const translateY = absOffset * 12;
+                const opacity = !isVisible
+                  ? 0
+                  : Math.max(0.25, 1 - absOffset * 0.22);
+                const scale = Math.max(0.74, 1 - absOffset * 0.1);
+
+                return (
+                  <article
+                    key={item.id}
+                    onClick={() => {
+                      if (didDragRef.current) return;
+                      if (!isCenter) {
+                        selectIndex(idx);
+                      } else {
+                        onInspect(item.inspectable);
+                      }
+                    }}
+                    style={{
+                      transform: `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+                      opacity,
+                      zIndex: Math.round(30 - absOffset * 5),
+                      pointerEvents: isVisible ? "auto" : "none",
+                      backfaceVisibility: "hidden",
+                      transformStyle: "preserve-3d",
+                    }}
+                    className={cn(
+                      "absolute w-[268px] cursor-pointer rounded-2xl border p-4 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-shadow duration-200 sm:w-[295px] sm:p-5",
+                      "bg-[#120403] text-[#fff4d8]",
+                      isCenter
+                        ? "border-[#ef5530] ring-1 ring-[#ef5530]/60"
+                        : "border-[#fff4d8]/20 hover:border-[#e5a97c]/70",
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h2 className="truncate font-[family-name:var(--font-display)] text-[17px] font-bold tracking-tight text-[#fff4d8] sm:text-xl">
+                          {item.title}
+                        </h2>
+                        <p className="font-[family-name:var(--font-display)] text-[10px] font-medium uppercase tracking-[0.08em] text-[#e5a97c]">
+                          {item.subtitle}
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-[#fff4d8] px-2 py-0.5 font-[family-name:var(--font-display)] text-[9px] font-bold uppercase tracking-[0.06em] text-[#160504] sm:px-2.5 sm:text-[10px]">
+                        {item.badge}
+                      </span>
+                    </div>
+
+                    <p className="mt-2 truncate font-[family-name:var(--font-sans)] text-[11px] text-[#fcecd3]/80">
+                      {item.scope}
+                    </p>
+
+                    <div className="mt-3">
+                      <ProjectCardArt id={item.id} />
+                    </div>
+
+                    <div className="mt-3.5 flex items-center justify-between gap-2">
+                      <ShaderActionButton
+                        variant="dark"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (didDragRef.current) return;
+                          onInspect(item.inspectable);
+                        }}
+                        className="h-9 flex-1 px-3 text-[11px]"
+                      >
+                        <Layers className="h-3.5 w-3.5" />
+                        <span>Inspect Build</span>
+                      </ShaderActionButton>
+
+                      <motion.a
+                        whileHover={{ scale: 1.08 }}
+                        whileTap={{ scale: 0.94 }}
+                        href={item.liveUrl ?? item.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => {
+                          if (didDragRef.current) e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                        aria-label={`Open ${item.title}`}
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#fff4d8] text-[#160504] transition hover:bg-[#ef5530] hover:text-[#fff4d8]"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </motion.a>
+                    </div>
+                  </article>
+                );
+              })}
+            </motion.div>
+          </div>
+
+          {/* Interactive Mouse Slide Track + Carousel Controls Bar */}
+          <div
+            onWheel={handleTrackWheel}
+            className="mt-3 flex flex-col gap-3 border-t border-current/20 pt-4"
+          >
+            {/* Dedicated Mouse-Draggable / Wheel-Scrollable Slider */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-current/20 bg-black/20 px-4 py-2.5">
+              <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-xs font-medium uppercase tracking-[0.06em] text-[#e5a97c]">
+                <motion.span
+                  animate={{ x: [-2, 2, -2] }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+                  className="inline-flex"
+                >
+                  <MoveHorizontal className="h-4 w-4 text-[#ef5530]" />
+                </motion.span>
+                <span>Drag Cards or Slide Track ({activeIndex + 1}/{total})</span>
+              </div>
+
+              <input
+                type="range"
+                min={0}
+                max={total - 1}
+                step={0.01}
+                value={((displayPos % total) + total) % total}
+                onChange={(e) => {
+                  const val = Number.parseFloat(e.target.value);
+                  setAutoRotate(false);
+                  const curMod = ((targetPosRef.current % total) + total) % total;
+                  const cycleBase = targetPosRef.current - curMod;
+                  const next = cycleBase + val;
+                  targetPosRef.current = next;
+                  wakeSpringRef.current();
+                  setTargetPos(next);
+                }}
+                onPointerUp={() => {
+                  const snapped = Math.round(targetPosRef.current);
+                  targetPosRef.current = snapped;
+                  setTargetPos(snapped);
+                }}
+                aria-label="Slide 3D project carousel"
+                className="h-2 w-full max-w-sm cursor-ew-resize accent-[#ef5530] sm:w-64"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.92 }}
+                  onClick={() => stepBy(-1)}
+                  aria-label="Previous project card"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-current/25 bg-[#120403] text-[#fff4d8] transition hover:bg-[#ef5530] cursor-pointer"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </motion.button>
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.92 }}
+                  onClick={() => stepBy(1)}
+                  aria-label="Next project card"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-current/25 bg-[#120403] text-[#fff4d8] transition hover:bg-[#ef5530] cursor-pointer"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </motion.button>
+
+                <button
+                  type="button"
+                  onClick={() => setAutoRotate((v) => !v)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-current/25 bg-[#120403] px-3.5 font-[family-name:var(--font-display)] text-xs font-medium uppercase tracking-[0.06em] text-[#fff4d8] transition hover:bg-[#ef5530] cursor-pointer"
+                >
+                  {autoRotate ? (
+                    <Pause className="h-3 w-3" />
+                  ) : (
+                    <Play className="h-3 w-3" />
+                  )}
+                  <span>{autoRotate ? "Orbiting" : "Paused"}</span>
+                </button>
+
+                <div className="ml-1 flex items-center gap-1.5">
+                  {ARC_PROJECT_ITEMS.map((item, i) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => selectIndex(i)}
+                      aria-label={`Select ${item.title}`}
+                      className={cn(
+                        "h-2 rounded-full transition-all cursor-pointer",
+                        i === activeIndex
+                          ? "w-6 bg-[#ef5530]"
+                          : "w-2 bg-current/35 hover:bg-current/60",
+                      )}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Magnetic Social Links + WebGL Star Portal CTA */}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Magnetic>
+                  <motion.a
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.97 }}
+                    href={IDENTITY.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-current/25 bg-[#120403] px-4 text-xs font-medium text-[#fff4d8] transition hover:border-[#ef5530]"
+                  >
+                    <GitHubIcon className="h-4 w-4" />
+                    <span>GitHub</span>
+                  </motion.a>
+                </Magnetic>
+
+                <Magnetic>
+                  <motion.a
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.97 }}
+                    href={IDENTITY.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-current/25 bg-[#120403] px-4 text-xs font-medium text-[#fff4d8] transition hover:border-[#ef5530]"
+                  >
+                    <LinkedInIcon className="h-4 w-4" />
+                    <span>LinkedIn</span>
+                  </motion.a>
+                </Magnetic>
+
+                {onOpenResume ? (
+                  <Magnetic>
+                    <motion.button
+                      type="button"
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.97 }}
+                      onClick={onOpenResume}
+                      className="inline-flex h-10 items-center gap-2 rounded-full border border-[#fff4d8]/35 bg-[#fff4d8] px-4 font-[family-name:var(--font-display)] text-xs font-bold text-[#160504] transition hover:bg-[#ef5530] hover:text-[#fff4d8] cursor-pointer"
+                    >
+                      <FileText className="h-4 w-4" />
+                      <span>Resume / CV</span>
+                    </motion.button>
+                  </Magnetic>
+                ) : null}
+
+                <Magnetic strength={0.22}>
+                  <ShaderActionButton
+                    href="#directory"
+                    variant="dark"
+                    useWebGL
+                    className="h-11 px-6 text-xs shadow-xl"
+                  >
+                    <span>Explore All 12 Builds</span>
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </ShaderActionButton>
+                </Magnetic>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

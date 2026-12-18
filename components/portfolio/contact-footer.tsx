@@ -1,0 +1,391 @@
+"use client";
+
+import * as React from "react";
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
+import {
+  ArrowRight,
+  ArrowUp,
+  Check,
+  Copy,
+  FileText,
+  Mail,
+  MapPin,
+  Send,
+} from "lucide-react";
+import {
+  GitHubIcon,
+  LinkedInIcon,
+  TechLogoMark,
+} from "@/components/portfolio/brand-icons";
+import { StarPortalFrame } from "@/components/portfolio/star-portal-frame";
+import { Magnetic } from "@/components/ui/magnetic";
+import { ShaderActionButton } from "@/components/ui/shader-action-button";
+import { IDENTITY } from "@/lib/portfolio-data";
+
+export function ContactFooterSection({
+  onOpenResume,
+}: {
+  onOpenResume?: () => void;
+}) {
+  const [copied, setCopied] = React.useState(false);
+  const [senderName, setSenderName] = React.useState("");
+  const [noteText, setNoteText] = React.useState("");
+  const [noteCopied, setNoteCopied] = React.useState(false);
+  const [hideFloatingCta, setHideFloatingCta] = React.useState(false);
+  const footerRef = React.useRef<HTMLElement>(null);
+  const { scrollYProgress: footerProgress } = useScroll({
+    target: footerRef,
+    offset: ["start end", "end end"],
+  });
+  const wordmarkScale = useTransform(footerProgress, [0, 1], [0.92, 1]);
+
+  React.useEffect(() => {
+    const el = footerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setHideFloatingCta(entry.isIntersecting),
+      { threshold: 0.15 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(IDENTITY.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${IDENTITY.email}`;
+    }
+  };
+
+  const handleOpenComposeMail = (e: React.FormEvent) => {
+    e.preventDefault();
+    const subject = encodeURIComponent(
+      `Portfolio Inquiry from ${senderName.trim() || "Recruiter / Collaborator"}`,
+    );
+    const body = encodeURIComponent(
+      noteText.trim() ||
+        "Hi Shaurya,\n\nI reviewed your portfolio and would like to connect regarding software engineering internship opportunities.",
+    );
+    window.location.href = `mailto:${IDENTITY.email}?subject=${subject}&body=${body}`;
+  };
+
+  const handleCopyPitch = async () => {
+    const formatted = `To: ${IDENTITY.email}\nFrom: ${senderName.trim() || "Recruiter"}\nMessage: ${noteText.trim() || "Interested in connecting with Shaurya Bhatia."}`;
+    try {
+      await navigator.clipboard.writeText(formatted);
+      setNoteCopied(true);
+      window.setTimeout(() => setNoteCopied(false), 2200);
+    } catch {
+      handleCopy();
+    }
+  };
+
+  return (
+    <footer
+      ref={footerRef}
+      id="contact"
+      className="slant-band-reverse relative overflow-hidden bg-[var(--band-footer-bg)] text-[var(--band-footer-fg)] pt-16 pb-12 sm:pt-24"
+    >
+      <div className="mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
+        {/* ARCA "SHOW Us" Split Layout + Contact CTAs */}
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+          <div className="relative lg:col-span-6">
+            <div className="relative inline-block">
+              <h2 className="font-condensed text-[clamp(4rem,13vw,10.5rem)] uppercase tracking-tight leading-[0.82] text-[#fff4d8]">
+                CONNECT
+              </h2>
+              <motion.span
+                initial={{ opacity: 0, scale: 0.7, rotate: -10 }}
+                whileInView={{ opacity: 1, scale: 1, rotate: -3 }}
+                animate={{ y: [0, -5, 0] }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{
+                  y: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+                  scale: { type: "spring", stiffness: 220, damping: 16 },
+                }}
+                className="font-script-accent absolute top-2 right-4 text-4xl font-bold text-[#ef5530] sm:text-6xl"
+              >
+                Now
+              </motion.span>
+            </div>
+
+            {/* Circular Founder Lockup + Tech Tiles */}
+            <div className="mt-5 inline-flex items-center gap-3.5 rounded-full border border-[#fff4d8]/20 bg-[#120403]/85 py-1.5 pr-4 pl-1.5 shadow-lg">
+              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-[#ef5530]">
+                <img
+                  src="/images/shaurya-avatar.jpg"
+                  alt="Shaurya Bhatia"
+                  width={96}
+                  height={96}
+                  className="h-full w-full rounded-full object-cover object-center"
+                />
+              </div>
+              <div>
+                <div className="font-[family-name:var(--font-display)] text-sm font-bold text-[#fff4d8]">
+                  {IDENTITY.name}
+                </div>
+                <div className="font-[family-name:var(--font-display)] text-[11px] font-medium text-[#e5a97c]">
+                  B.Tech CSE Core ’30 · Bennett University
+                </div>
+              </div>
+            </div>
+
+            {/* Overlapping square tech tiles just like ARCA SHOW Us */}
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              {["python", "cpp", "sql", "typescript", "threejs", "verilog"].map(
+                (id, idx) => (
+                  <motion.div
+                    key={id}
+                    initial={{ opacity: 0, y: 18, rotate: idx % 2 === 0 ? -4 : 4 }}
+                    whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+                    whileHover={{ y: -5, scale: 1.08 }}
+                    viewport={{ once: true, amount: 0.25 }}
+                    transition={{ type: "spring", stiffness: 220, damping: 18, delay: idx * 0.05 }}
+                    className="flex h-14 w-14 items-center justify-center rounded-xl border border-[#fff4d8]/25 bg-[#120403] p-2.5 shadow-lg"
+                  >
+                    <TechLogoMark id={id} className="h-9 w-9" />
+                  </motion.div>
+                ),
+              )}
+            </div>
+
+            <div className="mt-6 max-w-md space-y-3">
+              <StarPortalFrame />
+              {onOpenResume ? (
+                <button
+                  type="button"
+                  onClick={onOpenResume}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#fff4d8]/25 bg-[#120403] px-4 py-2.5 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.06em] text-[#fff4d8] transition hover:border-[#ef5530] hover:bg-[#ef5530] cursor-pointer"
+                >
+                  <FileText className="h-4 w-4" />
+                  <span>Open Printable ATS Resume (PDF)</span>
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="space-y-5 lg:col-span-6 lg:border-l lg:border-[#fff4d8]/20 lg:pl-10">
+            <p className="font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.14em] text-[#e5a97c]">
+              Open to Google STEP, SWE Internships &amp; Collaborations
+            </p>
+            <p className="max-w-xl text-base leading-relaxed text-[#fcecd3]/90 sm:text-lg">
+              Ready to contribute to software systems, interactive web/3D products, AI/data workflows, and hardware-aware CS teams across Noida, Greater Noida, or hybrid setups.
+            </p>
+
+            <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-xs font-medium text-[#e5a97c]">
+              <MapPin className="h-4 w-4 text-[#ef5530]" />
+              <span>{IDENTITY.location}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="flex w-full items-center justify-between rounded-2xl border border-[#fff4d8]/25 bg-[#120403] px-5 py-4 text-left transition hover:border-[#ef5530] cursor-pointer"
+            >
+              <div>
+                <div className="font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[#e5a97c]">
+                  Primary Email (Click to Copy)
+                </div>
+                <div className="mt-0.5 font-mono text-sm font-semibold text-[#fff4d8] sm:text-base">
+                  {IDENTITY.email}
+                </div>
+              </div>
+              {copied ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-3 py-1 font-[family-name:var(--font-display)] text-xs font-bold text-[#fff4d8]">
+                  <Check className="h-3.5 w-3.5" />
+                  Copied
+                </span>
+              ) : (
+                <Copy className="h-4 w-4 text-[#e5a97c]" />
+              )}
+            </button>
+
+            {/* Client-side Quick Recruiter / Collaborator Message Composer */}
+            <form
+              onSubmit={handleOpenComposeMail}
+              className="space-y-2.5 rounded-2xl border border-[#fff4d8]/20 bg-[#120403]/90 p-4"
+            >
+              <div className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#e5a97c]">
+                Quick Note to Shaurya
+              </div>
+              <input
+                type="text"
+                value={senderName}
+                onChange={(e) => setSenderName(e.target.value)}
+                placeholder="Your name / company or role"
+                aria-label="Your name or company"
+                className="w-full rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3.5 py-2 text-xs text-[#fff4d8] placeholder:text-[#fcecd3]/45 focus:border-[#ef5530] focus:outline-none"
+              />
+              <textarea
+                rows={2}
+                value={noteText}
+                onChange={(e) => setNoteText(e.target.value)}
+                placeholder="Write a brief internship / project note..."
+                aria-label="Message note"
+                className="w-full resize-none rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3.5 py-2 text-xs text-[#fff4d8] placeholder:text-[#fcecd3]/45 focus:border-[#ef5530] focus:outline-none"
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="submit"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#ef5530] px-4 font-[family-name:var(--font-display)] text-xs font-bold text-[#fff4d8] transition hover:bg-[#ff6944] cursor-pointer"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  <span>Compose Email</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyPitch}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#fff4d8]/25 bg-transparent px-4 font-[family-name:var(--font-display)] text-xs font-semibold text-[#fcecd3] transition hover:border-[#ef5530] cursor-pointer"
+                >
+                  {noteCopied ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-[#ef5530]" />
+                      <span>Note Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>Copy Formatted Note</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <Magnetic className="w-full" strength={0.2}>
+                <ShaderActionButton
+                  href={`mailto:${IDENTITY.email}`}
+                  variant="cream"
+                  useWebGL
+                  className="h-12 w-full px-4 text-xs"
+                >
+                  <Mail className="h-4 w-4" />
+                  <span>Send Email</span>
+                </ShaderActionButton>
+              </Magnetic>
+
+              <Magnetic className="w-full" strength={0.2}>
+                <ShaderActionButton
+                  href={IDENTITY.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="dark"
+                  className="h-12 w-full px-4 text-xs"
+                >
+                  <GitHubIcon className="h-4 w-4" />
+                  <span>GitHub</span>
+                </ShaderActionButton>
+              </Magnetic>
+
+              <Magnetic className="w-full" strength={0.2}>
+                <ShaderActionButton
+                  href={IDENTITY.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="dark"
+                  className="h-12 w-full px-4 text-xs"
+                >
+                  <LinkedInIcon className="h-4 w-4" />
+                  <span>LinkedIn</span>
+                </ShaderActionButton>
+              </Magnetic>
+            </div>
+          </div>
+        </div>
+
+        {/* Giant AURELLO-Style Full-Width Cream Wordmark */}
+        <div className="mt-14 border-t border-[#fff4d8]/20 pt-8 text-center">
+          <p className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e5a97c]">
+            SOFTWARE SYSTEMS · 3D WEBGL · AI &amp; DATA · VERILOG RTL
+          </p>
+          <motion.div
+            style={{ scale: wordmarkScale }}
+            className="mt-2 font-condensed text-[clamp(3.2rem,14vw,12rem)] uppercase tracking-[-0.02em] leading-[0.84] text-[#fff4d8] select-none"
+          >
+            SHAURYA BHATIA
+          </motion.div>
+        </div>
+
+        {/* Bottom Architectural Metadata + BACK TO TOP Circle (AURELLO + ARCA Footer) */}
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-[#fff4d8]/20 pt-6 font-[family-name:var(--font-display)] text-xs text-[#fcecd3]/85 md:flex-row">
+          <div>
+            <div>2026 © {IDENTITY.name}</div>
+            <div className="text-[11px] text-[#e5a97c]">
+              {IDENTITY.email} · Bennett University CSE Core ’30
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-5 uppercase">
+            <a href="#about" className="hover:text-[#ef5530]">
+              About
+            </a>
+            <a href="#stack" className="hover:text-[#ef5530]">
+              Stack
+            </a>
+            <a href="#credentials" className="hover:text-[#ef5530]">
+              Certs
+            </a>
+            <a href="#directory" className="hover:text-[#ef5530]">
+              Projects
+            </a>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <a
+              href={IDENTITY.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#fff4d8]/25 bg-[#120403] text-[#fff4d8] transition hover:bg-[#ef5530]"
+            >
+              <GitHubIcon className="h-4 w-4" />
+            </a>
+            <a
+              href={IDENTITY.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#fff4d8]/25 bg-[#120403] text-[#fff4d8] transition hover:bg-[#ef5530]"
+            >
+              <LinkedInIcon className="h-4 w-4" />
+            </a>
+            <Magnetic strength={0.3}>
+              <a
+                href="#hero"
+                className="group inline-flex items-center gap-2 pl-2 font-semibold text-[#fff4d8] hover:text-[#ef5530]"
+              >
+                <span>BACK TO TOP</span>
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#fff4d8]/40 transition-transform duration-300 group-hover:-translate-y-1 group-hover:border-[#ef5530]">
+                  <ArrowUp className="h-4 w-4" />
+                </span>
+              </a>
+            </Magnetic>
+          </div>
+        </div>
+      </div>
+
+      {/* Subtle Floating Quick Action like ARCA's bottom-right "Get a Pass" box on lg+, hides over footer */}
+      <AnimatePresence>
+        {!hideFloatingCta ? (
+          <motion.a
+            key="floating-dir-cta"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 18 }}
+            whileHover={{ y: -3, scale: 1.03 }}
+            transition={{ type: "spring", stiffness: 260, damping: 22 }}
+            href="#directory"
+            className="fixed right-4 bottom-4 z-30 hidden items-center gap-3 rounded-xl border border-[#fff4d8]/30 bg-[#120403]/95 px-4 py-2.5 font-[family-name:var(--font-display)] text-xs font-semibold text-[#fff4d8] shadow-2xl backdrop-blur-md transition-colors hover:bg-[#ef5530] xl:inline-flex"
+          >
+            <span>Browse Directory</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </motion.a>
+        ) : null}
+      </AnimatePresence>
+    </footer>
+  );
+}

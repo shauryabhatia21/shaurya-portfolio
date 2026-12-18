@@ -1,0 +1,206 @@
+"use client";
+
+import * as React from "react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  CheckCircle2,
+  Cpu,
+  ExternalLink,
+  Layers,
+  ShieldCheck,
+  X,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { GitHubIcon, ProjectLivePreview } from "@/components/portfolio/brand-icons";
+import type { EngineeringRepo, FeaturedProject } from "@/lib/portfolio-data";
+
+export type InspectableProject =
+  | { kind: "featured"; data: FeaturedProject }
+  | { kind: "repo"; data: EngineeringRepo };
+
+export function ProjectDeepDiveModal({
+  item,
+  onClose,
+}: {
+  item: InspectableProject | null;
+  onClose: () => void;
+}) {
+  React.useEffect(() => {
+    if (!item) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [item, onClose]);
+
+  return (
+    <AnimatePresence>
+      {item ? (
+        <motion.div
+          key="project-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-md sm:items-center sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="deep-dive-title"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 28, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 18, scale: 0.97 }}
+            transition={{ type: "spring", damping: 28, stiffness: 320 }}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[90svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border-2 border-[#ef5530]/60 bg-[#120403] p-6 text-[#fff4d8] shadow-2xl sm:rounded-3xl sm:p-8"
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-[#fff4d8]/15 pb-5">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="coral">{item.data.category}</Badge>
+                  {item.kind === "featured" ? (
+                    <Badge variant="cream">{item.data.badge}</Badge>
+                  ) : (
+                    <Badge variant="peach">Repository Deep-Dive</Badge>
+                  )}
+                </div>
+                <h3
+                  id="deep-dive-title"
+                  className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight sm:text-3xl"
+                >
+                  {item.data.title}
+                </h3>
+                {item.kind === "featured" ? (
+                  <p className="mt-1 text-sm text-[#e5a97c]">
+                    {item.data.subtitle}
+                  </p>
+                ) : null}
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close deep-dive dialog"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#fff4d8]/25 bg-[#731e17] text-[#fff4d8] transition hover:bg-[#ef5530] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-6 space-y-6">
+              {item.kind === "featured" ? (
+                <ProjectLivePreview
+                  id={item.data.id}
+                  title={item.data.title}
+                  heightClass="h-44 sm:h-56"
+                />
+              ) : null}
+
+              <div className="rounded-2xl border border-[#fff4d8]/15 bg-[#731e17]/40 p-4 sm:p-5">
+                <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.08em] text-[#ef5530]">
+                  <Cpu className="h-4 w-4" />
+                  <span>Engineering Role</span>
+                </div>
+                <p className="mt-2 text-sm font-medium sm:text-base">
+                  {item.data.deepDive.role}
+                </p>
+              </div>
+
+              <div>
+                <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.08em] text-[#e5a97c]">
+                  <Layers className="h-4 w-4" />
+                  <span>System Architecture</span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-[#fcecd3]/90 sm:text-base">
+                  {item.data.deepDive.architecture}
+                </p>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl border border-[#fff4d8]/15 bg-[#1e0806] p-4">
+                  <p className="font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.08em] text-[#e5a97c]">
+                    Technical Highlights
+                  </p>
+                  <ul className="mt-3 space-y-2 text-sm text-[#fcecd3]/90">
+                    {item.data.deepDive.engineeringMetrics.map((metric) => (
+                      <li key={metric} className="flex items-start gap-2">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#ef5530]" />
+                        <span>{metric}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-2xl border border-[#fff4d8]/15 bg-[#1e0806] p-4">
+                  <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.08em] text-[#fff4d8]">
+                    <ShieldCheck className="h-4 w-4 text-[#ef5530]" />
+                    <span>Testing &amp; Verification</span>
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-[#fcecd3]/90">
+                    {item.data.deepDive.verification}
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <p className="font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.08em] text-[#e5a97c]">
+                  Stack &amp; APIs
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {item.data.stack.map((tech) => (
+                    <Badge key={tech} variant="default">
+                      {tech}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#fff4d8]/15 pt-5">
+              <div className="flex flex-wrap gap-3">
+                {item.kind === "featured" ? (
+                  <a
+                    href={item.data.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center gap-2 rounded-full bg-[#fff4d8] px-5 text-xs font-bold uppercase tracking-wider text-[#160504] transition hover:bg-[#ef5530] hover:text-[#fff4d8]"
+                  >
+                    <span>Open Live App</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                ) : null}
+
+                {item.kind === "repo" || item.data.repoUrl ? (
+                  <a
+                    href={item.data.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-[#fff4d8]/25 bg-[#731e17] px-5 text-xs font-medium uppercase tracking-wider text-[#fff4d8] transition hover:bg-[#ef5530]"
+                  >
+                    <GitHubIcon className="h-3.5 w-3.5" />
+                    <span>View Repository</span>
+                  </a>
+                ) : null}
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.08em] text-[#e5a97c] hover:text-[#fff4d8] cursor-pointer"
+              >
+                Close [Esc]
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
+}
