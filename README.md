@@ -1,6 +1,13 @@
 # Shaurya Bhatia — Developer Portfolio
 
+[![Live Website](https://img.shields.io/badge/Live%20Website-Open%20Portfolio-EF5530?style=for-the-badge&logo=vercel&logoColor=white)](https://shaurya-portfolio10.vercel.app/)
+[![GitHub Repo](https://img.shields.io/badge/GitHub-shaurya--portfolio-731E17?style=for-the-badge&logo=github&logoColor=white)](https://github.com/shauryabhatia21/shaurya-portfolio)
+
+🌐 **Live Website:** [https://shaurya-portfolio10.vercel.app/](https://shaurya-portfolio10.vercel.app/)
+
 Personal engineering portfolio for **Shaurya Bhatia** (B.Tech CSE Core ’30 @ Bennett University), showcasing end-to-end software systems, interactive Three.js / WebGL applications, AI & data projects, SQL suites, and Verilog/RISC-V digital design foundations.
+
+> Designed with a Cream & Burgundy AURELLO theme, default `980px` desktop-proportion layout across phone & laptop, Scroll-Spy Top Command Bar, draggable 3D project carousel & tech marquee, project deep-dive modal, and printable 1-page ATS Resume PDF.
 
 ## Tech Stack
 
