@@ -153,10 +153,10 @@ export function AboutAndStackSections({
 
               {/* Big Circular Instagram-DP Style Portrait */}
               <motion.div
-                initial={{ opacity: 0, scale: 0.88, y: 18 }}
+                initial={{ opacity: 1, scale: 0.94, y: 12 }}
                 whileInView={{ opacity: 1, scale: 1, y: 0 }}
                 whileHover={{ scale: 1.04 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{ type: "spring", stiffness: 220, damping: 20 }}
                 className="relative z-20 flex flex-col items-center"
               >
@@ -285,9 +285,9 @@ export function AboutAndStackSections({
             <div className="lg:col-span-7">
               <div className="overflow-hidden">
                 <motion.div
-                  initial={{ y: 40, opacity: 0 }}
+                  initial={{ y: 18, opacity: 1 }}
                   whileInView={{ y: 0, opacity: 1 }}
-                  viewport={{ once: true, amount: 0.25 }}
+                  viewport={{ once: true, amount: 0.05 }}
                   transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
                   className="flex items-start gap-2"
                 >
@@ -313,9 +313,9 @@ export function AboutAndStackSections({
               </div>
 
               <motion.div
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 1, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{ duration: 0.55, delay: 0.1 }}
                 className="mt-6 border-t border-current/25 pt-5"
               >
@@ -340,9 +340,9 @@ export function AboutAndStackSections({
                 {EDUCATION.map((edu, idx) => (
                   <motion.div
                     key={edu.id}
-                    initial={{ opacity: 0, y: 24 }}
+                    initial={{ opacity: 1, y: 14 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
+                    viewport={{ once: true, amount: 0.05 }}
                     transition={{
                       type: "spring",
                       stiffness: 210,
@@ -428,9 +428,9 @@ export function AboutAndStackSections({
                     target="_blank"
                     rel="noopener noreferrer"
                     initial={{
-                      opacity: 0,
-                      y: 22,
-                      rotate: idx % 2 === 0 ? -2 : 2,
+                      opacity: 1,
+                      y: 12,
+                      rotate: idx % 2 === 0 ? -1.5 : 1.5,
                     }}
                     whileInView={{
                       opacity: 1,
@@ -439,7 +439,7 @@ export function AboutAndStackSections({
                     }}
                     whileHover={{ y: -7, rotate: 0, scale: 1.03 }}
                     whileTap={{ scale: 0.98 }}
-                    viewport={{ once: true, amount: 0.2 }}
+                    viewport={{ once: true, amount: 0.05 }}
                     transition={{
                       type: "spring",
                       stiffness: 220,
@@ -469,9 +469,9 @@ export function AboutAndStackSections({
 
               <div className="grid gap-6 border-t border-current/25 pt-6 sm:grid-cols-2 lg:col-span-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
                 <motion.div
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ opacity: 1, y: 10 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
+                  viewport={{ once: true, amount: 0.05 }}
                   transition={{ duration: 0.45 }}
                 >
                   <p className="font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.08em] text-[#731e17]">
@@ -482,9 +482,9 @@ export function AboutAndStackSections({
                   </p>
                 </motion.div>
                 <motion.div
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ opacity: 1, y: 10 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
+                  viewport={{ once: true, amount: 0.05 }}
                   transition={{ duration: 0.45, delay: 0.1 }}
                 >
                   <p className="font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.08em] text-[#731e17]">
@@ -589,9 +589,9 @@ export function AboutAndStackSections({
             <div className="lg:col-span-5">
               <div className="overflow-hidden">
                 <motion.div
-                  initial={{ y: 36, opacity: 0 }}
+                  initial={{ y: 18, opacity: 1 }}
                   whileInView={{ y: 0, opacity: 1 }}
-                  viewport={{ once: true, amount: 0.25 }}
+                  viewport={{ once: true, amount: 0.05 }}
                   transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                   className="flex items-start gap-2"
                 >
@@ -651,10 +651,10 @@ export function AboutAndStackSections({
                 {ACHIEVEMENTS.map((item, idx) => (
                   <motion.article
                     key={item.id}
-                    initial={{ opacity: 0, y: 28, scale: 0.94 }}
+                    initial={{ opacity: 1, y: 14, scale: 0.97 }}
                     whileInView={{ opacity: 1, y: 0, scale: 1 }}
                     whileHover={{ y: -6, scale: 1.02 }}
-                    viewport={{ once: true, amount: 0.2 }}
+                    viewport={{ once: true, amount: 0.05 }}
                     transition={{
                       type: "spring",
                       stiffness: 210,

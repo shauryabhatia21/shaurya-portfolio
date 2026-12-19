@@ -118,6 +118,7 @@ export function ShaderActionButton(props: ShaderActionButtonProps) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const hostRef = React.useRef<HTMLElement>(null);
   const hoverTargetRef = React.useRef(0);
+  const [webglReady, setWebglReady] = React.useState(false);
 
   React.useEffect(() => {
     if (!useWebGL) return undefined;
@@ -207,9 +208,14 @@ export function ShaderActionButton(props: ShaderActionButtonProps) {
         gl.uniform1f(uLight, variant === "cream" ? 1 : 0);
         gl.uniform2f(uSize, width, height);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        if (!markedReady) {
+          markedReady = true;
+          setWebglReady(true);
+        }
       }
       raf = requestAnimationFrame(render);
     };
+    let markedReady = false;
     raf = requestAnimationFrame(render);
 
     return () => {
@@ -224,11 +230,11 @@ export function ShaderActionButton(props: ShaderActionButtonProps) {
   }, [useWebGL, variant]);
 
   const baseClasses = cn(
-    "star-portal-pill group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full border font-mono text-xs font-semibold uppercase tracking-wider transition-all duration-300 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef5530]",
+    "star-portal-pill group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full border font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.06em] transition-all duration-300 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef5530]",
     variant === "cream"
       ? "star-portal-pill--cream border-[#fff4d8]/80 text-[#160504]"
       : "star-portal-pill--dark border-[#fff4d8]/30 text-[#fff4d8]",
-    useWebGL ? "bg-transparent" : "",
+    webglReady ? "bg-transparent" : "",
     className,
   );
 

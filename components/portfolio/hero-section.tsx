@@ -69,17 +69,20 @@ const ARC_PROJECT_ITEMS: ArcCardItem[] = [
 
 function AnimatedStatNumber({ target }: { target: string }) {
   const numeric = Number.parseInt(target, 10);
-  const [display, setDisplay] = React.useState(0);
+  const [display, setDisplay] = React.useState(
+    Number.isNaN(numeric) ? 0 : numeric,
+  );
 
   React.useEffect(() => {
-    if (Number.isNaN(numeric)) return;
+    if (Number.isNaN(numeric) || numeric <= 1) return;
     let raf = 0;
     const start = performance.now();
-    const duration = 750;
+    const duration = 650;
+    const startVal = Math.max(1, Math.floor(numeric * 0.4));
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      setDisplay(Math.round(eased * numeric));
+      setDisplay(Math.round(startVal + eased * (numeric - startVal)));
       if (t < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);

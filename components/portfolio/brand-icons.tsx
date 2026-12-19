@@ -312,7 +312,6 @@ export function ProjectLivePreview({
       <img
         src={src}
         alt={`${title} live application interface preview`}
-        loading="lazy"
         className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover/img:scale-105"
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#120403]/70 via-transparent to-transparent" />

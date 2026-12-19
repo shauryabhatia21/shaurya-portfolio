@@ -98,10 +98,10 @@ export function ContactFooterSection({
                 CONNECT
               </h2>
               <motion.span
-                initial={{ opacity: 0, scale: 0.7, rotate: -10 }}
+                initial={{ opacity: 1, scale: 0.9, rotate: -6 }}
                 whileInView={{ opacity: 1, scale: 1, rotate: -3 }}
                 animate={{ y: [0, -5, 0] }}
-                viewport={{ once: true, amount: 0.3 }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{
                   y: { duration: 3, repeat: Infinity, ease: "easeInOut" },
                   scale: { type: "spring", stiffness: 220, damping: 16 },
@@ -139,10 +139,10 @@ export function ContactFooterSection({
                 (id, idx) => (
                   <motion.div
                     key={id}
-                    initial={{ opacity: 0, y: 18, rotate: idx % 2 === 0 ? -4 : 4 }}
+                    initial={{ opacity: 1, y: 10, rotate: idx % 2 === 0 ? -3 : 3 }}
                     whileInView={{ opacity: 1, y: 0, rotate: 0 }}
                     whileHover={{ y: -5, scale: 1.08 }}
-                    viewport={{ once: true, amount: 0.25 }}
+                    viewport={{ once: true, amount: 0.05 }}
                     transition={{ type: "spring", stiffness: 220, damping: 18, delay: idx * 0.05 }}
                     className="flex h-14 w-14 items-center justify-center rounded-xl border border-[#fff4d8]/25 bg-[#120403] p-2.5 shadow-lg"
                   >

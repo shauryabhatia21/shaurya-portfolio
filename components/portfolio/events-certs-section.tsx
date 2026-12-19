@@ -73,9 +73,9 @@ export function EventsAndCredentialsSection() {
                   x: idx < 2 ? fanOuterLeft : fanOuterRight,
                 }}
                 initial={{
-                  opacity: 0,
-                  y: 32,
-                  rotate: idx % 2 === 0 ? -4 : 4,
+                  opacity: 1,
+                  y: 14,
+                  rotate: idx % 2 === 0 ? -2 : 2,
                 }}
                 whileInView={{
                   opacity: 1,
@@ -83,7 +83,7 @@ export function EventsAndCredentialsSection() {
                   rotate: idx % 2 === 0 ? -1 : 1,
                 }}
                 whileHover={{ y: -9, rotate: 0, scale: 1.025 }}
-                viewport={{ once: true, amount: 0.15 }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{
                   type: "spring",
                   stiffness: 205,
@@ -176,10 +176,10 @@ export function EventsAndCredentialsSection() {
             {HACKATHONS_EVENTS.map((event, idx) => (
               <motion.article
                 key={event.id}
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 1, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 whileHover={{ y: -5, scale: 1.01 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{
                   type: "spring",
                   stiffness: 200,

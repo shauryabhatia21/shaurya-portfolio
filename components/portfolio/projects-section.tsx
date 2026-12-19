@@ -69,9 +69,9 @@ export function ProjectsDirectoryAndSkills({
           </p>
           <div className="relative mt-2 flex flex-wrap items-baseline gap-3">
             <motion.span
-              initial={{ opacity: 0, x: -24, rotate: -8 }}
+              initial={{ opacity: 1, x: -12, rotate: -4 }}
               whileInView={{ opacity: 1, x: 0, rotate: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
+              viewport={{ once: true, amount: 0.05 }}
               transition={{ type: "spring", stiffness: 220, damping: 20 }}
               className="font-script-accent text-4xl font-bold text-[#ef5530] sm:text-6xl"
             >
@@ -169,8 +169,8 @@ export function ProjectsDirectoryAndSkills({
                     <motion.article
                       key={repo.id}
                       layout
-                      initial={{ opacity: 0, scale: 0.97 }}
-                      animate={{ opacity: 1, scale: 1 }}
+                      initial={{ opacity: 1, y: 10 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.97 }}
                       transition={{ duration: 0.25 }}
                       whileHover={{ y: -5, scale: 1.01 }}
@@ -317,9 +317,9 @@ export function ProjectsDirectoryAndSkills({
             {SKILL_GROUPS.map((group, idx) => (
               <motion.div
                 key={group.id}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 1, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{ duration: 0.35, delay: idx * 0.05 }}
                 className="rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-6 text-[#fff4d8]"
               >
@@ -366,7 +366,7 @@ function FeaturedProjectCard({
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 1, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
       whileHover={{ y: -6 }}
