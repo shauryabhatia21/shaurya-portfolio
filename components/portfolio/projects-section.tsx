@@ -132,7 +132,7 @@ export function ProjectsDirectoryAndSkills({
         {/* Featured Live Applications Grid */}
         {visibleFeatured.length > 0 ? (
           <div className="mt-12">
-            <h3 className="mb-5 flex items-center gap-2 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.12em] text-[#e5a97c]">
+            <h3 className="mb-5 flex items-center gap-2 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.12em] opacity-85">
               <Sparkles className="h-4 w-4 text-[#ef5530]" />
               <span>Featured Live Deployed Projects ({visibleFeatured.length})</span>
             </h3>
@@ -155,7 +155,7 @@ export function ProjectsDirectoryAndSkills({
         {/* Engineering Suites & Core CS Repositories */}
         {visibleRepos.length > 0 ? (
           <div className="mt-14">
-            <h3 className="mb-5 flex items-center gap-2 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.12em] text-[#e5a97c]">
+            <h3 className="mb-5 flex items-center gap-2 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.12em] opacity-85">
               <FolderGit2 className="h-4 w-4 text-[#ef5530]" />
               <span>
                 Engineering Suites, AI, Games &amp; Core CS Repositories ({visibleRepos.length})

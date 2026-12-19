@@ -61,7 +61,7 @@ export const viewport: Viewport = {
   width: 980,
   // Clear Next.js default initialScale=1 so phones shrink-to-fit the 980px desktop layout
   initialScale: undefined,
-  themeColor: "#731e17",
+  themeColor: "#fff4d8",
 };
 
 const PERSON_JSON_LD = {
@@ -86,7 +86,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="theme-cream" suppressHydrationWarning>
       <body className="min-h-screen antialiased selection:bg-[#ef5530] selection:text-[#fff4d8]">
         <script
           type="application/ld+json"

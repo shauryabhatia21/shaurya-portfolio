@@ -24,7 +24,7 @@ const INSPECT_LABEL_MAP: Record<string, string> = {
 };
 
 export function PortfolioShell() {
-  const [isCreamMode, setIsCreamMode] = React.useState(false);
+  const [isCreamMode, setIsCreamMode] = React.useState(true);
   const [inspected, setInspected] = React.useState<InspectableProject | null>(
     null,
   );
@@ -32,16 +32,16 @@ export function PortfolioShell() {
 
   React.useEffect(() => {
     try {
-      const saved = window.localStorage.getItem("sb-aurello-theme");
-      if (saved === "cream") {
-        setIsCreamMode(true);
-        document.documentElement.classList.add("theme-cream");
-      } else {
+      const saved = window.localStorage.getItem("sb-aurello-theme-v2");
+      if (saved === "burgundy") {
         setIsCreamMode(false);
         document.documentElement.classList.remove("theme-cream");
+      } else {
+        setIsCreamMode(true);
+        document.documentElement.classList.add("theme-cream");
       }
     } catch {
-      document.documentElement.classList.remove("theme-cream");
+      document.documentElement.classList.add("theme-cream");
     }
   }, []);
 
@@ -51,7 +51,7 @@ export function PortfolioShell() {
       document.documentElement.classList.toggle("theme-cream", next);
       try {
         window.localStorage.setItem(
-          "sb-aurello-theme",
+          "sb-aurello-theme-v2",
           next ? "cream" : "burgundy",
         );
       } catch {

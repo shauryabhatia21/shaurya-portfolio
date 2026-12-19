@@ -568,8 +568,8 @@ export function HeroSection({
             className="mt-3 flex flex-col gap-3 border-t border-current/20 pt-4"
           >
             {/* Dedicated Mouse-Draggable / Wheel-Scrollable Slider */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-current/20 bg-black/20 px-4 py-2.5">
-              <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-xs font-medium uppercase tracking-[0.06em] text-[#e5a97c]">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-current/25 bg-[#120403] px-4 py-2.5 text-[#fff4d8] shadow-md">
+              <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-xs font-medium uppercase tracking-[0.06em] text-[#fcecd3]">
                 <motion.span
                   animate={{ x: [-2, 2, -2] }}
                   transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
@@ -695,7 +695,7 @@ export function HeroSection({
                       whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.97 }}
                       onClick={onOpenResume}
-                      className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-[#fff4d8]/35 bg-[#fff4d8] px-2.5 font-[family-name:var(--font-display)] text-[10px] font-bold text-[#160504] transition hover:bg-[#ef5530] hover:text-[#fff4d8] sm:h-10 sm:gap-2 sm:px-4 sm:text-xs cursor-pointer"
+                      className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-[#160504]/25 bg-[#fff4d8] px-2.5 font-[family-name:var(--font-display)] text-[10px] font-bold text-[#160504] shadow-sm transition hover:bg-[#ef5530] hover:text-[#fff4d8] sm:h-10 sm:gap-2 sm:px-4 sm:text-xs cursor-pointer"
                     >
                       <FileText className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
                       <span className="sm:hidden">Resume</span>
