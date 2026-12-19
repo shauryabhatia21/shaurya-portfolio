@@ -165,14 +165,19 @@ export function ProjectsDirectoryAndSkills({
             {majorRepos.length > 0 ? (
               <motion.div layout className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                 <AnimatePresence mode="popLayout">
-                  {majorRepos.map((repo) => (
+                  {majorRepos.map((repo, idx) => (
                     <motion.article
                       key={repo.id}
                       layout
-                      initial={{ opacity: 1, y: 10 }}
+                      initial={{ opacity: 1, y: 12, scale: 0.98 }}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.97 }}
-                      transition={{ duration: 0.25 }}
+                      exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 240,
+                        damping: 22,
+                        delay: Math.min(idx, 5) * 0.045,
+                      }}
                       whileHover={{ y: -5, scale: 1.01 }}
                       className="group flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] shadow-xl transition hover:border-[#ef5530] sm:p-5"
                     >
@@ -366,11 +371,16 @@ function FeaturedProjectCard({
   return (
     <motion.article
       layout
-      initial={{ opacity: 1, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.97 }}
+      initial={{ opacity: 1, y: 14, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.96, y: 8 }}
       whileHover={{ y: -6 }}
-      transition={{ type: "spring", stiffness: 210, damping: 22, delay: index * 0.05 }}
+      transition={{
+        type: "spring",
+        stiffness: 220,
+        damping: 22,
+        delay: Math.min(index, 5) * 0.045,
+      }}
       className="flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#fff4d8]/20 bg-[#120403] text-[#fff4d8] shadow-2xl transition-colors hover:border-[#ef5530]"
     >
       <div className="p-3.5 pb-2.5 sm:p-5 sm:pb-3.5">

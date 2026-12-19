@@ -60,21 +60,22 @@ export function SmoothScrollAndGsap({
     window.addEventListener("sb-scroll-to", onCustomScroll);
 
     // 2. GSAP ScrollTrigger choreography inside cleanup-safe context
+    let removeMarqueeListeners: (() => void) | undefined;
     const ctx = gsap.context(() => {
-      // Split-character kinetic wave on Hero display wordmark
+      // Split-character kinetic rise on Hero display wordmark (opacity stays >=0.92 to avoid SSR flash)
       const chars = gsap.utils.toArray<HTMLElement>("[data-gsap-char]");
       if (chars.length > 0) {
         gsap.fromTo(
           chars,
-          { yPercent: 110, skewY: 6, opacity: 0 },
+          { yPercent: 56, skewY: 3, opacity: 0.92 },
           {
             yPercent: 0,
             skewY: 0,
             opacity: 1,
-            duration: 0.85,
-            stagger: 0.026,
+            duration: 0.72,
+            stagger: 0.022,
             ease: "power4.out",
-            clearProps: "transform",
+            clearProps: "transform,opacity",
           },
         );
       }
@@ -93,19 +94,67 @@ export function SmoothScrollAndGsap({
         });
       }
 
-      // Scroll-velocity-reactive horizontal logo marquee (Photo 3 replacement)
+      // Scroll-velocity-reactive + pointer-draggable horizontal Tech Logo Marquee
       const marqueeTrack = document.querySelector<HTMLElement>(
         "[data-gsap-marquee]",
       );
+      const marqueeViewport = marqueeTrack?.parentElement ?? null;
       let marqueeTween: gsap.core.Tween | null = null;
       let marqueeHovered = false;
+      let marqueeDragging = false;
+      let dragStartX = 0;
+      let dragStartProgress = 0;
+      let dragMoved = false;
+
       const onMarqueeEnter = () => {
         marqueeHovered = true;
         marqueeTween?.pause();
       };
       const onMarqueeLeave = () => {
         marqueeHovered = false;
-        marqueeTween?.resume();
+        if (!marqueeDragging) marqueeTween?.resume();
+      };
+
+      const stopClickOnce = (ev: MouseEvent) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
+
+      const onMarqueePointerDown = (e: PointerEvent) => {
+        if (!marqueeTrack || !marqueeTween) return;
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        marqueeDragging = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+        dragStartProgress = marqueeTween.progress();
+        marqueeTween.pause();
+      };
+
+      const onWindowPointerMove = (e: PointerEvent) => {
+        if (!marqueeDragging || !marqueeTrack || !marqueeTween) return;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 6) dragMoved = true;
+        const halfWidth = Math.max(240, marqueeTrack.scrollWidth / 2);
+        marqueeTween.progress(
+          gsap.utils.wrap(0, 1, dragStartProgress - dx / halfWidth),
+        );
+      };
+
+      const onWindowPointerUp = () => {
+        if (!marqueeDragging) return;
+        marqueeDragging = false;
+        if (dragMoved && marqueeViewport) {
+          marqueeViewport.addEventListener("click", stopClickOnce, {
+            capture: true,
+            once: true,
+          });
+          window.setTimeout(() => {
+            marqueeViewport.removeEventListener("click", stopClickOnce, {
+              capture: true,
+            });
+          }, 80);
+        }
+        if (!marqueeHovered) marqueeTween?.resume();
       };
 
       if (marqueeTrack) {
@@ -117,6 +166,10 @@ export function SmoothScrollAndGsap({
         });
         marqueeTrack.addEventListener("pointerenter", onMarqueeEnter);
         marqueeTrack.addEventListener("pointerleave", onMarqueeLeave);
+        marqueeViewport?.addEventListener("pointerdown", onMarqueePointerDown);
+        window.addEventListener("pointermove", onWindowPointerMove);
+        window.addEventListener("pointerup", onWindowPointerUp);
+        window.addEventListener("pointercancel", onWindowPointerUp);
 
         const velocityClamp = gsap.utils.clamp(-4.5, 4.5);
         ScrollTrigger.create({
@@ -124,7 +177,7 @@ export function SmoothScrollAndGsap({
           start: "top top",
           end: "bottom bottom",
           onUpdate: (self) => {
-            if (marqueeHovered || !marqueeTween) return;
+            if (marqueeHovered || marqueeDragging || !marqueeTween) return;
             const boost = velocityClamp(self.getVelocity() / 420);
             const targetScale = boost >= 0 ? 1 + boost : -1 + boost;
             gsap.to(marqueeTween, {
@@ -132,7 +185,7 @@ export function SmoothScrollAndGsap({
               duration: 0.35,
               overwrite: true,
               onComplete: () => {
-                if (!marqueeHovered && marqueeTween) {
+                if (!marqueeHovered && !marqueeDragging && marqueeTween) {
                   gsap.to(marqueeTween, {
                     timeScale: 1,
                     duration: 0.9,
@@ -143,45 +196,19 @@ export function SmoothScrollAndGsap({
             });
           },
         });
+
+        removeMarqueeListeners = () => {
+          marqueeTrack.removeEventListener("pointerenter", onMarqueeEnter);
+          marqueeTrack.removeEventListener("pointerleave", onMarqueeLeave);
+          marqueeViewport?.removeEventListener(
+            "pointerdown",
+            onMarqueePointerDown,
+          );
+          window.removeEventListener("pointermove", onWindowPointerMove);
+          window.removeEventListener("pointerup", onWindowPointerUp);
+          window.removeEventListener("pointercancel", onWindowPointerUp);
+        };
       }
-
-      // Scrubbed scroll rotation on About burgundy ring & Milestones coral X
-      gsap.utils.toArray<HTMLElement>("[data-gsap-spin]").forEach((el) => {
-        const deg = Number(el.dataset.gsapSpin || 45);
-        gsap.fromTo(
-          el,
-          { rotation: -deg * 0.5 },
-          {
-            rotation: deg,
-            ease: "none",
-            scrollTrigger: {
-              trigger: el.closest("section") ?? el,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1.1,
-            },
-          },
-        );
-      });
-
-      // Opposing horizontal scrubbed drift on giant ARCA headlines
-      gsap.utils.toArray<HTMLElement>("[data-gsap-drift]").forEach((el) => {
-        const amount = Number(el.dataset.gsapDrift || 24);
-        gsap.fromTo(
-          el,
-          { x: -amount },
-          {
-            x: amount,
-            ease: "none",
-            scrollTrigger: {
-              trigger: el.closest("section") ?? el,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1,
-            },
-          },
-        );
-      });
 
       // Scroll progress hairline at viewport top
       const progressBar = document.querySelector<HTMLElement>(
@@ -243,19 +270,12 @@ export function SmoothScrollAndGsap({
           ease: "sine.inOut",
         });
       });
-
-      // Store cleanup listeners for marquee
-      return () => {
-        if (marqueeTrack) {
-          marqueeTrack.removeEventListener("pointerenter", onMarqueeEnter);
-          marqueeTrack.removeEventListener("pointerleave", onMarqueeLeave);
-        }
-      };
     });
 
     return () => {
       document.removeEventListener("click", onAnchorClick);
       window.removeEventListener("sb-scroll-to", onCustomScroll);
+      removeMarqueeListeners?.();
       ctx.revert();
       gsap.ticker.remove(tick);
       lenis.destroy();

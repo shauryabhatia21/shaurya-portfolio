@@ -96,16 +96,21 @@ export function AboutAndStackSections({
   };
 
   const handlePassPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
     const r = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
-    const ny = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
-    passRawY.set(nx * 14);
-    passRawX.set(-ny * 14);
+    const px = (e.clientX - r.left) / Math.max(1, r.width);
+    const py = (e.clientY - r.top) / Math.max(1, r.height);
+    passRawY.set((px - 0.5) * 14);
+    passRawX.set(-(py - 0.5) * 14);
+    e.currentTarget.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
+    e.currentTarget.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
+    e.currentTarget.dataset.glare = "1";
   };
 
-  const handlePassPointerLeave = () => {
+  const handlePassPointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
     passRawX.set(0);
     passRawY.set(0);
+    e.currentTarget.dataset.glare = "0";
   };
 
   return (
@@ -202,8 +207,9 @@ export function AboutAndStackSections({
                 onPointerLeave={handlePassPointerLeave}
                 whileHover={{ scale: 1.025 }}
                 transition={{ type: "spring", stiffness: 220, damping: 20 }}
-                className="relative z-10 w-full max-w-[360px] rounded-3xl border-2 border-[#160504] bg-[#120403] p-5 text-[#fff4d8] shadow-[14px_16px_0px_#731e17] sm:p-6"
+                className="relative z-10 w-full max-w-[360px] overflow-hidden rounded-3xl border-2 border-[#160504] bg-[#120403] p-5 text-[#fff4d8] shadow-[14px_16px_0px_#731e17] sm:p-6"
               >
+                <div className="holo-card-glare" aria-hidden="true" />
                 <div className="flex items-center justify-between border-b border-[#fff4d8]/15 pb-3">
                   <span className="font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.16em] text-[#e5a97c]">
                     DEVELOPER PASS · ’30
@@ -558,9 +564,9 @@ export function AboutAndStackSections({
           </div>
         </div>
 
-        {/* Photo 3 Exact Replacement: GSAP Scroll-Velocity Responsive Tech Logo Strip */}
+        {/* Photo 3 Exact Replacement: GSAP Scroll-Velocity & Draggable Tech Logo Strip */}
         <div className="relative border-t border-current/25 bg-[#731e17] pt-7 pb-16 sm:pb-20">
-          <div className="overflow-hidden">
+          <div className="touch-pan-y select-none overflow-hidden cursor-grab active:cursor-grabbing">
             <div
               data-gsap-marquee
               className="flex w-max items-stretch gap-3.5 px-4 will-change-transform sm:gap-4"

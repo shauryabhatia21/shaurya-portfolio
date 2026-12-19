@@ -102,9 +102,10 @@ export function HeroSection({
 }) {
   const total = ARC_PROJECT_ITEMS.length;
 
-  // Continuous float carousel position for 1:1 mouse drag, wheel slide & momentum
+  // Continuous float carousel position + velocity banking for 1:1 mouse drag, wheel slide & momentum
   const [targetPos, setTargetPos] = React.useState(0);
-  const [displayPos, setDisplayPos] = React.useState(0);
+  const [springView, setSpringView] = React.useState({ pos: 0, vel: 0 });
+  const displayPos = springView.pos;
   const [isDragging, setIsDragging] = React.useState(false);
   const [autoRotate, setAutoRotate] = React.useState(true);
   const [isPaused, setIsPaused] = React.useState(false);
@@ -148,15 +149,20 @@ export function HeroSection({
       const diff = targetPosRef.current - posRef.current;
       if (Math.abs(diff) > 0.0005) {
         const factor = isDraggingRef.current ? 0.42 : 0.14;
-        posRef.current += diff * factor;
-        setDisplayPos(posRef.current);
+        const delta = diff * factor;
+        posRef.current += delta;
+        setSpringView({ pos: posRef.current, vel: delta });
         rafRef.current = requestAnimationFrame(tick);
       } else {
         rafRef.current = 0;
         if (posRef.current !== targetPosRef.current) {
           posRef.current = targetPosRef.current;
-          setDisplayPos(posRef.current);
         }
+        setSpringView((prev) =>
+          prev.pos === posRef.current && prev.vel === 0
+            ? prev
+            : { pos: posRef.current, vel: 0 },
+        );
       }
     };
 
@@ -402,7 +408,7 @@ export function HeroSection({
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="col-span-5 pt-0.5 sm:col-span-4 lg:pt-2"
           >
-            <div className="rounded-xl border border-current/20 bg-black/15 p-2.5 backdrop-blur-sm sm:rounded-2xl sm:p-5">
+            <div className="rounded-xl border border-[var(--hero-stats-border)] bg-[var(--hero-stats-bg)] p-2.5 text-[var(--hero-stats-fg)] shadow-xl backdrop-blur-sm sm:rounded-2xl sm:p-5">
               {HERO_STATS.map((stat, idx) => (
                 <div
                   key={stat.label}
@@ -478,10 +484,25 @@ export function HeroSection({
                   ? 0
                   : Math.max(0.25, 1 - absOffset * 0.22);
                 const scale = Math.max(0.72, 1 - absOffset * 0.11);
+                const rotateZ = isVisible
+                  ? Math.max(-3.6, Math.min(3.6, springView.vel * 16))
+                  : 0;
 
                 return (
                   <article
                     key={item.id}
+                    onPointerMove={(e) => {
+                      if (!isCenter || e.pointerType !== "mouse") return;
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const gx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+                      const gy = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+                      e.currentTarget.style.setProperty("--gx", `${gx.toFixed(1)}%`);
+                      e.currentTarget.style.setProperty("--gy", `${gy.toFixed(1)}%`);
+                      e.currentTarget.dataset.glare = "1";
+                    }}
+                    onPointerLeave={(e) => {
+                      e.currentTarget.dataset.glare = "0";
+                    }}
                     onClick={() => {
                       if (didDragRef.current) return;
                       if (!isCenter) {
@@ -491,20 +512,21 @@ export function HeroSection({
                       }
                     }}
                     style={{
-                      transform: `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+                      transform: `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) rotateZ(${rotateZ.toFixed(2)}deg) scale(${scale})`,
                       opacity,
                       zIndex: Math.round(30 - absOffset * 5),
                       pointerEvents: isVisible ? "auto" : "none",
                       backfaceVisibility: "hidden",
                     }}
                     className={cn(
-                      "absolute w-[178px] cursor-pointer rounded-2xl border p-3 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-shadow duration-200 sm:w-[295px] sm:p-5",
+                      "absolute w-[178px] cursor-pointer overflow-hidden rounded-2xl border p-3 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-shadow duration-200 sm:w-[295px] sm:p-5",
                       "bg-[#120403] text-[#fff4d8]",
                       isCenter
                         ? "border-[#ef5530] ring-1 ring-[#ef5530]/60"
                         : "border-[#fff4d8]/20 hover:border-[#e5a97c]/70",
                     )}
                   >
+                    <div className="holo-card-glare" aria-hidden="true" />
                     <div className="flex items-start justify-between gap-1.5 sm:gap-2">
                       <div className="min-w-0">
                         <h2 className="truncate font-[family-name:var(--font-display)] text-[12.5px] font-bold tracking-tight text-[#fff4d8] sm:text-xl">

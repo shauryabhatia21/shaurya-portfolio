@@ -38,6 +38,9 @@
   --band-footer-fg: var(--au-cream);
   --card-surface: var(--au-espresso);
   --card-surface-fg: var(--au-cream);
+  --hero-stats-bg: rgba(18, 4, 3, 0.58);
+  --hero-stats-fg: var(--au-cream);
+  --hero-stats-border: rgba(255, 244, 216, 0.24);
   --hairline: rgba(255, 244, 216, 0.24);
   --hairline-dark: rgba(22, 5, 4, 0.22);
 }
@@ -57,6 +60,9 @@ html.theme-cream {
   --band-directory-fg: var(--au-espresso);
   --band-footer-bg: var(--au-burgundy);
   --band-footer-fg: var(--au-cream);
+  --hero-stats-bg: #120403;
+  --hero-stats-fg: var(--au-cream);
+  --hero-stats-border: rgba(22, 5, 4, 0.35);
   --hairline: rgba(115, 30, 23, 0.22);
 }
 
@@ -296,6 +302,36 @@ body {
 .atd-modern__cta.portfolio-command-bar__cta:hover svg {
   background: #fff4d8;
   color: #160504;
+}
+
+.atd-modern__cta.portfolio-command-bar__cta[data-active-cta="true"] {
+  background: linear-gradient(180deg, #ef5530, #e64b27);
+  color: #fff4d8;
+  box-shadow: 0 0 0 2px rgba(255, 244, 216, 0.55), 0 12px 26px -10px rgba(239, 85, 48, 0.85);
+}
+
+.atd-modern__cta.portfolio-command-bar__cta[data-active-cta="true"] svg {
+  background: #fff4d8;
+  color: #160504;
+}
+
+/* Specular Holo Glare overlay for interactive 3D cards & Developer Pass */
+.holo-card-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    300px circle at var(--gx, 50%) var(--gy, 35%),
+    rgba(255, 244, 216, 0.2),
+    rgba(239, 85, 48, 0.12) 38%,
+    transparent 70%
+  );
+  transition: opacity 220ms ease;
+}
+
+[data-glare="1"] > .holo-card-glare {
+  opacity: 1;
 }
 
 @media (min-width: 768px) and (max-width: 1099px) {

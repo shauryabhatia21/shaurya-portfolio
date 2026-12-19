@@ -104,11 +104,55 @@ export function Navbar({
 
   const dockRef = React.useRef<HTMLElement>(null);
   const optionsRef = React.useRef(COMMAND_BAR_CONFIG);
+  const manualNavUntilRef = React.useRef(0);
 
   React.useEffect(() => {
     const root = dockRef.current;
     if (!root) return undefined;
     return createTopDockController(root, () => optionsRef.current);
+  }, []);
+
+  // Scroll-Spy: sync active Command Bar indicator as visitor scrolls sections
+  React.useEffect(() => {
+    const sectionOrder = [
+      "about",
+      "stack",
+      "milestones",
+      "credentials",
+      "directory",
+      "contact",
+    ];
+    let raf = 0;
+
+    const updateActive = () => {
+      raf = 0;
+      if (performance.now() < manualNavUntilRef.current) return;
+      if (window.scrollY < 140) {
+        setActive("about");
+        return;
+      }
+      const triggerY = window.innerHeight * 0.36;
+      let current = "about";
+      for (const id of sectionOrder) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= triggerY) {
+          current = id;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(updateActive);
+    };
+
+    updateActive();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
   }, []);
 
   const handleCopyEmail = async () => {
@@ -127,6 +171,7 @@ export function Navbar({
   };
 
   const navigateTo = (id: string, href: string) => {
+    manualNavUntilRef.current = performance.now() + 850;
     setActive(id);
     setMobileOpen(false);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -254,6 +299,7 @@ export function Navbar({
               <button
                 className="atd-modern__cta portfolio-command-bar__cta"
                 type="button"
+                data-active-cta={active === "contact" ? "true" : "false"}
                 onClick={() => navigateTo("contact", "#contact")}
               >
                 <span>Hire / Connect</span>
