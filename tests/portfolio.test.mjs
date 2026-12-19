@@ -186,4 +186,12 @@ assert.deepEqual(
   ],
 );
 
+assert.equal(
+  IDENTITY.instagram,
+  "https://www.instagram.com/shxuryaa.xo?fqnt=MTVodHplcHl5bmc2bg==",
+);
+assert.ok(heroSrc.includes("IDENTITY.instagram"));
+assert.ok(stackSrc.includes("IDENTITY.instagram"));
+assert.ok(read("components/portfolio/contact-footer.tsx").includes("IDENTITY.instagram"));
+
 console.log("All ARCA + AURELLO portfolio structure, logos, filtering, and data integrity tests passed!");

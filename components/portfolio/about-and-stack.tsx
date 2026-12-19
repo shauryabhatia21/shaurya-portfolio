@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import {
   GitHubIcon,
+  InstagramIcon,
   LinkedInIcon,
   TechLogoMark,
 } from "@/components/portfolio/brand-icons";
@@ -238,24 +239,33 @@ export function AboutAndStackSections({
                   <span>{IDENTITY.location}</span>
                 </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-2">
+                <div className="mt-4 grid grid-cols-3 gap-1.5 sm:gap-2">
                   <a
                     href={IDENTITY.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#fff4d8]/20 bg-[#731e17]/70 px-3 py-2 font-[family-name:var(--font-display)] text-xs font-medium transition hover:bg-[#ef5530]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#fff4d8]/20 bg-[#731e17]/70 px-2 py-2 font-[family-name:var(--font-display)] text-[11px] font-medium transition hover:bg-[#ef5530] sm:text-xs"
                   >
-                    <GitHubIcon className="h-3.5 w-3.5" />
+                    <GitHubIcon className="h-3.5 w-3.5 shrink-0" />
                     <span>GitHub</span>
                   </a>
                   <a
                     href={IDENTITY.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#fff4d8]/20 bg-[#731e17]/70 px-3 py-2 font-[family-name:var(--font-display)] text-xs font-medium transition hover:bg-[#ef5530]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#fff4d8]/20 bg-[#731e17]/70 px-2 py-2 font-[family-name:var(--font-display)] text-[11px] font-medium transition hover:bg-[#ef5530] sm:text-xs"
                   >
-                    <LinkedInIcon className="h-3.5 w-3.5" />
+                    <LinkedInIcon className="h-3.5 w-3.5 shrink-0" />
                     <span>LinkedIn</span>
+                  </a>
+                  <a
+                    href={IDENTITY.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#fff4d8]/20 bg-[#731e17]/70 px-2 py-2 font-[family-name:var(--font-display)] text-[11px] font-medium transition hover:bg-[#ef5530] sm:text-xs"
+                  >
+                    <InstagramIcon className="h-3.5 w-3.5 shrink-0" />
+                    <span>Instagram</span>
                   </a>
                 </div>
 

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import {
   GitHubIcon,
+  InstagramIcon,
   LinkedInIcon,
   ProjectCardArt,
 } from "@/components/portfolio/brand-icons";
@@ -685,6 +686,21 @@ export function HeroSection({
                   >
                     <LinkedInIcon className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
                     <span>LinkedIn</span>
+                  </motion.a>
+                </Magnetic>
+
+                <Magnetic className="shrink-0">
+                  <motion.a
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.97 }}
+                    href={IDENTITY.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition hover:border-[#ef5530] sm:h-10 sm:gap-2 sm:px-4 sm:text-xs"
+                  >
+                    <InstagramIcon className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
+                    <span className="sm:hidden">Insta</span>
+                    <span className="hidden sm:inline">Instagram</span>
                   </motion.a>
                 </Magnetic>
 

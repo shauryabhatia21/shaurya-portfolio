@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import {
   GitHubIcon,
+  InstagramIcon,
   LinkedInIcon,
   TechLogoMark,
 } from "@/components/portfolio/brand-icons";
@@ -462,13 +463,13 @@ export function ContactFooterSection({
             </form>
 
             {/* Primary Contact CTA Row: ALWAYS single row on phone, tablet & desktop */}
-            <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
+            <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
               <Magnetic className="w-full" strength={0.2}>
                 <ShaderActionButton
                   href={`mailto:${IDENTITY.email}`}
                   variant="cream"
                   useWebGL
-                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] sm:h-12 sm:px-4 sm:text-xs"
+                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] sm:h-12 sm:px-3 sm:text-xs"
                 >
                   <Mail className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
                   <span>Send Email</span>
@@ -481,7 +482,7 @@ export function ContactFooterSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   variant="dark"
-                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] sm:h-12 sm:px-4 sm:text-xs"
+                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] sm:h-12 sm:px-3 sm:text-xs"
                 >
                   <GitHubIcon className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
                   <span>GitHub</span>
@@ -494,10 +495,23 @@ export function ContactFooterSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   variant="dark"
-                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] sm:h-12 sm:px-4 sm:text-xs"
+                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] sm:h-12 sm:px-3 sm:text-xs"
                 >
                   <LinkedInIcon className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
                   <span>LinkedIn</span>
+                </ShaderActionButton>
+              </Magnetic>
+
+              <Magnetic className="w-full" strength={0.2}>
+                <ShaderActionButton
+                  href={IDENTITY.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="dark"
+                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] sm:h-12 sm:px-3 sm:text-xs"
+                >
+                  <InstagramIcon className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
+                  <span>Instagram</span>
                 </ShaderActionButton>
               </Magnetic>
             </div>
@@ -559,6 +573,15 @@ export function ContactFooterSection({
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#fff4d8]/25 bg-[#120403] text-[#fff4d8] transition hover:bg-[#ef5530]"
             >
               <LinkedInIcon className="h-4 w-4" />
+            </a>
+            <a
+              href={IDENTITY.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#fff4d8]/25 bg-[#120403] text-[#fff4d8] transition hover:bg-[#ef5530]"
+            >
+              <InstagramIcon className="h-4 w-4" />
             </a>
             <Magnetic strength={0.3}>
               <a

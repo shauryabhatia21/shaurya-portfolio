@@ -99,6 +99,7 @@ export const IDENTITY = {
   github: "https://github.com/shauryabhatia21",
   githubHandle: "github.com/shauryabhatia21",
   linkedin: "https://www.linkedin.com/in/shaurya-bhatia-47a64a42b",
+  instagram: "https://www.instagram.com/shxuryaa.xo?fqnt=MTVodHplcHl5bmc2bg==",
 } as const;
 
 export const HERO_STATS = [

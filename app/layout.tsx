@@ -77,6 +77,7 @@ const PERSON_JSON_LD = {
   sameAs: [
     "https://github.com/shauryabhatia21",
     "https://www.linkedin.com/in/shaurya-bhatia-47a64a42b",
+    "https://www.instagram.com/shxuryaa.xo?fqnt=MTVodHplcHl5bmc2bg==",
   ],
 };
 
