@@ -658,60 +658,62 @@ export function HeroSection({
                 </div>
               </div>
 
-              {/* Magnetic Social Links + WebGL Star Portal CTA */}
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Magnetic>
+              {/* Magnetic Social Links + WebGL Star Portal CTA (always single row) */}
+              <div className="flex flex-nowrap items-center justify-between gap-1.5 sm:justify-start sm:gap-2.5">
+                <Magnetic className="shrink-0">
                   <motion.a
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.97 }}
                     href={IDENTITY.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-2 rounded-full border border-current/25 bg-[#120403] px-4 text-xs font-medium text-[#fff4d8] transition hover:border-[#ef5530]"
+                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition hover:border-[#ef5530] sm:h-10 sm:gap-2 sm:px-4 sm:text-xs"
                   >
-                    <GitHubIcon className="h-4 w-4" />
+                    <GitHubIcon className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
                     <span>GitHub</span>
                   </motion.a>
                 </Magnetic>
 
-                <Magnetic>
+                <Magnetic className="shrink-0">
                   <motion.a
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.97 }}
                     href={IDENTITY.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-2 rounded-full border border-current/25 bg-[#120403] px-4 text-xs font-medium text-[#fff4d8] transition hover:border-[#ef5530]"
+                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition hover:border-[#ef5530] sm:h-10 sm:gap-2 sm:px-4 sm:text-xs"
                   >
-                    <LinkedInIcon className="h-4 w-4" />
+                    <LinkedInIcon className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
                     <span>LinkedIn</span>
                   </motion.a>
                 </Magnetic>
 
                 {onOpenResume ? (
-                  <Magnetic>
+                  <Magnetic className="shrink-0">
                     <motion.button
                       type="button"
                       whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.97 }}
                       onClick={onOpenResume}
-                      className="inline-flex h-10 items-center gap-2 rounded-full border border-[#fff4d8]/35 bg-[#fff4d8] px-4 font-[family-name:var(--font-display)] text-xs font-bold text-[#160504] transition hover:bg-[#ef5530] hover:text-[#fff4d8] cursor-pointer"
+                      className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-[#fff4d8]/35 bg-[#fff4d8] px-2.5 font-[family-name:var(--font-display)] text-[10px] font-bold text-[#160504] transition hover:bg-[#ef5530] hover:text-[#fff4d8] sm:h-10 sm:gap-2 sm:px-4 sm:text-xs cursor-pointer"
                     >
-                      <FileText className="h-4 w-4" />
-                      <span>Resume / CV</span>
+                      <FileText className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
+                      <span className="sm:hidden">Resume</span>
+                      <span className="hidden sm:inline">Resume / CV</span>
                     </motion.button>
                   </Magnetic>
                 ) : null}
 
-                <Magnetic strength={0.22}>
+                <Magnetic className="shrink-0" strength={0.22}>
                   <ShaderActionButton
                     href="#directory"
                     variant="dark"
                     useWebGL
-                    className="h-11 px-6 text-xs shadow-xl"
+                    className="h-8 whitespace-nowrap px-2.5 text-[10px] shadow-xl sm:h-11 sm:px-6 sm:text-xs"
                   >
-                    <span>Explore All 12 Builds</span>
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    <span className="sm:hidden">12 Builds</span>
+                    <span className="hidden sm:inline">Explore All 12 Builds</span>
+                    <ArrowRight className="h-3 w-3 shrink-0 transition-transform group-hover:translate-x-1 sm:h-4 sm:w-4" />
                   </ShaderActionButton>
                 </Magnetic>
               </div>

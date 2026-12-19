@@ -204,29 +204,31 @@ export function SmoothScrollAndGsap({
         );
       }
 
-      // Cascading ScrollTrigger.batch entrance without downward snap on enter
+      // Cascading ScrollTrigger.batch entrance on cards (safe y offset, triggers on scroll either way)
       const batchTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-pop]");
       if (batchTargets.length > 0) {
         const belowFold = batchTargets.filter(
-          (el) => el.getBoundingClientRect().top > window.innerHeight * 0.92,
+          (el) => el.getBoundingClientRect().top > window.innerHeight * 0.96,
         );
         if (belowFold.length > 0) {
-          gsap.set(belowFold, { y: 20, scale: 0.96, opacity: 0.85 });
+          gsap.set(belowFold, { y: 12, scale: 0.98, opacity: 0.92 });
         }
+        const revealBatch = (batch: Element[]) => {
+          gsap.to(batch, {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.42,
+            stagger: 0.04,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        };
         ScrollTrigger.batch(batchTargets, {
-          start: "top 92%",
+          start: "top 98%",
           once: true,
-          onEnter: (batch) => {
-            gsap.to(batch, {
-              y: 0,
-              scale: 1,
-              opacity: 1,
-              duration: 0.58,
-              stagger: 0.06,
-              ease: "power3.out",
-              clearProps: "transform,opacity",
-            });
-          },
+          onEnter: revealBatch,
+          onEnterBack: revealBatch,
         });
       }
 

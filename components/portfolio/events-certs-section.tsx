@@ -91,13 +91,13 @@ export function EventsAndCredentialsSection() {
                   delay: idx * 0.08,
                 }}
                 className={cn(
-                  "flex flex-col justify-between rounded-2xl border-2 border-[#160504] bg-[#fff4d8] p-3 text-[#160504] shadow-[5px_7px_0px_#731e17] sm:p-5 sm:shadow-[8px_10px_0px_#731e17]",
+                  "flex flex-col justify-between rounded-2xl border-2 border-[#160504] bg-[#fff4d8] p-2.5 text-[#160504] shadow-[5px_7px_0px_#731e17] sm:p-4 sm:shadow-[8px_10px_0px_#731e17]",
                 )}
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#731e17] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[#fff4d8]">
-                      <BadgeCheck className="h-3 w-3 text-[#e5a97c]" />
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#731e17] px-2 py-0.5 font-[family-name:var(--font-display)] text-[8.5px] font-semibold uppercase tracking-[0.05em] text-[#fff4d8] sm:px-2.5 sm:text-[10px]">
+                      <BadgeCheck className="h-2.5 w-2.5 text-[#e5a97c] sm:h-3 sm:w-3" />
                       {cert.issued}
                     </span>
 
@@ -109,24 +109,24 @@ export function EventsAndCredentialsSection() {
                           handleCopyCredential(cert.id, cert.credentialId!)
                         }
                         title="Copy Credential ID"
-                        className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#160504]/25 bg-[#fcecd3] px-2 py-0.5 font-mono text-[9px] font-bold text-[#160504] transition hover:border-[#ef5530] sm:px-2.5 sm:text-[10px] cursor-pointer"
+                        className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#160504]/25 bg-[#fcecd3] px-1.5 py-0.5 font-mono text-[8.5px] font-bold text-[#160504] transition hover:border-[#ef5530] sm:px-2.5 sm:text-[10px] cursor-pointer"
                       >
                         <span className="truncate">
                           {cert.credentialLabel}: {cert.credentialId}
                         </span>
                         {copiedId === cert.id ? (
-                          <Check className="h-3 w-3 shrink-0 text-[#731e17]" />
+                          <Check className="h-2.5 w-2.5 shrink-0 text-[#731e17] sm:h-3 sm:w-3" />
                         ) : (
-                          <Copy className="h-3 w-3 shrink-0 opacity-60" />
+                          <Copy className="h-2.5 w-2.5 shrink-0 opacity-60 sm:h-3 sm:w-3" />
                         )}
                       </motion.button>
                     ) : null}
                   </div>
 
-                  <h3 className="mt-3 font-[family-name:var(--font-display)] text-sm font-bold tracking-tight sm:mt-4 sm:text-lg">
+                  <h3 className="mt-2 font-[family-name:var(--font-display)] text-[13px] leading-tight font-bold tracking-tight sm:mt-3 sm:text-base">
                     {cert.title}
                   </h3>
-                  <p className="mt-1 text-[11px] font-bold text-[#731e17] sm:text-xs">
+                  <p className="mt-0.5 text-[10px] leading-snug font-bold text-[#731e17] sm:text-xs">
                     {cert.issuer}
                     {cert.issuerDetail ? (
                       <span className="font-normal text-[#160504]/75">
@@ -135,20 +135,20 @@ export function EventsAndCredentialsSection() {
                       </span>
                     ) : null}
                   </p>
-                  <p className="mt-2 text-[11px] leading-relaxed opacity-85 sm:mt-2.5 sm:text-sm">
+                  <p className="mt-1.5 text-[10.5px] leading-[1.35] opacity-85 sm:mt-2 sm:text-xs sm:leading-relaxed">
                     {cert.focus}
                   </p>
                 </div>
 
-                <div className="mt-5 border-t border-[#160504]/15 pt-3.5">
+                <div className="mt-2.5 border-t border-[#160504]/15 pt-2 sm:mt-3.5 sm:pt-2.5">
                   <a
                     href={cert.proofUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group/link inline-flex items-center gap-1.5 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.06em] text-[#ef5530] hover:underline"
+                    className="group/link inline-flex items-center gap-1 font-[family-name:var(--font-display)] text-[10px] font-bold uppercase tracking-[0.05em] text-[#ef5530] hover:underline sm:gap-1.5 sm:text-xs"
                   >
                     <span>Verify Certificate</span>
-                    <ExternalLink className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+                    <ExternalLink className="h-3 w-3 transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 sm:h-3.5 sm:w-3.5" />
                   </a>
                 </div>
               </motion.article>
@@ -186,49 +186,49 @@ export function EventsAndCredentialsSection() {
                   damping: 22,
                   delay: idx * 0.1,
                 }}
-                className="flex flex-col justify-between rounded-2xl border border-[#160504]/25 bg-[#120403] p-6 text-[#fff4d8] shadow-xl sm:p-7"
+                className="flex flex-col justify-between rounded-2xl border border-[#160504]/25 bg-[#120403] p-3.5 text-[#fff4d8] shadow-xl sm:p-5"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef5530] px-3 py-1 font-[family-name:var(--font-display)] text-[11px] font-bold uppercase tracking-[0.06em] text-[#fff4d8]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] font-bold uppercase tracking-[0.06em] text-[#fff4d8]">
                       <Calendar className="h-3 w-3" />
                       {event.date}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-[family-name:var(--font-display)] text-xs font-medium text-[#e5a97c]">
-                      <MapPin className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1 font-[family-name:var(--font-display)] text-[11px] font-medium text-[#e5a97c] sm:text-xs">
+                      <MapPin className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
                       {event.venue}
                     </span>
                   </div>
 
-                  <h3 className="mt-4 font-[family-name:var(--font-display)] text-xl font-bold sm:text-2xl">
+                  <h3 className="mt-2.5 font-[family-name:var(--font-display)] text-base leading-tight font-bold sm:mt-3 sm:text-xl">
                     {event.title}
                   </h3>
-                  <p className="mt-1 text-sm font-medium text-[#e5a97c]">
+                  <p className="mt-0.5 text-xs font-medium text-[#e5a97c] sm:text-sm">
                     Host: {event.host}
                   </p>
 
-                  <div className="mt-3 inline-flex items-center gap-2 rounded-xl border border-[#fff4d8]/15 bg-[#731e17]/60 px-3 py-2 text-xs text-[#fff4d8]">
+                  <div className="mt-2 inline-flex items-center gap-2 rounded-xl border border-[#fff4d8]/15 bg-[#731e17]/60 px-2.5 py-1.5 text-[11px] text-[#fff4d8] sm:mt-2.5 sm:px-3 sm:text-xs">
                     <Users className="h-3.5 w-3.5 shrink-0 text-[#ef5530]" />
                     <span>{event.roleOrTheme}</span>
                   </div>
 
-                  <ul className="mt-4 space-y-2 text-sm leading-relaxed text-[#fcecd3]/90">
+                  <ul className="mt-2.5 space-y-1 text-xs leading-[1.38] text-[#fcecd3]/90 sm:mt-3 sm:space-y-1.5 sm:text-[13px] sm:leading-relaxed">
                     {event.highlights.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5">
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ef5530]" />
+                      <li key={item} className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ef5530]" />
                         <span>{item}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="mt-6 border-t border-[#fff4d8]/15 pt-4">
+                <div className="mt-3.5 border-t border-[#fff4d8]/15 pt-3 sm:mt-4 sm:pt-3.5">
                   <ShaderActionButton
                     href={event.postUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     variant="cream"
-                    className="h-10 px-4 text-xs"
+                    className="h-9 px-3.5 text-[11px] sm:h-10 sm:px-4 sm:text-xs"
                   >
                     <LinkedInIcon className="h-3.5 w-3.5" />
                     <span>Verify LinkedIn Post</span>

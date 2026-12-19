@@ -362,11 +362,11 @@ export function ProjectCardArt({ id }: { id: string }) {
             </span>
             <span className="text-[#e5a97c]">18 ROADS</span>
           </div>
-          <div className="flex items-end justify-between">
-            <span className="text-lg font-bold tracking-tight text-[#fff4d8]">
+          <div className="flex items-end justify-between gap-1">
+            <span className="text-sm font-bold tracking-tight text-[#fff4d8] sm:text-lg">
               120 HZ
             </span>
-            <span className="text-[9px] text-[#fcecd3]/80">2,924 SAMPLES</span>
+            <span className="text-[8px] text-[#fcecd3]/80 sm:text-[9px]">2,924 SAMPLES</span>
           </div>
         </div>
       </div>

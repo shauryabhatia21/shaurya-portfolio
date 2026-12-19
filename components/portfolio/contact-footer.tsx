@@ -227,27 +227,27 @@ export function ContactFooterSection({
                 aria-label="Message note"
                 className="w-full resize-none rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3.5 py-2 text-xs text-[#fff4d8] placeholder:text-[#fcecd3]/45 focus:border-[#ef5530] focus:outline-none"
               />
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2">
                 <button
                   type="submit"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#ef5530] px-4 font-[family-name:var(--font-display)] text-xs font-bold text-[#fff4d8] transition hover:bg-[#ff6944] cursor-pointer"
+                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#ef5530] px-3 font-[family-name:var(--font-display)] text-[10.5px] font-bold text-[#fff4d8] transition hover:bg-[#ff6944] sm:h-9 sm:flex-none sm:gap-1.5 sm:px-4 sm:text-xs cursor-pointer"
                 >
-                  <Send className="h-3.5 w-3.5" />
+                  <Send className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
                   <span>Compose Email</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleCopyPitch}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#fff4d8]/25 bg-transparent px-4 font-[family-name:var(--font-display)] text-xs font-semibold text-[#fcecd3] transition hover:border-[#ef5530] cursor-pointer"
+                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#fff4d8]/25 bg-transparent px-3 font-[family-name:var(--font-display)] text-[10.5px] font-semibold text-[#fcecd3] transition hover:border-[#ef5530] sm:h-9 sm:flex-none sm:gap-1.5 sm:px-4 sm:text-xs cursor-pointer"
                 >
                   {noteCopied ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-[#ef5530]" />
+                      <Check className="h-3 w-3 shrink-0 text-[#ef5530] sm:h-3.5 sm:w-3.5" />
                       <span>Note Copied!</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5" />
+                      <Copy className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
                       <span>Copy Formatted Note</span>
                     </>
                   )}
@@ -255,15 +255,16 @@ export function ContactFooterSection({
               </div>
             </form>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {/* Primary Contact CTA Row: ALWAYS single row on phone, tablet & desktop */}
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
               <Magnetic className="w-full" strength={0.2}>
                 <ShaderActionButton
                   href={`mailto:${IDENTITY.email}`}
                   variant="cream"
                   useWebGL
-                  className="h-12 w-full px-4 text-xs"
+                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] sm:h-12 sm:px-4 sm:text-xs"
                 >
-                  <Mail className="h-4 w-4" />
+                  <Mail className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
                   <span>Send Email</span>
                 </ShaderActionButton>
               </Magnetic>
@@ -274,9 +275,9 @@ export function ContactFooterSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   variant="dark"
-                  className="h-12 w-full px-4 text-xs"
+                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] sm:h-12 sm:px-4 sm:text-xs"
                 >
-                  <GitHubIcon className="h-4 w-4" />
+                  <GitHubIcon className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
                   <span>GitHub</span>
                 </ShaderActionButton>
               </Magnetic>
@@ -287,9 +288,9 @@ export function ContactFooterSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   variant="dark"
-                  className="h-12 w-full px-4 text-xs"
+                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] sm:h-12 sm:px-4 sm:text-xs"
                 >
-                  <LinkedInIcon className="h-4 w-4" />
+                  <LinkedInIcon className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
                   <span>LinkedIn</span>
                 </ShaderActionButton>
               </Magnetic>

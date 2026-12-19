@@ -335,8 +335,8 @@ export function AboutAndStackSections({
                 </div>
               </motion.div>
 
-              {/* Education Timeline Cards (2-up grid on phone too for desktop silhouette) */}
-              <div className="mt-7 grid grid-cols-2 gap-2.5 sm:gap-4">
+              {/* Education Timeline Cards (compact proportion on mobile & desktop) */}
+              <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-7 sm:gap-4">
                 {EDUCATION.map((edu, idx) => (
                   <motion.div
                     key={edu.id}
@@ -350,12 +350,12 @@ export function AboutAndStackSections({
                       delay: idx * 0.12,
                     }}
                     whileHover={{ y: -5, scale: 1.01 }}
-                    className="rounded-2xl border border-[#160504]/25 bg-[#fff4d8] p-3.5 text-[#160504] shadow-lg sm:p-5"
+                    className="rounded-2xl border border-[#160504]/25 bg-[#fff4d8] p-2.5 text-[#160504] shadow-lg sm:p-4"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-1">
                       <span
                         className={cn(
-                          "inline-flex items-center rounded-full px-3 py-1 font-[family-name:var(--font-display)] text-[10px] font-bold uppercase leading-none tracking-[0.06em]",
+                          "inline-flex items-center rounded-full px-2 py-0.5 font-[family-name:var(--font-display)] text-[8.5px] font-bold uppercase leading-none tracking-[0.05em] sm:px-2.5 sm:py-1 sm:text-[10px]",
                           idx === 0
                             ? "bg-[#ef5530] text-[#fff4d8]"
                             : "bg-[#731e17] text-[#fff4d8]",
@@ -363,25 +363,25 @@ export function AboutAndStackSections({
                       >
                         {edu.status}
                       </span>
-                      <span className="font-[family-name:var(--font-display)] text-[11px] font-semibold text-[#731e17]">
+                      <span className="font-[family-name:var(--font-display)] text-[9.5px] font-semibold text-[#731e17] sm:text-[11px]">
                         {edu.period}
                       </span>
                     </div>
 
-                    <h3 className="mt-2.5 font-[family-name:var(--font-display)] text-sm font-bold sm:mt-3 sm:text-lg">
+                    <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-[13px] leading-tight font-bold sm:mt-2.5 sm:text-base">
                       {edu.institution}
                     </h3>
-                    <p className="text-[11px] font-semibold text-[#731e17] sm:text-xs">
+                    <p className="mt-0.5 text-[10px] leading-snug font-semibold text-[#731e17] sm:text-xs">
                       {edu.degree}
                     </p>
-                    <p className="mt-0.5 font-[family-name:var(--font-sans)] text-[10px] opacity-75 sm:text-xs">
+                    <p className="mt-0.5 font-[family-name:var(--font-sans)] text-[9.5px] leading-snug opacity-75 sm:text-[11px]">
                       {edu.department} · {edu.location}
                     </p>
 
-                    <ul className="mt-2.5 space-y-1.5 text-[11px] leading-relaxed opacity-90 sm:mt-3 sm:text-xs">
+                    <ul className="mt-1.5 space-y-1 text-[10px] leading-[1.3] opacity-90 sm:mt-2.5 sm:space-y-1.5 sm:text-xs sm:leading-snug">
                       {edu.highlights.map((h) => (
-                        <li key={h} className="flex items-start gap-2">
-                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ef5530]" />
+                        <li key={h} className="flex items-start gap-1.5 sm:gap-2">
+                          <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-[#ef5530] sm:mt-1.5 sm:h-1.5 sm:w-1.5" />
                           <span>{h}</span>
                         </li>
                       ))}
@@ -662,27 +662,27 @@ export function AboutAndStackSections({
                       delay: idx * 0.09,
                     }}
                     className={cn(
-                      "group flex min-h-[168px] flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] shadow-2xl transition-colors hover:border-[#ef5530] sm:min-h-[210px] sm:p-6",
-                      idx % 2 === 1 ? "translate-y-3 sm:translate-y-6" : "",
+                      "group flex min-h-[124px] flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-2.5 text-[#fff4d8] shadow-2xl transition-colors hover:border-[#ef5530] sm:min-h-[168px] sm:p-5",
+                      idx % 2 === 1 ? "translate-y-2 sm:translate-y-4" : "",
                     )}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-sm font-bold text-[#e5a97c]">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="font-mono text-xs font-bold text-[#e5a97c] sm:text-sm">
                         {item.num}
                       </span>
-                      <span className="rounded-full bg-[#731e17] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[#fff4d8]">
+                      <span className="truncate rounded-full bg-[#731e17] px-2 py-0.5 font-[family-name:var(--font-display)] text-[8.5px] font-semibold uppercase tracking-[0.04em] text-[#fff4d8] sm:px-2.5 sm:text-[10px]">
                         {item.metric}
                       </span>
                     </div>
 
-                    <div className="mt-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight">
+                    <div className="mt-2 sm:mt-3">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <h3 className="font-[family-name:var(--font-display)] text-[13px] leading-tight font-bold tracking-tight sm:text-lg">
                           {item.title}
                         </h3>
-                        <Rocket className="h-4 w-4 shrink-0 text-[#ef5530] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        <Rocket className="h-3.5 w-3.5 shrink-0 text-[#ef5530] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:h-4 sm:w-4" />
                       </div>
-                      <p className="mt-2 text-xs leading-relaxed text-[#fcecd3]/85 sm:text-sm">
+                      <p className="mt-1 text-[10px] leading-[1.32] text-[#fcecd3]/85 sm:mt-1.5 sm:text-xs sm:leading-relaxed">
                         {item.description}
                       </p>
                     </div>

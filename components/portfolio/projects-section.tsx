@@ -174,7 +174,7 @@ export function ProjectsDirectoryAndSkills({
                       exit={{ opacity: 0, scale: 0.97 }}
                       transition={{ duration: 0.25 }}
                       whileHover={{ y: -5, scale: 1.01 }}
-                      className="group flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-6 text-[#fff4d8] shadow-xl transition hover:border-[#ef5530]"
+                      className="group flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] shadow-xl transition hover:border-[#ef5530] sm:p-5"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
@@ -188,14 +188,14 @@ export function ProjectsDirectoryAndSkills({
                           )}
                         </div>
 
-                        <h4 className="mt-4 font-[family-name:var(--font-display)] text-xl font-bold">
+                        <h4 className="mt-2.5 font-[family-name:var(--font-display)] text-base font-bold sm:mt-3 sm:text-lg">
                           {repo.title}
                         </h4>
-                        <p className="mt-2 text-sm leading-relaxed text-[#fcecd3]/85">
+                        <p className="mt-1 text-xs leading-snug text-[#fcecd3]/85 sm:text-sm">
                           {repo.summary}
                         </p>
 
-                        <ul className="mt-4 space-y-1.5 text-xs text-[#fcecd3]/80">
+                        <ul className="mt-2.5 space-y-1 text-[11px] leading-snug text-[#fcecd3]/80 sm:text-xs">
                           {repo.highlights.map((h) => (
                             <li key={h} className="flex items-start gap-2">
                               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ef5530]" />
@@ -205,7 +205,7 @@ export function ProjectsDirectoryAndSkills({
                         </ul>
                       </div>
 
-                      <div className="mt-6 space-y-4 border-t border-[#fff4d8]/15 pt-4">
+                      <div className="mt-3.5 space-y-2.5 border-t border-[#fff4d8]/15 pt-3 sm:mt-4 sm:space-y-3">
                         <div className="flex flex-wrap gap-1.5">
                           {repo.stack.map((tech) => (
                             <span
@@ -313,33 +313,33 @@ export function ProjectsDirectoryAndSkills({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-5 xl:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-3">
             {SKILL_GROUPS.map((group, idx) => (
               <motion.div
                 key={group.id}
+                data-gsap-pop
                 initial={{ opacity: 1, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.05 }}
                 transition={{ duration: 0.35, delay: idx * 0.05 }}
-                className="rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] sm:p-6"
+                className="rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-2.5 text-[#fff4d8] sm:p-4"
               >
-                <div className="flex items-center justify-between gap-2 border-b border-[#fff4d8]/15 pb-3">
-                  <h3 className="font-[family-name:var(--font-display)] text-lg font-bold">
+                <div className="flex items-start justify-between gap-1.5 border-b border-[#fff4d8]/15 pb-1.5 sm:items-center sm:pb-2.5">
+                  <h3 className="font-[family-name:var(--font-display)] text-[12px] leading-tight font-bold sm:text-base">
                     {group.title}
                   </h3>
-                  <span className="font-mono text-xs font-bold text-[#ef5530]">
+                  <span className="shrink-0 font-mono text-[10px] font-bold text-[#ef5530] sm:text-xs">
                     {group.tag}
                   </span>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-2 flex flex-wrap gap-1 sm:mt-3 sm:gap-1.5">
                   {group.skills.map((skill) => (
                     <motion.span
                       key={skill}
-                      data-gsap-pop
                       whileHover={{ y: -2, scale: 1.05 }}
                       transition={{ type: "spring", stiffness: 320, damping: 18 }}
-                      className="rounded-lg border border-[#fff4d8]/20 bg-[#731e17]/45 px-3 py-1 font-[family-name:var(--font-display)] text-xs font-medium text-[#fff4d8] transition-colors hover:border-[#ef5530] hover:bg-[#ef5530]"
+                      className="rounded-md border border-[#fff4d8]/20 bg-[#731e17]/45 px-1.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] leading-tight font-medium text-[#fff4d8] transition-colors hover:border-[#ef5530] hover:bg-[#ef5530] sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-xs"
                     >
                       {skill}
                     </motion.span>
@@ -373,81 +373,83 @@ function FeaturedProjectCard({
       transition={{ type: "spring", stiffness: 210, damping: 22, delay: index * 0.05 }}
       className="flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#fff4d8]/20 bg-[#120403] text-[#fff4d8] shadow-2xl transition-colors hover:border-[#ef5530]"
     >
-      <div className="p-6 pb-4">
+      <div className="p-3.5 pb-2.5 sm:p-5 sm:pb-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef5530] px-3 py-0.5 font-[family-name:var(--font-display)] text-[10px] font-bold uppercase tracking-[0.06em] text-[#fff4d8]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] font-bold uppercase tracking-[0.06em] text-[#fff4d8]">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#fff4d8]" />
             {project.badge}
           </span>
-          <span className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#e5a97c]">
+          <span className="font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[#e5a97c] sm:text-[11px]">
             {project.category}
           </span>
         </div>
 
-        <h4 className="mt-3 font-[family-name:var(--font-display)] text-xl font-bold tracking-tight sm:text-2xl">
+        <h4 className="mt-2 font-[family-name:var(--font-display)] text-base leading-tight font-bold tracking-tight sm:mt-2.5 sm:text-xl">
           {project.title}
         </h4>
-        <p className="mt-1 text-sm text-[#e5a97c]">{project.subtitle}</p>
+        <p className="mt-0.5 text-xs text-[#e5a97c] sm:text-sm">{project.subtitle}</p>
 
-        <div className="mt-4">
-          <ProjectLivePreview id={project.id} title={project.title} />
+        <div className="mt-2.5 sm:mt-3">
+          <ProjectLivePreview
+            id={project.id}
+            title={project.title}
+            heightClass="h-32 sm:h-44"
+          />
         </div>
 
-        <ul className="mt-4 space-y-2 text-sm leading-relaxed text-[#fcecd3]/85">
+        <ul className="mt-2.5 space-y-1 text-[11.5px] leading-[1.36] text-[#fcecd3]/85 sm:mt-3 sm:space-y-1.5 sm:text-xs sm:leading-relaxed">
           {project.highlights.map((point) => (
-            <li key={point} className="flex items-start gap-2.5">
-              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ef5530]" />
+            <li key={point} className="flex items-start gap-2">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ef5530]" />
               <span>{point}</span>
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="space-y-4 border-t border-[#fff4d8]/15 bg-[#1a0705] px-6 py-4">
-        <div className="flex flex-wrap gap-1.5">
+      <div className="space-y-2.5 border-t border-[#fff4d8]/15 bg-[#1a0705] px-3.5 py-3 sm:space-y-3 sm:px-5 sm:py-3.5">
+        <div className="flex flex-wrap gap-1">
           {project.stack.map((tech) => (
             <span
               key={tech}
-              className="rounded-md border border-[#fff4d8]/15 bg-[#731e17]/40 px-2 py-0.5 font-mono text-[11px] text-[#fcecd3]"
+              className="rounded-md border border-[#fff4d8]/15 bg-[#731e17]/40 px-2 py-0.5 font-mono text-[10px] text-[#fcecd3] sm:text-[11px]"
             >
               {tech}
             </span>
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-nowrap items-center justify-between gap-1.5 sm:gap-2.5">
+          <ShaderActionButton
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="cream"
+            className="h-8 whitespace-nowrap px-2.5 text-[10px] sm:h-9 sm:px-4 sm:text-xs"
+          >
+            <span>Live Demo</span>
+            <ExternalLink className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+          </ShaderActionButton>
+
+          {project.repoUrl ? (
             <ShaderActionButton
-              href={project.liveUrl}
+              href={project.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              variant="cream"
-              className="h-9 px-4 text-xs"
+              variant="dark"
+              className="h-8 whitespace-nowrap px-2.5 text-[10px] sm:h-9 sm:px-4 sm:text-xs"
             >
-              <span>Live Demo</span>
-              <ExternalLink className="h-3.5 w-3.5" />
+              <GitHubIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              <span>Code</span>
             </ShaderActionButton>
-
-            {project.repoUrl ? (
-              <ShaderActionButton
-                href={project.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="dark"
-                className="h-9 px-4 text-xs"
-              >
-                <GitHubIcon className="h-3.5 w-3.5" />
-                <span>Code</span>
-              </ShaderActionButton>
-            ) : null}
-          </div>
+          ) : null}
 
           <ShaderActionButton
             variant="dark"
             onClick={onInspect}
-            className="h-9 px-4 text-[11px]"
+            className="ml-auto h-8 whitespace-nowrap px-2.5 text-[10px] sm:h-9 sm:px-4 sm:text-[11px]"
           >
-            <Layers className="h-3.5 w-3.5" />
+            <Layers className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
             <span>Deep-Dive</span>
           </ShaderActionButton>
         </div>
