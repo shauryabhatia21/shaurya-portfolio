@@ -12,6 +12,7 @@ import {
   IDENTITY,
   SKILL_GROUPS,
 } from "@/lib/portfolio-data";
+import { trackClick } from "@/lib/client-tracker";
 
 export function ResumeModal({
   open,
@@ -30,6 +31,11 @@ export function ResumeModal({
   }, [open, onClose]);
 
   const handlePrint = () => {
+    trackClick({
+      eventName: "resume_print",
+      targetLabel: "PDF Print",
+      section: "ResumeModal",
+    });
     // shortcut: prints live ATS resume directly from portfolio-data.ts; swap for static /resume.pdf link once supplied
     document.body.classList.add("printing-resume");
     window.print();
@@ -57,6 +63,7 @@ export function ResumeModal({
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 250, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
+            data-track-section="ResumeModal"
             className="resume-dialog-shell flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-2 border-[#ef5530] bg-[#160504] text-[#fff4d8] shadow-2xl"
           >
             {/* Action Header (hidden when printing) */}
@@ -77,6 +84,9 @@ export function ResumeModal({
                 <button
                   type="button"
                   onClick={handlePrint}
+                  data-track-managed="true"
+                  data-track-label="PDF Print"
+                  data-track-event="resume_print"
                   className="inline-flex h-9 items-center gap-2 rounded-full bg-[#ef5530] px-4 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.06em] text-[#fff4d8] transition hover:bg-[#ff6944] cursor-pointer"
                 >
                   <Printer className="h-3.5 w-3.5" />

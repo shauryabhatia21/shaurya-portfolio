@@ -8,7 +8,7 @@
     "start": "node scripts/run-next.mjs start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node tests/portfolio.test.mjs"
+    "test": "node tests/portfolio.test.mjs && node tests/tracking-and-leads.test.mjs"
   },
   "dependencies": {
     "@designcodeio/threeui": "1.2.0",

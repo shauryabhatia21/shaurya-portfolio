@@ -7,6 +7,7 @@ import "@/src/shaders/threeui.css";
 import { ANIMATED_TOP_DOCK_DEFAULTS } from "@/src/shaders/animated-top-dock/AnimatedTopDock";
 import { createTopDockController } from "@/src/shaders/animated-top-dock/topDockController";
 import { IDENTITY } from "@/lib/portfolio-data";
+import { trackClick } from "@/lib/client-tracker";
 import { cn } from "@/lib/utils";
 
 type DockNavItem = {
@@ -111,6 +112,11 @@ export function Navbar({
   }, []);
 
   const handleCopyEmail = async () => {
+    trackClick({
+      eventName: "email_copy",
+      targetLabel: "Email Copy",
+      section: "Navbar",
+    });
     try {
       await navigator.clipboard.writeText(IDENTITY.email);
       setCopied(true);
@@ -139,7 +145,7 @@ export function Navbar({
   return (
     <>
       {/* Sticky AURELLO coral strip housing ThreeUI AnimatedTopDock Command Bar ("modern") */}
-      <div className="sticky top-0 z-40 border-b border-[#fff4d8]/20 bg-gradient-to-r from-[#ef5530] via-[#f25d39] to-[#e64b27] px-3 py-2.5 shadow-md sm:px-6">
+      <div className="sticky top-0 z-40 border-b border-[#fff4d8]/25 bg-gradient-to-r from-[#ef5530] via-[#f25d39] to-[#e64b27] px-3 py-3 shadow-md sm:px-6">
         <div className="animated-top-dock-component atd-modern portfolio-command-bar mx-auto max-w-[1460px]">
           <header className="atd-modern__bar portfolio-command-bar__bar">
             {/* Wordmark left */}
@@ -199,6 +205,9 @@ export function Navbar({
                   className="atd-modern__ghost portfolio-command-bar__ghost hidden sm:inline-flex items-center gap-1.5"
                   type="button"
                   onClick={onOpenResume}
+                  data-track-managed="true"
+                  data-track-label="Resume/CV"
+                  data-track-event="resume_open"
                   aria-label="Open printable Resume / CV"
                 >
                   <FileText className="h-3.5 w-3.5 text-[#ef5530]" />
@@ -210,6 +219,9 @@ export function Navbar({
                 className="atd-modern__ghost portfolio-command-bar__ghost hidden sm:inline-flex items-center gap-1.5"
                 type="button"
                 onClick={handleCopyEmail}
+                data-track-managed="true"
+                data-track-label="Email Copy"
+                data-track-event="email_copy"
                 aria-label="Copy primary email"
               >
                 {copied ? (
@@ -220,7 +232,7 @@ export function Navbar({
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5 text-[#e5a97c]" />
-                    <span className="hidden lg:inline">Email</span>
+                    <span className="hidden md:inline">Email</span>
                   </>
                 )}
               </button>
@@ -312,6 +324,9 @@ export function Navbar({
                     setMobileOpen(false);
                     onOpenResume();
                   }}
+                  data-track-managed="true"
+                  data-track-label="Resume/CV"
+                  data-track-event="resume_open"
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#fff4d8] px-3 py-2 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.06em] text-[#160504]"
                 >
                   <FileText className="h-3.5 w-3.5 text-[#ef5530]" />
@@ -321,6 +336,9 @@ export function Navbar({
               <button
                 type="button"
                 onClick={handleCopyEmail}
+                data-track-managed="true"
+                data-track-label="Email Copy"
+                data-track-event="email_copy"
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#fff4d8]/20 bg-[#1e0705] px-3 py-2 font-mono text-xs text-[#fff4d8]"
               >
                 {copied ? (

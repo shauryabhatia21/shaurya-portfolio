@@ -32,6 +32,7 @@ import {
   IDENTITY,
   LANGUAGE_LOGOS,
 } from "@/lib/portfolio-data";
+import { trackClick } from "@/lib/client-tracker";
 import { cn } from "@/lib/utils";
 
 export function AboutAndStackSections({
@@ -79,6 +80,11 @@ export function AboutAndStackSections({
     LANGUAGE_LOGOS[0];
 
   const handleCopyEmail = async () => {
+    trackClick({
+      eventName: "email_copy",
+      targetLabel: "Email Copy",
+      section: "About",
+    });
     try {
       await navigator.clipboard.writeText(IDENTITY.email);
       setCopiedEmail(true);
@@ -257,6 +263,9 @@ export function AboutAndStackSections({
                   type="button"
                   whileTap={{ scale: 0.97 }}
                   onClick={handleCopyEmail}
+                  data-track-managed="true"
+                  data-track-label="Email Copy"
+                  data-track-event="email_copy"
                   className="mt-2.5 flex w-full items-center justify-between rounded-xl bg-[#fff4d8] px-3.5 py-2.5 font-mono text-[11px] font-semibold text-[#160504] transition hover:bg-[#fcecd3] cursor-pointer"
                 >
                   <span className="truncate">{IDENTITY.email}</span>
@@ -272,6 +281,9 @@ export function AboutAndStackSections({
                     type="button"
                     whileTap={{ scale: 0.97 }}
                     onClick={onOpenResume}
+                    data-track-managed="true"
+                    data-track-label="Resume/CV"
+                    data-track-event="resume_open"
                     className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-[#ef5530]/60 bg-[#ef5530] px-3.5 py-2.5 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.06em] text-[#fff4d8] transition hover:bg-[#ff6944] cursor-pointer"
                   >
                     <FileText className="h-3.5 w-3.5" />

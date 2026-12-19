@@ -14,6 +14,14 @@ import {
   type InspectableProject,
 } from "@/components/portfolio/project-modal";
 import { ResumeModal } from "@/components/portfolio/resume-modal";
+import { trackClick } from "@/lib/client-tracker";
+
+const INSPECT_LABEL_MAP: Record<string, string> = {
+  velora: "VELORA",
+  "lifeos-ai": "LifeOS AI",
+  "loanemi-pro": "LoanEMI Pro",
+  "braj-poshak": "Braj Poshak",
+};
 
 export function PortfolioShell() {
   const [isCreamMode, setIsCreamMode] = React.useState(false);
@@ -53,6 +61,32 @@ export function PortfolioShell() {
     });
   };
 
+  const handleInspect = (item: InspectableProject, section = "Projects") => {
+    setInspected(item);
+    const label =
+      item.kind === "featured"
+        ? (INSPECT_LABEL_MAP[item.data.id] ?? item.data.shortTitle)
+        : item.data.title;
+    const targetUrl =
+      item.kind === "featured" ? item.data.liveUrl : item.data.repoUrl;
+    trackClick({
+      eventName: "project_inspect",
+      targetLabel: label,
+      targetUrl,
+      section,
+      metadata: { kind: item.kind, id: item.data.id },
+    });
+  };
+
+  const handleOpenResume = (section: string) => {
+    setResumeOpen(true);
+    trackClick({
+      eventName: "resume_open",
+      targetLabel: "Resume/CV",
+      section,
+    });
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <SmoothScrollAndGsap>
@@ -65,18 +99,20 @@ export function PortfolioShell() {
           <Navbar
             isCreamMode={isCreamMode}
             onToggleTheme={handleToggleTheme}
-            onOpenResume={() => setResumeOpen(true)}
+            onOpenResume={() => handleOpenResume("Navbar")}
           />
           <main>
             <HeroSection
-              onInspect={setInspected}
-              onOpenResume={() => setResumeOpen(true)}
+              onInspect={(item) => handleInspect(item, "Hero")}
+              onOpenResume={() => handleOpenResume("Hero")}
             />
-            <AboutAndStackSections onOpenResume={() => setResumeOpen(true)} />
+            <AboutAndStackSections onOpenResume={() => handleOpenResume("About")} />
             <EventsAndCredentialsSection />
-            <ProjectsDirectoryAndSkills onInspect={setInspected} />
+            <ProjectsDirectoryAndSkills
+              onInspect={(item) => handleInspect(item, "Projects")}
+            />
           </main>
-          <ContactFooterSection onOpenResume={() => setResumeOpen(true)} />
+          <ContactFooterSection onOpenResume={() => handleOpenResume("Contact")} />
           <ProjectDeepDiveModal
             item={inspected}
             onClose={() => setInspected(null)}

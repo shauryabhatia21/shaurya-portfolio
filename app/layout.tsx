@@ -4,6 +4,8 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/caveat";
 import "@fontsource-variable/jetbrains-mono";
+import { ClarityScript } from "@/components/portfolio/clarity-script";
+import { PortfolioTracker } from "@/components/portfolio/portfolio-tracker";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -56,8 +58,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
+  width: 980,
+  // Clear Next.js default initialScale=1 so phones shrink-to-fit the 980px desktop layout
+  initialScale: undefined,
   themeColor: "#731e17",
 };
 
@@ -89,6 +92,8 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_JSON_LD) }}
         />
+        <ClarityScript />
+        <PortfolioTracker />
         {children}
       </body>
     </html>

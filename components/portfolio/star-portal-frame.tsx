@@ -17,8 +17,7 @@ export function StarPortalFrame({
 
   return (
     <div
-      className={`shader-frame relative overflow-hidden rounded-2xl border-2 border-[#fff4d8]/25 bg-[#0d0a12] shadow-2xl ${className}`}
-      style={{ height: "136px" }}
+      className={`shader-frame relative h-[168px] overflow-hidden rounded-2xl border-2 border-[#fff4d8]/25 bg-[#0d0a12] shadow-2xl lg:h-[136px] ${className}`}
     >
       {/* Instant cosmic starfield backdrop so slow lazy shader load or WebGL throttling never renders an empty box */}
       <div

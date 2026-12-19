@@ -3,11 +3,14 @@
 import * as React from "react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import {
+  AlertCircle,
   ArrowRight,
   ArrowUp,
   Check,
+  CheckCircle2,
   Copy,
   FileText,
+  Loader2,
   Mail,
   MapPin,
   Send,
@@ -20,6 +23,11 @@ import {
 import { StarPortalFrame } from "@/components/portfolio/star-portal-frame";
 import { Magnetic } from "@/components/ui/magnetic";
 import { ShaderActionButton } from "@/components/ui/shader-action-button";
+import {
+  getOrCreateSessionId,
+  getStoredAttribution,
+  trackClick,
+} from "@/lib/client-tracker";
 import { IDENTITY } from "@/lib/portfolio-data";
 
 export function ContactFooterSection({
@@ -29,7 +37,16 @@ export function ContactFooterSection({
 }) {
   const [copied, setCopied] = React.useState(false);
   const [senderName, setSenderName] = React.useState("");
+  const [contactInfo, setContactInfo] = React.useState("");
+  const [companyInfo, setCompanyInfo] = React.useState("");
   const [noteText, setNoteText] = React.useState("");
+  const [honeypotWebsite, setHoneypotWebsite] = React.useState("");
+  const [submitting, setSubmitting] = React.useState(false);
+  const [submitStatus, setSubmitStatus] = React.useState<
+    | { kind: "idle" }
+    | { kind: "success"; message: string }
+    | { kind: "error"; message: string }
+  >({ kind: "idle" });
   const [noteCopied, setNoteCopied] = React.useState(false);
   const [hideFloatingCta, setHideFloatingCta] = React.useState(false);
   const footerRef = React.useRef<HTMLElement>(null);
@@ -51,6 +68,11 @@ export function ContactFooterSection({
   }, []);
 
   const handleCopy = async () => {
+    trackClick({
+      eventName: "email_copy",
+      targetLabel: "Email Copy",
+      section: "Contact",
+    });
     try {
       await navigator.clipboard.writeText(IDENTITY.email);
       setCopied(true);
@@ -60,20 +82,115 @@ export function ContactFooterSection({
     }
   };
 
-  const handleOpenComposeMail = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleOpenComposeMail = () => {
+    trackClick({
+      eventName: "email_compose",
+      targetLabel: "Email Send",
+      targetUrl: `mailto:${IDENTITY.email}`,
+      section: "Contact",
+    });
     const subject = encodeURIComponent(
       `Portfolio Inquiry from ${senderName.trim() || "Recruiter / Collaborator"}`,
     );
-    const body = encodeURIComponent(
+    const lines = [
+      senderName.trim() ? `From: ${senderName.trim()}` : "",
+      companyInfo.trim() ? `Company / Role: ${companyInfo.trim()}` : "",
+      contactInfo.trim() ? `Contact: ${contactInfo.trim()}` : "",
+      "",
       noteText.trim() ||
         "Hi Shaurya,\n\nI reviewed your portfolio and would like to connect regarding software engineering internship opportunities.",
-    );
-    window.location.href = `mailto:${IDENTITY.email}?subject=${subject}&body=${body}`;
+    ]
+      .filter((line, idx, arr) => line !== "" || (idx > 0 && arr[idx - 1] !== ""))
+      .join("\n");
+    window.location.href = `mailto:${IDENTITY.email}?subject=${subject}&body=${encodeURIComponent(lines)}`;
+  };
+
+  const handleSubmitLead = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+
+    const name = senderName.trim();
+    const contact = contactInfo.trim();
+    const company = companyInfo.trim();
+    const note = noteText.trim();
+
+    if (!name || contact.length < 2 || note.length < 2) {
+      setSubmitStatus({
+        kind: "error",
+        message:
+          "Please fill in your name, email or @instagram handle, and a short note.",
+      });
+      return;
+    }
+
+    setSubmitting(true);
+    setSubmitStatus({ kind: "idle" });
+
+    try {
+      const attr = getStoredAttribution();
+      const sessionId = getOrCreateSessionId();
+      const response = await fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          contact,
+          company: company || undefined,
+          note,
+          website: honeypotWebsite || undefined,
+          sessionId,
+          refTag: attr.refTag ?? undefined,
+          utmSource: attr.utmSource ?? undefined,
+          utmMedium: attr.utmMedium ?? undefined,
+          utmCampaign: attr.utmCampaign ?? undefined,
+        }),
+      });
+
+      const data = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+      } | null;
+
+      if (!response.ok || !data?.ok) {
+        setSubmitStatus({
+          kind: "error",
+          message:
+            data?.error ||
+            "Could not deliver note right now. Please use Compose Email or Copy Formatted Note below.",
+        });
+        return;
+      }
+
+      setSubmitStatus({
+        kind: "success",
+        message:
+          "Note delivered directly to Shaurya! You can also keep a copy or send via email below.",
+      });
+      setSenderName("");
+      setContactInfo("");
+      setCompanyInfo("");
+      setNoteText("");
+    } catch {
+      setSubmitStatus({
+        kind: "error",
+        message:
+          "Network error while sending note. Please use Compose Email or Copy Formatted Note below.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleCopyPitch = async () => {
-    const formatted = `To: ${IDENTITY.email}\nFrom: ${senderName.trim() || "Recruiter"}\nMessage: ${noteText.trim() || "Interested in connecting with Shaurya Bhatia."}`;
+    const formatted = [
+      `To: ${IDENTITY.email}`,
+      `From: ${senderName.trim() || "Recruiter"}`,
+      contactInfo.trim() ? `Contact: ${contactInfo.trim()}` : "",
+      companyInfo.trim() ? `Company / Role: ${companyInfo.trim()}` : "",
+      `Message: ${noteText.trim() || "Interested in connecting with Shaurya Bhatia."}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
     try {
       await navigator.clipboard.writeText(formatted);
       setNoteCopied(true);
@@ -93,48 +210,50 @@ export function ContactFooterSection({
         {/* ARCA "SHOW Us" Split Layout + Contact CTAs */}
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="relative lg:col-span-6">
-            <div className="relative inline-block">
-              <h2 className="font-condensed text-[clamp(4rem,13vw,10.5rem)] uppercase tracking-tight leading-[0.82] text-[#fff4d8]">
-                CONNECT
-              </h2>
-              <motion.span
-                initial={{ opacity: 1, scale: 0.9, rotate: -6 }}
-                whileInView={{ opacity: 1, scale: 1, rotate: -3 }}
-                animate={{ y: [0, -5, 0] }}
-                viewport={{ once: true, amount: 0.05 }}
-                transition={{
-                  y: { duration: 3, repeat: Infinity, ease: "easeInOut" },
-                  scale: { type: "spring", stiffness: 220, damping: 16 },
-                }}
-                className="font-script-accent absolute top-2 right-4 text-4xl font-bold text-[#ef5530] sm:text-6xl"
-              >
-                Now
-              </motion.span>
+            <div className="flex flex-wrap items-center justify-between gap-4 lg:block">
+              <div className="relative inline-block">
+                <h2 className="font-condensed text-[clamp(4.4rem,13vw,10.5rem)] uppercase tracking-tight leading-[0.82] text-[#fff4d8]">
+                  CONNECT
+                </h2>
+                <motion.span
+                  initial={{ opacity: 1, scale: 0.9, rotate: -6 }}
+                  whileInView={{ opacity: 1, scale: 1, rotate: -3 }}
+                  animate={{ y: [0, -5, 0] }}
+                  viewport={{ once: true, amount: 0.05 }}
+                  transition={{
+                    y: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+                    scale: { type: "spring", stiffness: 220, damping: 16 },
+                  }}
+                  className="font-script-accent absolute top-2 right-4 text-4xl font-bold text-[#ef5530] sm:text-6xl"
+                >
+                  Now
+                </motion.span>
+              </div>
+
+              {/* Circular Founder Lockup: full prominent badge on 980px view, compact on desktop column */}
+              <div className="mt-2 inline-flex items-center gap-4 rounded-full border border-[#fff4d8]/25 bg-[#120403]/90 py-2 pr-6 pl-2 shadow-xl lg:mt-5 lg:gap-3.5 lg:py-1.5 lg:pr-4 lg:pl-1.5">
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2 ring-[#ef5530] sm:h-16 sm:w-16 lg:h-12 lg:w-12">
+                  <img
+                    src="/images/shaurya-avatar.jpg"
+                    alt="Shaurya Bhatia"
+                    width={96}
+                    height={96}
+                    className="h-full w-full rounded-full object-cover object-center"
+                  />
+                </div>
+                <div>
+                  <div className="font-[family-name:var(--font-display)] text-base font-bold text-[#fff4d8] sm:text-lg lg:text-sm">
+                    {IDENTITY.name}
+                  </div>
+                  <div className="font-[family-name:var(--font-display)] text-xs font-medium text-[#e5a97c] sm:text-sm lg:text-[11px]">
+                    B.Tech CSE Core ’30 · Bennett University
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* Circular Founder Lockup + Tech Tiles */}
-            <div className="mt-5 inline-flex items-center gap-3.5 rounded-full border border-[#fff4d8]/20 bg-[#120403]/85 py-1.5 pr-4 pl-1.5 shadow-lg">
-              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-[#ef5530]">
-                <img
-                  src="/images/shaurya-avatar.jpg"
-                  alt="Shaurya Bhatia"
-                  width={96}
-                  height={96}
-                  className="h-full w-full rounded-full object-cover object-center"
-                />
-              </div>
-              <div>
-                <div className="font-[family-name:var(--font-display)] text-sm font-bold text-[#fff4d8]">
-                  {IDENTITY.name}
-                </div>
-                <div className="font-[family-name:var(--font-display)] text-[11px] font-medium text-[#e5a97c]">
-                  B.Tech CSE Core ’30 · Bennett University
-                </div>
-              </div>
-            </div>
-
-            {/* Overlapping square tech tiles just like ARCA SHOW Us */}
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            {/* Tech Tiles: full-width 6-column row below lg so 980px phone view uses whole page width */}
+            <div className="mt-6 grid grid-cols-6 gap-3 sm:gap-4 lg:mt-5 lg:flex lg:flex-wrap lg:items-center lg:gap-3">
               {["python", "cpp", "sql", "typescript", "threejs", "verilog"].map(
                 (id, idx) => (
                   <motion.div
@@ -144,21 +263,24 @@ export function ContactFooterSection({
                     whileHover={{ y: -5, scale: 1.08 }}
                     viewport={{ once: true, amount: 0.05 }}
                     transition={{ type: "spring", stiffness: 220, damping: 18, delay: idx * 0.05 }}
-                    className="flex h-14 w-14 items-center justify-center rounded-xl border border-[#fff4d8]/25 bg-[#120403] p-2.5 shadow-lg"
+                    className="flex h-16 w-full items-center justify-center rounded-2xl border border-[#fff4d8]/25 bg-[#120403] p-3 shadow-lg sm:h-20 sm:p-3.5 lg:h-14 lg:w-14 lg:rounded-xl lg:p-2.5"
                   >
-                    <TechLogoMark id={id} className="h-9 w-9" />
+                    <TechLogoMark id={id} className="h-10 w-10 sm:h-12 sm:w-12 lg:h-9 lg:w-9" />
                   </motion.div>
                 ),
               )}
             </div>
 
-            <div className="mt-6 max-w-md space-y-3">
+            <div className="mt-6 w-full space-y-3.5 lg:max-w-md lg:space-y-3">
               <StarPortalFrame />
               {onOpenResume ? (
                 <button
                   type="button"
                   onClick={onOpenResume}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#fff4d8]/25 bg-[#120403] px-4 py-2.5 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.06em] text-[#fff4d8] transition hover:border-[#ef5530] hover:bg-[#ef5530] cursor-pointer"
+                  data-track-managed="true"
+                  data-track-label="Resume/CV"
+                  data-track-event="resume_open"
+                  className="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[#fff4d8]/30 bg-[#120403] px-5 py-4 font-[family-name:var(--font-display)] text-sm font-bold uppercase tracking-[0.06em] text-[#fff4d8] transition hover:border-[#ef5530] hover:bg-[#ef5530] lg:rounded-xl lg:px-4 lg:py-2.5 lg:text-xs cursor-pointer"
                 >
                   <FileText className="h-4 w-4" />
                   <span>Open Printable ATS Resume (PDF)</span>
@@ -183,6 +305,9 @@ export function ContactFooterSection({
             <button
               type="button"
               onClick={handleCopy}
+              data-track-managed="true"
+              data-track-label="Email Copy"
+              data-track-event="email_copy"
               className="flex w-full items-center justify-between rounded-2xl border border-[#fff4d8]/25 bg-[#120403] px-5 py-4 text-left transition hover:border-[#ef5530] cursor-pointer"
             >
               <div>
@@ -203,36 +328,117 @@ export function ContactFooterSection({
               )}
             </button>
 
-            {/* Client-side Quick Recruiter / Collaborator Message Composer */}
+            {/* Direct Lead Capture Form + Mailto / Copy Fallbacks */}
             <form
-              onSubmit={handleOpenComposeMail}
-              className="space-y-2.5 rounded-2xl border border-[#fff4d8]/20 bg-[#120403]/90 p-4"
+              onSubmit={handleSubmitLead}
+              className="relative space-y-2.5 rounded-2xl border border-[#fff4d8]/20 bg-[#120403]/90 p-4"
             >
               <div className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#e5a97c]">
                 Quick Note to Shaurya
               </div>
+
               <input
                 type="text"
-                value={senderName}
-                onChange={(e) => setSenderName(e.target.value)}
-                placeholder="Your name / company or role"
-                aria-label="Your name or company"
+                name="website"
+                value={honeypotWebsite}
+                onChange={(e) => setHoneypotWebsite(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
+              />
+
+              <div className="grid gap-2 sm:grid-cols-2">
+                <input
+                  type="text"
+                  required
+                  maxLength={120}
+                  value={senderName}
+                  onChange={(e) => setSenderName(e.target.value)}
+                  placeholder="Your name"
+                  aria-label="Your name"
+                  className="w-full rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3.5 py-2 text-xs text-[#fff4d8] placeholder:text-[#fcecd3]/45 focus:border-[#ef5530] focus:outline-none"
+                />
+                <input
+                  type="text"
+                  required
+                  maxLength={160}
+                  value={contactInfo}
+                  onChange={(e) => setContactInfo(e.target.value)}
+                  placeholder="Your email or @instagram handle"
+                  aria-label="Your email or @instagram handle"
+                  className="w-full rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3.5 py-2 text-xs text-[#fff4d8] placeholder:text-[#fcecd3]/45 focus:border-[#ef5530] focus:outline-none"
+                />
+              </div>
+
+              <input
+                type="text"
+                maxLength={120}
+                value={companyInfo}
+                onChange={(e) => setCompanyInfo(e.target.value)}
+                placeholder="Company / role (optional)"
+                aria-label="Company or role (optional)"
                 className="w-full rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3.5 py-2 text-xs text-[#fff4d8] placeholder:text-[#fcecd3]/45 focus:border-[#ef5530] focus:outline-none"
               />
+
               <textarea
                 rows={2}
+                required
+                maxLength={2000}
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="Write a brief internship / project note..."
                 aria-label="Message note"
                 className="w-full resize-none rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3.5 py-2 text-xs text-[#fff4d8] placeholder:text-[#fcecd3]/45 focus:border-[#ef5530] focus:outline-none"
               />
-              <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2">
+
+              {submitStatus.kind === "success" ? (
+                <div
+                  role="status"
+                  className="flex items-start gap-2 rounded-xl border border-emerald-400/40 bg-emerald-950/60 px-3 py-2 text-xs text-emerald-100"
+                >
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  <span>{submitStatus.message}</span>
+                </div>
+              ) : null}
+
+              {submitStatus.kind === "error" ? (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-xl border border-[#ef5530]/60 bg-[#731e17]/70 px-3 py-2 text-xs text-[#fff4d8]"
+                >
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ef5530]" />
+                  <span>{submitStatus.message}</span>
+                </div>
+              ) : null}
+
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <button
                   type="submit"
-                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#ef5530] px-3 font-[family-name:var(--font-display)] text-[10.5px] font-bold text-[#fff4d8] transition hover:bg-[#ff6944] sm:h-9 sm:flex-none sm:gap-1.5 sm:px-4 sm:text-xs cursor-pointer"
+                  disabled={submitting}
+                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#ef5530] px-3 font-[family-name:var(--font-display)] text-[10.5px] font-bold text-[#fff4d8] transition hover:bg-[#ff6944] disabled:cursor-not-allowed disabled:opacity-60 sm:h-9 sm:flex-none sm:gap-1.5 sm:px-4 sm:text-xs cursor-pointer"
                 >
-                  <Send className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-3 w-3 shrink-0 animate-spin sm:h-3.5 sm:w-3.5" />
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+                      <span>Send Note</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleOpenComposeMail}
+                  data-track-managed="true"
+                  data-track-label="Email Send"
+                  data-track-event="email_compose"
+                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#fff4d8]/25 bg-transparent px-3 font-[family-name:var(--font-display)] text-[10.5px] font-semibold text-[#fcecd3] transition hover:border-[#ef5530] sm:h-9 sm:flex-none sm:gap-1.5 sm:px-4 sm:text-xs cursor-pointer"
+                >
+                  <Mail className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
                   <span>Compose Email</span>
                 </button>
                 <button
