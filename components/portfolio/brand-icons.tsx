@@ -334,7 +334,7 @@ export function ProjectLivePreview({
         className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover/img:scale-105"
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#120403]/70 via-transparent to-transparent" />
-      <span className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full border border-[#fff4d8]/30 bg-[#120403]/85 px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[#fff4d8] backdrop-blur-sm">
+      <span className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full border border-[#fff4d8]/30 bg-[#120403]/92 px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[#fff4d8]">
         Live UI Snapshot
       </span>
     </div>
@@ -358,19 +358,25 @@ export function ProjectCardArt({ id }: { id: string }) {
           preserveAspectRatio="none"
           aria-hidden="true"
         >
+          <defs>
+            <clipPath id="velora-road-clip">
+              <polygon points="122,36 158,36 245,110 35,110" />
+            </clipPath>
+          </defs>
           <line x1="0" y1="36" x2="280" y2="36" stroke="#ef5530" strokeWidth="1" strokeDasharray="4 4" />
           <polygon points="122,36 158,36 245,110 35,110" fill="#731e17" />
-          <motion.line
-            x1="140"
-            y1="36"
-            x2="140"
-            y2="110"
-            stroke="#fff4d8"
-            strokeWidth="2"
-            strokeDasharray="7 7"
-            animate={{ strokeDashoffset: [0, -28] }}
-            transition={{ duration: 0.9, repeat: Infinity, ease: "linear" }}
-          />
+          <g clipPath="url(#velora-road-clip)">
+            <line
+              x1="140"
+              y1="22"
+              x2="140"
+              y2="124"
+              stroke="#fff4d8"
+              strokeWidth="2"
+              strokeDasharray="7 7"
+              className="animate-road-dash"
+            />
+          </g>
           <path d="M18 36 Q72 10 120 36" stroke="#e5a97c" strokeWidth="1.5" fill="none" />
           <path d="M162 36 Q210 14 264 36" stroke="#ef5530" strokeWidth="1.5" fill="none" />
         </svg>

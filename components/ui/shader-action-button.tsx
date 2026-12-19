@@ -169,7 +169,8 @@ export function ShaderActionButton(props: ShaderActionButtonProps) {
     let height = 1;
     const resize = () => {
       const r = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Cap DPR at 1.5 so mobile GPUs avoid 3x fragment fill-rate overhead
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = Math.max(1, r.width);
       height = Math.max(1, r.height);
       canvas.width = Math.max(1, Math.round(width * dpr));
@@ -183,43 +184,65 @@ export function ShaderActionButton(props: ShaderActionButtonProps) {
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = true;
+    let disposed = false;
+    const startedAt = performance.now();
+    let hover = 0;
+    let raf = 0;
+    let markedReady = false;
+
+    const scheduleFrame = () => {
+      if (disposed || raf !== 0 || !visible || document.hidden) return;
+      raf = requestAnimationFrame(render);
+    };
+
+    const render = (now: number) => {
+      raf = 0;
+      if (disposed || !visible || document.hidden) return;
+
+      hover += (hoverTargetRef.current - hover) * 0.09;
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(program);
+      gl.uniform1f(
+        uTime,
+        motionQuery.matches ? 2.4 : (now - startedAt) / 1000,
+      );
+      gl.uniform1f(uHover, hover);
+      gl.uniform1f(uLight, variant === "cream" ? 1 : 0);
+      gl.uniform2f(uSize, width, height);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (!markedReady) {
+        markedReady = true;
+        setWebglReady(true);
+      }
+
+      scheduleFrame();
+    };
+
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = entry?.isIntersecting ?? true;
+        if (visible) {
+          scheduleFrame();
+        }
       },
       { rootMargin: "80px" },
     );
     io.observe(host);
 
-    const startedAt = performance.now();
-    let hover = 0;
-    let raf = 0;
-    const render = (now: number) => {
-      hover += (hoverTargetRef.current - hover) * 0.09;
-      if (visible && !document.hidden) {
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.useProgram(program);
-        gl.uniform1f(
-          uTime,
-          motionQuery.matches ? 2.4 : (now - startedAt) / 1000,
-        );
-        gl.uniform1f(uHover, hover);
-        gl.uniform1f(uLight, variant === "cream" ? 1 : 0);
-        gl.uniform2f(uSize, width, height);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        if (!markedReady) {
-          markedReady = true;
-          setWebglReady(true);
-        }
+    const onVisibility = () => {
+      if (!document.hidden && visible) {
+        scheduleFrame();
       }
-      raf = requestAnimationFrame(render);
     };
-    let markedReady = false;
-    raf = requestAnimationFrame(render);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    scheduleFrame();
 
     return () => {
-      cancelAnimationFrame(raf);
+      disposed = true;
+      if (raf) cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", onVisibility);
       io.disconnect();
       resizeObserver.disconnect();
       gl.deleteBuffer(buffer);

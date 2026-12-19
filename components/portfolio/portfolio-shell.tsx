@@ -14,6 +14,7 @@ import {
   type InspectableProject,
 } from "@/components/portfolio/project-modal";
 import { ResumeModal } from "@/components/portfolio/resume-modal";
+import { LaptopExperienceNotice } from "@/components/portfolio/laptop-experience-notice";
 import { trackClick } from "@/lib/client-tracker";
 
 const INSPECT_LABEL_MAP: Record<string, string> = {
@@ -118,6 +119,7 @@ export function PortfolioShell() {
             onClose={() => setInspected(null)}
           />
           <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
+          <LaptopExperienceNotice />
         </div>
       </SmoothScrollAndGsap>
     </MotionConfig>

@@ -9,14 +9,31 @@ export function StarPortalFrame({
 }: {
   className?: string;
 }) {
-  const [mounted, setMounted] = React.useState(false);
+  const hostRef = React.useRef<HTMLDivElement>(null);
+  const [inView, setInView] = React.useState(false);
 
+  // Lazy-mount the WebGL + dual Canvas2D ThreeUI portal only when scrolled near #contact
   React.useEffect(() => {
-    setMounted(true);
+    const node = hostRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInView(Boolean(entry?.isIntersecting));
+      },
+      { rootMargin: "350px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
 
   return (
     <div
+      ref={hostRef}
       className={`shader-frame relative h-[168px] overflow-hidden rounded-2xl border-2 border-[#fff4d8]/25 bg-[#0d0a12] shadow-2xl lg:h-[136px] ${className}`}
     >
       {/* Instant cosmic starfield backdrop so slow lazy shader load or WebGL throttling never renders an empty box */}
@@ -30,7 +47,7 @@ export function StarPortalFrame({
         </div>
       </div>
 
-      {mounted ? (
+      {inView ? (
         <div className="relative z-10 h-full w-full">
           <ShaderButtons
             mode="dark"

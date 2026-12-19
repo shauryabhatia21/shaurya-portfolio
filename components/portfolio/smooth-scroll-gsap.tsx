@@ -18,25 +18,41 @@ export function SmoothScrollAndGsap({
     ).matches;
     if (reduced) return undefined;
 
-    // 1. Lenis inertial smooth scroll synced to GSAP ticker & ScrollTrigger
-    const lenis = new Lenis({
-      lerp: 0.085,
-      smoothWheel: true,
-    });
+    // Use hardware native inertial touch scrolling on phones/tablets; keep silky Lenis wheel smoothing on desktop
+    const isCoarsePointer =
+      window.matchMedia("(pointer: coarse)").matches ||
+      (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024);
+    const lenis = isCoarsePointer
+      ? null
+      : new Lenis({
+          lerp: 0.14,
+          smoothWheel: true,
+        });
 
-    lenis.on("scroll", ScrollTrigger.update);
-
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    let tick: ((time: number) => void) | null = null;
+    if (lenis) {
+      lenis.on("scroll", ScrollTrigger.update);
+      tick = (time: number) => {
+        lenis.raf(time * 1000);
+      };
+      gsap.ticker.add(tick);
+    } else {
+      gsap.ticker.lagSmoothing(500, 33);
+    }
 
     // Unified smooth navigation for both anchors and TopDock buttons
     const scrollToSelector = (href: string) => {
-      const dest = document.querySelector(href);
+      const dest = document.querySelector<HTMLElement>(href);
       if (!dest) return;
-      lenis.scrollTo(dest as HTMLElement, { offset: -64 });
+      if (lenis) {
+        lenis.scrollTo(dest, { offset: -64 });
+      } else {
+        const top = Math.max(
+          0,
+          dest.getBoundingClientRect().top + window.scrollY - 64,
+        );
+        window.scrollTo({ top, behavior: "smooth" });
+      }
     };
 
     const onAnchorClick = (e: MouseEvent) => {
@@ -61,37 +77,44 @@ export function SmoothScrollAndGsap({
 
     // 2. GSAP ScrollTrigger choreography inside cleanup-safe context
     let removeMarqueeListeners: (() => void) | undefined;
+    let removeSafetyScrollListener: (() => void) | undefined;
     const ctx = gsap.context(() => {
-      // Split-character kinetic rise on Hero display wordmark (opacity stays >=0.92 to avoid SSR flash)
+      // Split-character kinetic rise on Hero display wordmark
       const chars = gsap.utils.toArray<HTMLElement>("[data-gsap-char]");
       if (chars.length > 0) {
         gsap.fromTo(
           chars,
-          { yPercent: 56, skewY: 3, opacity: 0.92 },
+          { yPercent: 68, skewY: 4, rotateZ: 1.8, opacity: 0.25 },
           {
             yPercent: 0,
             skewY: 0,
+            rotateZ: 0,
             opacity: 1,
-            duration: 0.72,
-            stagger: 0.022,
+            duration: 0.65,
+            stagger: 0.02,
             ease: "power4.out",
             clearProps: "transform,opacity",
           },
         );
       }
 
-      // Subtle continuous breathing float on Hero 3D stage
-      const heroFloat = document.querySelector<HTMLElement>(
-        "[data-gsap-hero-float]",
-      );
-      if (heroFloat) {
-        gsap.to(heroFloat, {
-          y: -8,
-          duration: 3.2,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        });
+      // Hero interactive controls cascade (stats card, 3D carousel stage, CTA pills)
+      const heroPops = gsap.utils.toArray<HTMLElement>("[data-gsap-hero-pop]");
+      if (heroPops.length > 0) {
+        gsap.fromTo(
+          heroPops,
+          { y: 26, scale: 0.94, opacity: 0.28 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.6,
+            stagger: 0.075,
+            delay: 0.06,
+            ease: "back.out(1.25)",
+            clearProps: "transform,opacity",
+          },
+        );
       }
 
       // Scroll-velocity-reactive + pointer-draggable horizontal Tech Logo Marquee
@@ -102,6 +125,7 @@ export function SmoothScrollAndGsap({
       let marqueeTween: gsap.core.Tween | null = null;
       let marqueeHovered = false;
       let marqueeDragging = false;
+      let marqueeInView = true;
       let dragStartX = 0;
       let dragStartProgress = 0;
       let dragMoved = false;
@@ -112,7 +136,7 @@ export function SmoothScrollAndGsap({
       };
       const onMarqueeLeave = () => {
         marqueeHovered = false;
-        if (!marqueeDragging) marqueeTween?.resume();
+        if (!marqueeDragging && marqueeInView) marqueeTween?.resume();
       };
 
       const stopClickOnce = (ev: MouseEvent) => {
@@ -154,7 +178,7 @@ export function SmoothScrollAndGsap({
             });
           }, 80);
         }
-        if (!marqueeHovered) marqueeTween?.resume();
+        if (!marqueeHovered && marqueeInView) marqueeTween?.resume();
       };
 
       if (marqueeTrack) {
@@ -164,6 +188,23 @@ export function SmoothScrollAndGsap({
           ease: "none",
           repeat: -1,
         });
+
+        let marqueeObserver: IntersectionObserver | null = null;
+        if (typeof IntersectionObserver !== "undefined" && marqueeViewport) {
+          marqueeObserver = new IntersectionObserver(
+            ([entry]) => {
+              marqueeInView = Boolean(entry?.isIntersecting);
+              if (marqueeInView && !marqueeHovered && !marqueeDragging) {
+                marqueeTween?.resume();
+              } else {
+                marqueeTween?.pause();
+              }
+            },
+            { rootMargin: "140px 0px" },
+          );
+          marqueeObserver.observe(marqueeViewport);
+        }
+
         marqueeTrack.addEventListener("pointerenter", onMarqueeEnter);
         marqueeTrack.addEventListener("pointerleave", onMarqueeLeave);
         marqueeViewport?.addEventListener("pointerdown", onMarqueePointerDown);
@@ -173,22 +214,22 @@ export function SmoothScrollAndGsap({
 
         const velocityClamp = gsap.utils.clamp(-4.5, 4.5);
         ScrollTrigger.create({
-          trigger: document.body,
-          start: "top top",
-          end: "bottom bottom",
+          trigger: marqueeViewport ?? document.body,
+          start: "top bottom",
+          end: "bottom top",
           onUpdate: (self) => {
-            if (marqueeHovered || marqueeDragging || !marqueeTween) return;
+            if (!marqueeInView || marqueeHovered || marqueeDragging || !marqueeTween) return;
             const boost = velocityClamp(self.getVelocity() / 420);
             const targetScale = boost >= 0 ? 1 + boost : -1 + boost;
             gsap.to(marqueeTween, {
               timeScale: targetScale,
-              duration: 0.35,
+              duration: 0.3,
               overwrite: true,
               onComplete: () => {
-                if (!marqueeHovered && !marqueeDragging && marqueeTween) {
+                if (marqueeInView && !marqueeHovered && !marqueeDragging && marqueeTween) {
                   gsap.to(marqueeTween, {
                     timeScale: 1,
-                    duration: 0.9,
+                    duration: 0.85,
                     ease: "power2.out",
                   });
                 }
@@ -198,6 +239,7 @@ export function SmoothScrollAndGsap({
         });
 
         removeMarqueeListeners = () => {
+          marqueeObserver?.disconnect();
           marqueeTrack.removeEventListener("pointerenter", onMarqueeEnter);
           marqueeTrack.removeEventListener("pointerleave", onMarqueeLeave);
           marqueeViewport?.removeEventListener(
@@ -225,60 +267,137 @@ export function SmoothScrollAndGsap({
               trigger: document.documentElement,
               start: "top top",
               end: "bottom bottom",
-              scrub: 0.25,
+              scrub: isCoarsePointer ? true : 0.2,
             },
           },
         );
       }
 
-      // Cascading ScrollTrigger.batch entrance on cards (safe y offset, triggers on scroll either way)
+      // Kinetic ScrollTrigger choreography across cards, section headings & pill clusters
+      const isBelowViewport = (el: HTMLElement) =>
+        el.getBoundingClientRect().top > window.innerHeight * 0.94;
+
       const batchTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-pop]");
+      const headingTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-heading]");
+      const pillTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-pill]");
+
       if (batchTargets.length > 0) {
-        const belowFold = batchTargets.filter(
-          (el) => el.getBoundingClientRect().top > window.innerHeight * 0.96,
-        );
+        const belowFold = batchTargets.filter(isBelowViewport);
         if (belowFold.length > 0) {
-          gsap.set(belowFold, { y: 12, scale: 0.98, opacity: 0.92 });
+          gsap.set(belowFold, {
+            y: 42,
+            scale: 0.91,
+            rotate: (i) => (i % 2 === 0 ? -1.4 : 1.4),
+            opacity: 0.2,
+          });
         }
         const revealBatch = (batch: Element[]) => {
           gsap.to(batch, {
             y: 0,
             scale: 1,
+            rotate: 0,
             opacity: 1,
-            duration: 0.42,
-            stagger: 0.04,
-            ease: "power3.out",
+            duration: 0.56,
+            stagger: 0.06,
+            ease: "back.out(1.25)",
             clearProps: "transform,opacity",
           });
         };
         ScrollTrigger.batch(batchTargets, {
-          start: "top 98%",
+          start: "top 95%",
           once: true,
           onEnter: revealBatch,
           onEnterBack: revealBatch,
         });
       }
 
-      // Ambient orbital breath on elements marked data-gsap-pulse
-      gsap.utils.toArray<HTMLElement>("[data-gsap-pulse]").forEach((el, i) => {
-        gsap.to(el, {
-          scale: 1.07,
-          opacity: 0.95,
-          duration: 2.6 + (i % 3) * 0.5,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
+      if (headingTargets.length > 0) {
+        const belowHeadings = headingTargets.filter(isBelowViewport);
+        if (belowHeadings.length > 0) {
+          gsap.set(belowHeadings, { x: -34, skewX: 3, opacity: 0.25 });
+        }
+        const revealHeadings = (batch: Element[]) => {
+          gsap.to(batch, {
+            x: 0,
+            skewX: 0,
+            opacity: 1,
+            duration: 0.56,
+            stagger: 0.05,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        };
+        ScrollTrigger.batch(headingTargets, {
+          start: "top 95%",
+          once: true,
+          onEnter: revealHeadings,
+          onEnterBack: revealHeadings,
         });
-      });
+      }
+
+      if (pillTargets.length > 0) {
+        const belowPills = pillTargets.filter(isBelowViewport);
+        if (belowPills.length > 0) {
+          gsap.set(belowPills, { y: 18, scale: 0.88, opacity: 0.3 });
+        }
+        const revealPills = (batch: Element[]) => {
+          gsap.to(batch, {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.44,
+            stagger: 0.035,
+            ease: "back.out(1.4)",
+            clearProps: "transform,opacity",
+          });
+        };
+        ScrollTrigger.batch(pillTargets, {
+          start: "top 96%",
+          once: true,
+          onEnter: revealPills,
+          onEnterBack: revealPills,
+        });
+      }
+
+      // Safety fallback: ensure all remaining items settle cleanly if jumped directly to bottom
+      const allRevealEls = [...batchTargets, ...headingTargets, ...pillTargets];
+      const revealIfNearBottom = () => {
+        const atBottom =
+          window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 40;
+        if (!atBottom) return;
+        const hiddenTail = allRevealEls.filter(
+          (el) => Number.parseFloat(getComputedStyle(el).opacity || "1") < 0.99,
+        );
+        if (hiddenTail.length > 0) {
+          gsap.to(hiddenTail, {
+            x: 0,
+            y: 0,
+            scale: 1,
+            rotate: 0,
+            skewX: 0,
+            opacity: 1,
+            duration: 0.4,
+            stagger: 0.03,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+          });
+        }
+      };
+      window.addEventListener("scroll", revealIfNearBottom, { passive: true });
+      removeSafetyScrollListener = () => {
+        window.removeEventListener("scroll", revealIfNearBottom);
+      };
     });
 
     return () => {
       document.removeEventListener("click", onAnchorClick);
       window.removeEventListener("sb-scroll-to", onCustomScroll);
       removeMarqueeListeners?.();
+      removeSafetyScrollListener?.();
       ctx.revert();
-      gsap.ticker.remove(tick);
-      lenis.destroy();
+      if (tick) gsap.ticker.remove(tick);
+      lenis?.destroy();
     };
   }, []);
 

@@ -144,7 +144,7 @@ export function AboutAndStackSections({
                   strokeLinecap="round"
                   initial={{ pathLength: 0 }}
                   whileInView={{ pathLength: 0.92 }}
-                  viewport={{ once: true, amount: 0.25 }}
+                  viewport={{ once: true, amount: 0.05 }}
                   transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
                 />
                 <motion.circle
@@ -158,20 +158,19 @@ export function AboutAndStackSections({
                   strokeDasharray="8 12"
                   initial={{ pathLength: 0 }}
                   whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true, amount: 0.25 }}
+                  viewport={{ once: true, amount: 0.05 }}
                   transition={{ duration: 1.4, delay: 0.15 }}
                 />
               </motion.svg>
 
               {/* Big Circular Instagram-DP Style Portrait */}
-              <motion.div
-                initial={{ opacity: 1, scale: 0.94, y: 12 }}
-                whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                whileHover={{ scale: 1.04 }}
-                viewport={{ once: true, amount: 0.05 }}
-                transition={{ type: "spring", stiffness: 220, damping: 20 }}
-                className="relative z-20 flex flex-col items-center"
-              >
+              <div data-gsap-pop className="relative z-20">
+                <motion.div
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ type: "spring", stiffness: 220, damping: 20 }}
+                  className="flex flex-col items-center"
+                >
                 <div className="relative rounded-full p-[4px] shadow-[0_24px_54px_rgba(22,5,4,0.48)]">
                   <div
                     aria-hidden="true"
@@ -189,38 +188,38 @@ export function AboutAndStackSections({
                     </div>
                   </div>
                 </div>
-                <span className="-mt-4 relative z-10 inline-flex items-center gap-1.5 rounded-full border border-[#fff4d8]/35 bg-[#120403] px-3.5 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-bold uppercase leading-none tracking-[0.08em] text-[#fff4d8] shadow-lg">
+                <span className="animate-badge-float -mt-4 relative z-10 inline-flex items-center gap-1.5 rounded-full border border-[#fff4d8]/35 bg-[#120403] px-3.5 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-bold uppercase leading-none tracking-[0.08em] text-[#fff4d8] shadow-lg">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-[#ef5530]" />
                   <span>Shaurya Bhatia · CSE ’30</span>
                 </span>
-              </motion.div>
+                </motion.div>
+              </div>
 
-              <motion.div
-                style={{
-                  y: passY,
-                  rotate: passRotate,
-                  rotateX: passTiltX,
-                  rotateY: passTiltY,
-                  transformStyle: "preserve-3d",
-                }}
-                onPointerMove={handlePassPointerMove}
-                onPointerLeave={handlePassPointerLeave}
-                whileHover={{ scale: 1.025 }}
-                transition={{ type: "spring", stiffness: 220, damping: 20 }}
-                className="relative z-10 w-full max-w-[360px] overflow-hidden rounded-3xl border-2 border-[#160504] bg-[#120403] p-5 text-[#fff4d8] shadow-[14px_16px_0px_#731e17] sm:p-6"
-              >
-                <div className="holo-card-glare" aria-hidden="true" />
-                <div className="flex items-center justify-between border-b border-[#fff4d8]/15 pb-3">
-                  <span className="font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.16em] text-[#e5a97c]">
-                    DEVELOPER PASS · ’30
-                  </span>
-                  <span
-                    data-gsap-pulse
-                    className="rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] font-bold uppercase tracking-[0.06em] text-[#fff4d8]"
-                  >
-                    GOOGLE STEP
-                  </span>
-                </div>
+              <div data-gsap-pop className="relative z-10 w-full max-w-[360px]">
+                <motion.div
+                  style={{
+                    y: passY,
+                    rotate: passRotate,
+                    rotateX: passTiltX,
+                    rotateY: passTiltY,
+                    transformStyle: "preserve-3d",
+                  }}
+                  onPointerMove={handlePassPointerMove}
+                  onPointerLeave={handlePassPointerLeave}
+                  whileHover={{ scale: 1.025 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ type: "spring", stiffness: 220, damping: 20 }}
+                  className="w-full overflow-hidden rounded-3xl border-2 border-[#160504] bg-[#120403] p-5 text-[#fff4d8] shadow-[14px_16px_0px_#731e17] sm:p-6"
+                >
+                  <div className="holo-card-glare" aria-hidden="true" />
+                  <div className="flex items-center justify-between border-b border-[#fff4d8]/15 pb-3">
+                    <span className="font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.16em] text-[#e5a97c]">
+                      DEVELOPER PASS · ’30
+                    </span>
+                    <span className="animate-badge-float rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] font-bold uppercase tracking-[0.06em] text-[#fff4d8]">
+                      GOOGLE STEP
+                    </span>
+                  </div>
 
                 <div className="mt-4 flex items-start justify-between gap-3">
                   <div>
@@ -306,80 +305,59 @@ export function AboutAndStackSections({
                     <span>Open Printable Resume (PDF)</span>
                   </motion.button>
                 ) : null}
-              </motion.div>
+                </motion.div>
+              </div>
             </div>
 
             {/* Right: Giant Condensed Header + Narrative + Education Timeline */}
             <div className="lg:col-span-7">
               <div className="overflow-hidden">
-                <motion.div
-                  initial={{ y: 18, opacity: 1 }}
-                  whileInView={{ y: 0, opacity: 1 }}
-                  viewport={{ once: true, amount: 0.05 }}
-                  transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                  className="flex items-start gap-2"
-                >
+                <div data-gsap-heading className="flex items-start gap-2">
                   <h2 className="font-condensed text-[clamp(3rem,8vw,6.8rem)] uppercase tracking-tight leading-[0.86]">
                     SOFTWARE &amp;
                     <br />
                     SYSTEMS BUILDER
                   </h2>
-                  <motion.div
-                    animate={{ rotate: [0, 14, -10, 0], scale: [1, 1.15, 1] }}
-                    transition={{
-                      duration: 3.8,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
-                  >
-                    <Sparkles
-                      className="mt-2 h-8 w-8 shrink-0 text-[#fff4d8] sm:h-11 sm:w-11"
-                      aria-hidden="true"
-                    />
-                  </motion.div>
-                </motion.div>
+                  <Sparkles
+                    className="animate-badge-float mt-2 h-8 w-8 shrink-0 text-[#fff4d8] sm:h-11 sm:w-11"
+                    aria-hidden="true"
+                  />
+                </div>
               </div>
 
-              <motion.div
-                initial={{ opacity: 1, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.05 }}
-                transition={{ duration: 0.55, delay: 0.1 }}
-                className="mt-6 border-t border-current/25 pt-5"
-              >
+              <div data-gsap-pop className="mt-6 border-t border-current/25 pt-5">
                 <p className="max-w-2xl text-base leading-relaxed font-medium sm:text-lg">
                   {IDENTITY.narrative}
                 </p>
 
                 <div className="mt-4 flex flex-wrap gap-2.5 font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.05em]">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#120403] px-3.5 py-1.5 leading-none text-[#fff4d8]">
+                  <span
+                    data-gsap-pill
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#120403] px-3.5 py-1.5 leading-none text-[#fff4d8]"
+                  >
                     <Cpu className="h-3.5 w-3.5 shrink-0 text-[#ef5530]" />
                     Software + Verilog RTL / RISC-V
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff4d8] px-3.5 py-1.5 leading-none font-semibold text-[#160504]">
+                  <span
+                    data-gsap-pill
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#fff4d8] px-3.5 py-1.5 leading-none font-semibold text-[#160504]"
+                  >
                     <GraduationCap className="h-3.5 w-3.5 shrink-0 text-[#731e17]" />
                     {IDENTITY.availability}
                   </span>
                 </div>
-              </motion.div>
+              </div>
 
               {/* Education Timeline Cards (compact proportion on mobile & desktop) */}
               <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-7 sm:gap-4">
                 {EDUCATION.map((edu, idx) => (
-                  <motion.div
-                    key={edu.id}
-                    initial={{ opacity: 1, y: 14 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.05 }}
-                    transition={{
-                      type: "spring",
-                      stiffness: 210,
-                      damping: 22,
-                      delay: idx * 0.12,
-                    }}
-                    whileHover={{ y: -5, scale: 1.01 }}
-                    className="rounded-2xl border border-[#160504]/25 bg-[#fff4d8] p-2.5 text-[#160504] shadow-lg sm:p-4"
-                  >
+                  <div key={edu.id} data-gsap-pop className="h-full">
+                    <motion.div
+                      whileHover={{ y: -5, scale: 1.01 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={{ type: "spring", stiffness: 220, damping: 20 }}
+                      className="h-full rounded-2xl border border-[#160504]/25 bg-[#fff4d8] p-2.5 text-[#160504] shadow-lg sm:p-4"
+                    >
                     <div className="flex flex-wrap items-center justify-between gap-1">
                       <span
                         className={cn(
@@ -414,7 +392,8 @@ export function AboutAndStackSections({
                         </li>
                       ))}
                     </ul>
-                  </motion.div>
+                    </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -432,12 +411,14 @@ export function AboutAndStackSections({
           {/* Upper ARCA "THE PASS" layout -> LIVE BUILDS with opposing scroll drift */}
           <div className="border-b border-current/25 pb-12 sm:pb-16">
             <div className="flex flex-wrap items-baseline justify-between gap-4">
-              <motion.h2
-                style={{ x: liveBuildsX }}
-                className="font-condensed text-[clamp(3.2rem,11vw,9.5rem)] uppercase tracking-tight leading-[0.84]"
-              >
-                LIVE BUILDS
-              </motion.h2>
+              <div data-gsap-heading>
+                <motion.h2
+                  style={{ x: liveBuildsX }}
+                  className="font-condensed text-[clamp(3.2rem,11vw,9.5rem)] uppercase tracking-tight leading-[0.84]"
+                >
+                  LIVE BUILDS
+                </motion.h2>
+              </div>
               <span className="inline-flex items-center gap-2 rounded-full bg-[#120403] px-4 py-1.5 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.06em] text-[#fff4d8]">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ef5530] opacity-80" />
@@ -450,85 +431,62 @@ export function AboutAndStackSections({
             <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-center">
               <div className="grid grid-cols-2 gap-3 lg:col-span-6">
                 {FEATURED_PROJECTS.map((proj, idx) => (
-                  <motion.a
+                  <div
                     key={proj.id}
-                    href={proj.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    initial={{
-                      opacity: 1,
-                      y: 12,
-                      rotate: idx % 2 === 0 ? -1.5 : 1.5,
-                    }}
-                    whileInView={{
-                      opacity: 1,
-                      y: 0,
-                      rotate: idx % 2 === 0 ? -0.7 : 0.7,
-                    }}
-                    whileHover={{ y: -7, rotate: 0, scale: 1.03 }}
-                    whileTap={{ scale: 0.98 }}
-                    viewport={{ once: true, amount: 0.05 }}
-                    transition={{
-                      type: "spring",
-                      stiffness: 220,
-                      damping: 20,
-                      delay: idx * 0.06,
-                    }}
-                    className={cn(
-                      "group rounded-2xl border border-[#160504]/25 bg-[#120403] p-4 text-[#fff4d8] shadow-xl hover:border-[#ef5530]",
-                      idx % 2 === 1 ? "sm:translate-y-3" : "",
-                    )}
+                    data-gsap-pop
+                    className={cn("h-full", idx % 2 === 1 ? "sm:translate-y-3" : "")}
                   >
-                    <div className="flex items-center justify-between gap-2 font-[family-name:var(--font-display)] text-[10px] font-semibold tracking-[0.06em] text-[#e5a97c]">
-                      <span>{proj.badge}</span>
-                      <span className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                        ↗
-                      </span>
-                    </div>
-                    <div className="mt-2 font-[family-name:var(--font-display)] text-base font-bold sm:text-lg">
-                      {proj.shortTitle}
-                    </div>
-                    <div className="mt-1 font-[family-name:var(--font-sans)] text-[11px] text-[#fcecd3]/80">
-                      {proj.cardMetric}
-                    </div>
-                  </motion.a>
+                    <motion.a
+                      href={proj.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ rotate: idx % 2 === 0 ? -0.7 : 0.7 }}
+                      whileHover={{ y: -7, rotate: 0, scale: 1.03 }}
+                      whileTap={{ scale: 0.96 }}
+                      transition={{ type: "spring", stiffness: 230, damping: 20 }}
+                      className="group block h-full rounded-2xl border border-[#160504]/25 bg-[#120403] p-4 text-[#fff4d8] shadow-xl hover:border-[#ef5530]"
+                    >
+                      <div className="flex items-center justify-between gap-2 font-[family-name:var(--font-display)] text-[10px] font-semibold tracking-[0.06em] text-[#e5a97c]">
+                        <span>{proj.badge}</span>
+                        <span className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                          ↗
+                        </span>
+                      </div>
+                      <div className="mt-2 font-[family-name:var(--font-display)] text-base font-bold sm:text-lg">
+                        {proj.shortTitle}
+                      </div>
+                      <div className="mt-1 font-[family-name:var(--font-sans)] text-[11px] text-[#fcecd3]/80">
+                        {proj.cardMetric}
+                      </div>
+                    </motion.a>
+                  </div>
                 ))}
               </div>
 
               <div className="grid gap-6 border-t border-current/25 pt-6 sm:grid-cols-2 lg:col-span-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-                <motion.div
-                  initial={{ opacity: 1, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.05 }}
-                  transition={{ duration: 0.45 }}
-                >
+                <div data-gsap-pop>
                   <p className="font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.08em] text-[#731e17]">
                     From WebGL to FinTech
                   </p>
                   <p className="mt-2 text-sm leading-relaxed font-medium sm:text-base">
                     Every featured build runs live in production — from a 120 Hz Three.js coastal driving simulator with automated Node verification suites to Gemini Vision productivity tooling and zero-tracking Indian EMI analytics.
                   </p>
-                </motion.div>
-                <motion.div
-                  initial={{ opacity: 1, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.05 }}
-                  transition={{ duration: 0.45, delay: 0.1 }}
-                >
+                </div>
+                <div data-gsap-pop>
                   <p className="font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.08em] text-[#731e17]">
                     Built From Scratch
                   </p>
                   <p className="mt-2 text-sm leading-relaxed font-medium sm:text-base">
                     Zero boilerplate clutter: clean vanilla ES modules, React 19 + TypeScript, normalized MySQL schemas, Python expert systems, and RTL Verilog foundations.
                   </p>
-                </motion.div>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Lower ARCA "DIRECT SUPPORT" split header -> LANGUAGES & TECH */}
           <div className="grid gap-6 py-10 sm:py-14 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7">
+            <div data-gsap-heading className="lg:col-span-7">
               <motion.h2
                 style={{ x: techHeaderX }}
                 className="font-condensed text-[clamp(3rem,9vw,7.5rem)] uppercase tracking-tight leading-[0.86]"
@@ -537,7 +495,7 @@ export function AboutAndStackSections({
               </motion.h2>
             </div>
 
-            <div className="lg:col-span-5 lg:border-l lg:border-current/25 lg:pl-8">
+            <div data-gsap-pop className="lg:col-span-5 lg:border-l lg:border-current/25 lg:pl-8">
               <p className="text-base leading-relaxed font-semibold sm:text-xl">
                 <span className="border-b-2 border-[#731e17] pb-0.5">
                   Python, C++, C, SQL, TypeScript &amp; Verilog RTL
@@ -616,31 +574,21 @@ export function AboutAndStackSections({
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
               <div className="overflow-hidden">
-                <motion.div
-                  initial={{ y: 18, opacity: 1 }}
-                  whileInView={{ y: 0, opacity: 1 }}
-                  viewport={{ once: true, amount: 0.05 }}
-                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                  className="flex items-start gap-2"
-                >
+                <div data-gsap-heading className="flex items-start gap-2">
                   <h2 className="font-condensed text-[clamp(3.2rem,9vw,7.4rem)] uppercase tracking-tight leading-[0.86]">
                     MILESTONES
                   </h2>
-                  <motion.span
-                    animate={{ rotate: [0, 20, 0] }}
-                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                    className="font-condensed text-5xl text-[#ef5530] sm:text-6xl"
-                  >
+                  <span className="animate-badge-float font-condensed text-5xl text-[#ef5530] sm:text-6xl">
                     *
-                  </motion.span>
-                </motion.div>
+                  </span>
+                </div>
               </div>
 
-              <p className="mt-6 max-w-md text-base leading-relaxed opacity-90 sm:text-lg">
+              <p data-gsap-pop className="mt-6 max-w-md text-base leading-relaxed opacity-90 sm:text-lg">
                 Verifiable first-semester engineering output — backed by deployed URLs, public GitHub repositories, automated Node checks, and official credentials.
               </p>
 
-              <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-current/25 px-4 py-2 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.06em]">
+              <div data-gsap-pill className="mt-6 inline-flex items-center gap-2 rounded-full border border-current/25 px-4 py-2 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.06em]">
                 <Award className="h-4 w-4 text-[#ef5530]" />
                 <span>Every Claim Backed by Proof</span>
               </div>
@@ -660,7 +608,7 @@ export function AboutAndStackSections({
                   strokeLinecap="round"
                   initial={{ pathLength: 0 }}
                   whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true, amount: 0.2 }}
+                  viewport={{ once: true, amount: 0.05 }}
                   transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                 />
                 <motion.path
@@ -670,30 +618,27 @@ export function AboutAndStackSections({
                   strokeLinecap="round"
                   initial={{ pathLength: 0 }}
                   whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true, amount: 0.2 }}
+                  viewport={{ once: true, amount: 0.05 }}
                   transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
                 />
               </motion.svg>
 
               <div className="relative z-10 grid grid-cols-2 gap-2.5 sm:gap-4">
                 {ACHIEVEMENTS.map((item, idx) => (
-                  <motion.article
+                  <div
                     key={item.id}
-                    initial={{ opacity: 1, y: 14, scale: 0.97 }}
-                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                    whileHover={{ y: -6, scale: 1.02 }}
-                    viewport={{ once: true, amount: 0.05 }}
-                    transition={{
-                      type: "spring",
-                      stiffness: 210,
-                      damping: 22,
-                      delay: idx * 0.09,
-                    }}
+                    data-gsap-pop
                     className={cn(
-                      "group flex min-h-[124px] flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-2.5 text-[#fff4d8] shadow-2xl transition-colors hover:border-[#ef5530] sm:min-h-[168px] sm:p-5",
+                      "h-full",
                       idx % 2 === 1 ? "translate-y-2 sm:translate-y-4" : "",
                     )}
                   >
+                    <motion.article
+                      whileHover={{ y: -6, scale: 1.02 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={{ type: "spring", stiffness: 220, damping: 20 }}
+                      className="group flex h-full min-h-[124px] flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-2.5 text-[#fff4d8] shadow-2xl transition-colors hover:border-[#ef5530] sm:min-h-[168px] sm:p-5"
+                    >
                     <div className="flex items-center justify-between gap-1.5">
                       <span className="font-mono text-xs font-bold text-[#e5a97c] sm:text-sm">
                         {item.num}
@@ -714,7 +659,8 @@ export function AboutAndStackSections({
                         {item.description}
                       </p>
                     </div>
-                  </motion.article>
+                    </motion.article>
+                  </div>
                 ))}
               </div>
             </div>

@@ -212,27 +212,20 @@ export function ContactFooterSection({
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="relative lg:col-span-6">
             <div className="flex flex-wrap items-center justify-between gap-4 lg:block">
-              <div className="relative inline-block">
+              <div data-gsap-heading className="relative inline-block">
                 <h2 className="font-condensed text-[clamp(4.4rem,13vw,10.5rem)] uppercase tracking-tight leading-[0.82] text-[#fff4d8]">
                   CONNECT
                 </h2>
-                <motion.span
-                  initial={{ opacity: 1, scale: 0.9, rotate: -6 }}
-                  whileInView={{ opacity: 1, scale: 1, rotate: -3 }}
-                  animate={{ y: [0, -5, 0] }}
-                  viewport={{ once: true, amount: 0.05 }}
-                  transition={{
-                    y: { duration: 3, repeat: Infinity, ease: "easeInOut" },
-                    scale: { type: "spring", stiffness: 220, damping: 16 },
-                  }}
-                  className="font-script-accent absolute top-2 right-4 text-4xl font-bold text-[#ef5530] sm:text-6xl"
-                >
+                <span className="animate-badge-float font-script-accent absolute top-2 right-4 -rotate-3 text-4xl font-bold text-[#ef5530] sm:text-6xl">
                   Now
-                </motion.span>
+                </span>
               </div>
 
               {/* Circular Founder Lockup: full prominent badge on 980px view, compact on desktop column */}
-              <div className="mt-2 inline-flex items-center gap-4 rounded-full border border-[#fff4d8]/25 bg-[#120403]/90 py-2 pr-6 pl-2 shadow-xl lg:mt-5 lg:gap-3.5 lg:py-1.5 lg:pr-4 lg:pl-1.5">
+              <div
+                data-gsap-pop
+                className="mt-2 inline-flex items-center gap-4 rounded-full border border-[#fff4d8]/25 bg-[#120403]/90 py-2 pr-6 pl-2 shadow-xl lg:mt-5 lg:gap-3.5 lg:py-1.5 lg:pr-4 lg:pl-1.5"
+              >
                 <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2 ring-[#ef5530] sm:h-16 sm:w-16 lg:h-12 lg:w-12">
                   <img
                     src="/images/shaurya-avatar.jpg"
@@ -257,17 +250,17 @@ export function ContactFooterSection({
             <div className="mt-6 grid grid-cols-6 gap-3 sm:gap-4 lg:mt-5 lg:flex lg:flex-wrap lg:items-center lg:gap-3">
               {["python", "cpp", "sql", "typescript", "threejs", "verilog"].map(
                 (id, idx) => (
-                  <motion.div
-                    key={id}
-                    initial={{ opacity: 1, y: 10, rotate: idx % 2 === 0 ? -3 : 3 }}
-                    whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-                    whileHover={{ y: -5, scale: 1.08 }}
-                    viewport={{ once: true, amount: 0.05 }}
-                    transition={{ type: "spring", stiffness: 220, damping: 18, delay: idx * 0.05 }}
-                    className="flex h-16 w-full items-center justify-center rounded-2xl border border-[#fff4d8]/25 bg-[#120403] p-3 shadow-lg sm:h-20 sm:p-3.5 lg:h-14 lg:w-14 lg:rounded-xl lg:p-2.5"
-                  >
-                    <TechLogoMark id={id} className="h-10 w-10 sm:h-12 sm:w-12 lg:h-9 lg:w-9" />
-                  </motion.div>
+                  <div key={id} data-gsap-pill>
+                    <motion.div
+                      whileHover={{ y: -5, scale: 1.08 }}
+                      whileTap={{ scale: 0.94 }}
+                      style={{ rotate: idx % 2 === 0 ? -1.5 : 1.5 }}
+                      transition={{ type: "spring", stiffness: 260, damping: 18 }}
+                      className="flex h-16 w-full items-center justify-center rounded-2xl border border-[#fff4d8]/25 bg-[#120403] p-3 shadow-lg sm:h-20 sm:p-3.5 lg:h-14 lg:w-14 lg:rounded-xl lg:p-2.5"
+                    >
+                      <TechLogoMark id={id} className="h-10 w-10 sm:h-12 sm:w-12 lg:h-9 lg:w-9" />
+                    </motion.div>
+                  </div>
                 ),
               )}
             </div>
@@ -305,11 +298,12 @@ export function ContactFooterSection({
 
             <button
               type="button"
+              data-gsap-pop
               onClick={handleCopy}
               data-track-managed="true"
               data-track-label="Email Copy"
               data-track-event="email_copy"
-              className="flex w-full items-center justify-between rounded-2xl border border-[#fff4d8]/25 bg-[#120403] px-5 py-4 text-left transition hover:border-[#ef5530] cursor-pointer"
+              className="flex w-full items-center justify-between rounded-2xl border border-[#fff4d8]/25 bg-[#120403] px-5 py-4 text-left transition hover:border-[#ef5530] active:scale-[0.985] cursor-pointer"
             >
               <div>
                 <div className="font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[#e5a97c]">
@@ -331,6 +325,7 @@ export function ContactFooterSection({
 
             {/* Direct Lead Capture Form + Mailto / Copy Fallbacks */}
             <form
+              data-gsap-pop
               onSubmit={handleSubmitLead}
               className="relative space-y-2.5 rounded-2xl border border-[#fff4d8]/20 bg-[#120403]/90 p-4"
             >
@@ -519,7 +514,7 @@ export function ContactFooterSection({
         </div>
 
         {/* Giant AURELLO-Style Full-Width Cream Wordmark */}
-        <div className="mt-14 border-t border-[#fff4d8]/20 pt-8 text-center">
+        <div data-gsap-heading className="mt-14 border-t border-[#fff4d8]/20 pt-8 text-center">
           <p className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e5a97c]">
             SOFTWARE SYSTEMS · 3D WEBGL · AI &amp; DATA · VERILOG RTL
           </p>

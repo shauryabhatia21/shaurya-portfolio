@@ -101,6 +101,8 @@ export function HeroSection({
   onOpenResume?: () => void;
 }) {
   const total = ARC_PROJECT_ITEMS.length;
+  const heroSectionRef = React.useRef<HTMLElement>(null);
+  const [heroInView, setHeroInView] = React.useState(true);
 
   // Continuous float carousel position + velocity banking for 1:1 mouse drag, wheel slide & momentum
   const [targetPos, setTargetPos] = React.useState(0);
@@ -185,14 +187,26 @@ export function HeroSection({
     wakeSpringRef.current();
   }, [targetPos]);
 
-  // Auto-orbit when idle and not dragging/hovered
+  // Pause auto-orbit while scrolled away so background renders never contend with page scrolling
   React.useEffect(() => {
-    if (!autoRotate || isPaused || isDragging) return;
+    const node = heroSectionRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => setHeroInView(Boolean(entry?.isIntersecting)),
+      { rootMargin: "120px 0px" },
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, []);
+
+  // Auto-orbit when idle, visible, and not dragging/hovered
+  React.useEffect(() => {
+    if (!autoRotate || !heroInView || isPaused || isDragging) return;
     const timer = window.setInterval(() => {
       setTargetPos((prev) => Math.round(prev) + 1);
-    }, 3400);
+    }, 2900);
     return () => window.clearInterval(timer);
-  }, [autoRotate, isPaused, isDragging]);
+  }, [autoRotate, heroInView, isPaused, isDragging]);
 
   // Window-level pointer drag listeners so dragging never drops off-card
   React.useEffect(() => {
@@ -314,20 +328,18 @@ export function HeroSection({
 
   return (
     <section
+      ref={heroSectionRef}
       id="hero"
       className="relative overflow-hidden bg-[var(--band-hero-bg)] text-[var(--band-hero-fg)] pt-4 pb-10 sm:pt-6 sm:pb-12 lg:pt-7 lg:pb-14"
     >
-      {/* Animated AURELLO ambient citrus glows */}
-      <motion.div
-        animate={{ scale: [1, 1.12, 1], opacity: [0.22, 0.34, 0.22] }}
-        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute -top-24 left-1/4 h-[380px] w-[380px] rounded-full bg-[#ef5530]/25 blur-[120px]"
+      {/* Pure CSS radial-gradient ambient glows (zero expensive runtime blur filter rasterization) */}
+      <div
+        className="animate-orb-float pointer-events-none absolute -top-24 left-1/4 h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,rgba(239,85,48,0.28)_0%,transparent_68%)]"
         aria-hidden="true"
       />
-      <motion.div
-        animate={{ scale: [1, 1.16, 1], opacity: [0.14, 0.26, 0.14] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
-        className="pointer-events-none absolute right-0 bottom-10 h-[340px] w-[340px] rounded-full bg-[#e5a97c]/18 blur-[120px]"
+      <div
+        style={{ animationDelay: "1.5s" }}
+        className="animate-orb-float pointer-events-none absolute right-0 bottom-10 h-[340px] w-[340px] rounded-full bg-[radial-gradient(circle,rgba(229,169,124,0.22)_0%,transparent_68%)]"
         aria-hidden="true"
       />
 
@@ -335,19 +347,14 @@ export function HeroSection({
         {/* Top Row: Side-by-side Desktop Proportion Lockup across Phone, Tablet & Laptop */}
         <div className="grid grid-cols-12 items-start gap-2.5 sm:gap-6">
           <div className="col-span-7 sm:col-span-8">
-            <motion.div
-              initial={{ y: 10 }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            <div
+              data-gsap-hero-pop
               className="flex flex-wrap items-center gap-1.5 sm:gap-2"
             >
               <span className="inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-2 py-1 font-[family-name:var(--font-display)] text-[9px] font-semibold uppercase leading-none tracking-[0.05em] text-[#fff4d8] sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs sm:tracking-[0.06em]">
-                <motion.span
-                  animate={{ rotate: [0, 18, -12, 0] }}
-                  transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-                >
+                <span className="animate-badge-float inline-flex">
                   <Sparkles className="h-2.5 w-2.5 shrink-0 sm:h-3.5 sm:w-3.5" />
-                </motion.span>
+                </span>
                 <span className="sm:hidden">Google STEP Track</span>
                 <span className="hidden sm:inline">Google STEP &amp; SWE Internships Track</span>
               </span>
@@ -355,7 +362,7 @@ export function HeroSection({
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-[#ef5530]" />
                 Noida / Greater Noida · Hybrid &amp; On-site
               </span>
-            </motion.div>
+            </div>
 
             {/* Green Circle Text Replacement: GSAP Split-Char Kinetic Wave Reveal */}
             <div className="mt-2.5 select-none sm:mt-4">
@@ -402,13 +409,11 @@ export function HeroSection({
           </div>
 
           {/* Orange Circle Replacement: Animated Count-Up Stat Stack (Side-by-side even on phone) */}
-          <motion.div
-            initial={{ x: 18 }}
-            animate={{ x: 0 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          <div
+            data-gsap-hero-pop
             className="col-span-5 pt-0.5 sm:col-span-4 lg:pt-2"
           >
-            <div className="rounded-xl border border-[var(--hero-stats-border)] bg-[var(--hero-stats-bg)] p-2.5 text-[var(--hero-stats-fg)] shadow-xl backdrop-blur-sm sm:rounded-2xl sm:p-5">
+            <div className="rounded-xl border border-[var(--hero-stats-border)] bg-[var(--hero-stats-bg)] p-2.5 text-[var(--hero-stats-fg)] shadow-xl sm:rounded-2xl sm:p-5">
               {HERO_STATS.map((stat, idx) => (
                 <div
                   key={stat.label}
@@ -432,7 +437,7 @@ export function HeroSection({
                 </div>
               ))}
             </div>
-          </motion.div>
+          </div>
         </div>
 
         {/* White Circle Replacement: Continuous Mouse-Draggable & Wheel-Scrollable 3D Project Carousel */}
@@ -451,7 +456,7 @@ export function HeroSection({
           aria-label="3D Project Carousel — drag with mouse, swipe, or scroll horizontally"
         >
           <div
-            data-gsap-hero-float
+            data-gsap-hero-pop
             className={cn(
               "relative mx-auto flex h-[250px] w-full items-center justify-center sm:h-[345px] lg:h-[365px]",
               isDragging ? "cursor-grabbing" : "cursor-grab",
@@ -514,6 +519,7 @@ export function HeroSection({
                     style={{
                       transform: `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) rotateZ(${rotateZ.toFixed(2)}deg) scale(${scale})`,
                       opacity,
+                      visibility: isVisible ? "visible" : "hidden",
                       zIndex: Math.round(30 - absOffset * 5),
                       pointerEvents: isVisible ? "auto" : "none",
                       backfaceVisibility: "hidden",
@@ -682,7 +688,10 @@ export function HeroSection({
               </div>
 
               {/* Magnetic Social Links + WebGL Star Portal CTA (always single row) */}
-              <div className="flex flex-nowrap items-center justify-between gap-1.5 sm:justify-start sm:gap-2.5">
+              <div
+                data-gsap-hero-pop
+                className="flex flex-nowrap items-center justify-between gap-1.5 sm:justify-start sm:gap-2.5"
+              >
                 <Magnetic className="shrink-0">
                   <motion.a
                     whileHover={{ y: -2 }}

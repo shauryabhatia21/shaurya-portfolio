@@ -67,16 +67,10 @@ export function ProjectsDirectoryAndSkills({
           <p className="font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.16em] text-[#ef5530]">
             Complete Engineering Index · Filterable Showcase
           </p>
-          <div className="relative mt-2 flex flex-wrap items-baseline gap-3">
-            <motion.span
-              initial={{ opacity: 1, x: -12, rotate: -4 }}
-              whileInView={{ opacity: 1, x: 0, rotate: 0 }}
-              viewport={{ once: true, amount: 0.05 }}
-              transition={{ type: "spring", stiffness: 220, damping: 20 }}
-              className="font-script-accent text-4xl font-bold text-[#ef5530] sm:text-6xl"
-            >
+          <div data-gsap-heading className="relative mt-2 flex flex-wrap items-baseline gap-3">
+            <span className="font-script-accent text-4xl font-bold text-[#ef5530] sm:text-6xl">
               the
-            </motion.span>
+            </span>
             <motion.h2
               style={{ x: dirHeadingX }}
               className="font-condensed text-[clamp(3.3rem,11vw,9.5rem)] uppercase tracking-tight leading-[0.84]"
@@ -169,16 +163,18 @@ export function ProjectsDirectoryAndSkills({
                     <motion.article
                       key={repo.id}
                       layout
-                      initial={{ opacity: 1, y: 12, scale: 0.98 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      initial={{ opacity: 0.2, y: 38, scale: 0.92 }}
+                      whileInView={{ opacity: 1, scale: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                      viewport={{ once: true, amount: 0.04 }}
                       transition={{
                         type: "spring",
-                        stiffness: 240,
-                        damping: 22,
-                        delay: Math.min(idx, 5) * 0.045,
+                        stiffness: 220,
+                        damping: 20,
+                        delay: Math.min(idx, 5) * 0.05,
                       }}
                       whileHover={{ y: -5, scale: 1.01 }}
+                      whileTap={{ scale: 0.98 }}
                       className="group flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] shadow-xl transition hover:border-[#ef5530] sm:p-5"
                     >
                       <div>
@@ -255,11 +251,20 @@ export function ProjectsDirectoryAndSkills({
                   CS Foundations Showcase
                 </p>
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:grid-cols-5">
-                  {foundationRepos.map((repo) => (
+                  {foundationRepos.map((repo, idx) => (
                     <motion.div
                       key={repo.id}
+                      initial={{ opacity: 0.2, y: 32, scale: 0.91 }}
+                      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                      viewport={{ once: true, amount: 0.04 }}
                       whileHover={{ y: -4, scale: 1.015 }}
-                      transition={{ type: "spring", stiffness: 240, damping: 20 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 230,
+                        damping: 20,
+                        delay: Math.min(idx, 4) * 0.045,
+                      }}
                       className="flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3 text-[#fff4d8] transition-colors hover:border-[#ef5530] sm:p-4"
                     >
                       <div>
@@ -305,7 +310,7 @@ export function ProjectsDirectoryAndSkills({
         {/* Categorized Skills Matrix (Zero arbitrary fake percentage bars) */}
         <div id="skills" className="mt-16 border-t border-current/20 pt-14 sm:mt-20">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
+            <div data-gsap-heading>
               <p className="font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.16em] text-[#ef5530]">
                 Categorized Skills Matrix
               </p>
@@ -319,14 +324,10 @@ export function ProjectsDirectoryAndSkills({
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-3">
-            {SKILL_GROUPS.map((group, idx) => (
-              <motion.div
+            {SKILL_GROUPS.map((group) => (
+              <div
                 key={group.id}
                 data-gsap-pop
-                initial={{ opacity: 1, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.05 }}
-                transition={{ duration: 0.35, delay: idx * 0.05 }}
                 className="rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-2.5 text-[#fff4d8] sm:p-4"
               >
                 <div className="flex items-start justify-between gap-1.5 border-b border-[#fff4d8]/15 pb-1.5 sm:items-center sm:pb-2.5">
@@ -343,6 +344,7 @@ export function ProjectsDirectoryAndSkills({
                     <motion.span
                       key={skill}
                       whileHover={{ y: -2, scale: 1.05 }}
+                      whileTap={{ scale: 0.94 }}
                       transition={{ type: "spring", stiffness: 320, damping: 18 }}
                       className="rounded-md border border-[#fff4d8]/20 bg-[#731e17]/45 px-1.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] leading-tight font-medium text-[#fff4d8] transition-colors hover:border-[#ef5530] hover:bg-[#ef5530] sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-xs"
                     >
@@ -350,7 +352,7 @@ export function ProjectsDirectoryAndSkills({
                     </motion.span>
                   ))}
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -371,15 +373,17 @@ function FeaturedProjectCard({
   return (
     <motion.article
       layout
-      initial={{ opacity: 1, y: 14, scale: 0.985 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
+      initial={{ opacity: 0.2, y: 42, scale: 0.92 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.96, y: 8 }}
+      viewport={{ once: true, amount: 0.04 }}
       whileHover={{ y: -6 }}
+      whileTap={{ scale: 0.985 }}
       transition={{
         type: "spring",
-        stiffness: 220,
-        damping: 22,
-        delay: Math.min(index, 5) * 0.045,
+        stiffness: 215,
+        damping: 20,
+        delay: Math.min(index, 5) * 0.055,
       }}
       className="flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#fff4d8]/20 bg-[#120403] text-[#fff4d8] shadow-2xl transition-colors hover:border-[#ef5530]"
     >

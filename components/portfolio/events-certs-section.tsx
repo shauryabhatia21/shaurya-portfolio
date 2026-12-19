@@ -48,17 +48,16 @@ export function EventsAndCredentialsSection() {
         {/* Giant ARCA "ENDORSEMENTS" Header -> CREDENTIALS */}
         <div className="relative">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <motion.h2
-              style={{ x: headlineDriftX }}
-              className="font-condensed text-[clamp(3.2rem,11.5vw,10rem)] uppercase tracking-tight leading-[0.84]"
-            >
-              CREDENTIALS
-            </motion.h2>
+            <div data-gsap-heading>
+              <motion.h2
+                style={{ x: headlineDriftX }}
+                className="font-condensed text-[clamp(3.2rem,11.5vw,10rem)] uppercase tracking-tight leading-[0.84]"
+              >
+                CREDENTIALS
+              </motion.h2>
+            </div>
 
-            <span
-              data-gsap-pulse
-              className="inline-flex items-center gap-2 rounded-full bg-[#ef5530] px-4 py-1.5 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.06em] text-[#fff4d8]"
-            >
+            <span className="animate-badge-float inline-flex items-center gap-2 rounded-full bg-[#ef5530] px-4 py-1.5 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.06em] text-[#fff4d8]">
               <ShieldCheck className="h-4 w-4" />
               4 Independently Verifiable Certificates
             </span>
@@ -67,33 +66,23 @@ export function EventsAndCredentialsSection() {
           {/* Editorial Overlapping Cards with scroll-scrubbed fan-out */}
           <div className="mt-8 grid grid-cols-2 gap-2.5 sm:gap-5 xl:grid-cols-4">
             {CERTIFICATIONS.map((cert, idx) => (
-              <motion.article
-                key={cert.id}
-                style={{
-                  x: idx < 2 ? fanOuterLeft : fanOuterRight,
-                }}
-                initial={{
-                  opacity: 1,
-                  y: 14,
-                  rotate: idx % 2 === 0 ? -2 : 2,
-                }}
-                whileInView={{
-                  opacity: 1,
-                  y: 0,
-                  rotate: idx % 2 === 0 ? -1 : 1,
-                }}
-                whileHover={{ y: -9, rotate: 0, scale: 1.025 }}
-                viewport={{ once: true, amount: 0.05 }}
-                transition={{
-                  type: "spring",
-                  stiffness: 205,
-                  damping: 22,
-                  delay: idx * 0.08,
-                }}
-                className={cn(
-                  "flex flex-col justify-between rounded-2xl border-2 border-[#160504] bg-[#fff4d8] p-2.5 text-[#160504] shadow-[5px_7px_0px_#731e17] sm:p-4 sm:shadow-[8px_10px_0px_#731e17]",
-                )}
-              >
+              <div key={cert.id} data-gsap-pop className="h-full">
+                <motion.article
+                  style={{
+                    x: idx < 2 ? fanOuterLeft : fanOuterRight,
+                    rotate: idx % 2 === 0 ? -1 : 1,
+                  }}
+                  whileHover={{ y: -9, rotate: 0, scale: 1.025 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 220,
+                    damping: 20,
+                  }}
+                  className={cn(
+                    "flex h-full flex-col justify-between rounded-2xl border-2 border-[#160504] bg-[#fff4d8] p-2.5 text-[#160504] shadow-[5px_7px_0px_#731e17] sm:p-4 sm:shadow-[8px_10px_0px_#731e17]",
+                  )}
+                >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-1">
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#731e17] px-2 py-0.5 font-[family-name:var(--font-display)] text-[8.5px] font-semibold uppercase tracking-[0.05em] text-[#fff4d8] sm:px-2.5 sm:text-[10px]">
@@ -152,6 +141,7 @@ export function EventsAndCredentialsSection() {
                   </a>
                 </div>
               </motion.article>
+              </div>
             ))}
           </div>
         </div>
@@ -159,7 +149,7 @@ export function EventsAndCredentialsSection() {
         {/* Hackathons & Tech Events Sub-section */}
         <div id="events" className="mt-16 border-t border-current/20 pt-12 sm:mt-20">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
+            <div data-gsap-heading>
               <p className="font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.14em] text-[#ef5530]">
                 Community &amp; Campus Sprints
               </p>
@@ -173,21 +163,18 @@ export function EventsAndCredentialsSection() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            {HACKATHONS_EVENTS.map((event, idx) => (
-              <motion.article
-                key={event.id}
-                initial={{ opacity: 1, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                whileHover={{ y: -5, scale: 1.01 }}
-                viewport={{ once: true, amount: 0.05 }}
-                transition={{
-                  type: "spring",
-                  stiffness: 200,
-                  damping: 22,
-                  delay: idx * 0.1,
-                }}
-                className="flex flex-col justify-between rounded-2xl border border-[#160504]/25 bg-[#120403] p-3.5 text-[#fff4d8] shadow-xl sm:p-5"
-              >
+            {HACKATHONS_EVENTS.map((event) => (
+              <div key={event.id} data-gsap-pop className="h-full">
+                <motion.article
+                  whileHover={{ y: -5, scale: 1.01 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 220,
+                    damping: 20,
+                  }}
+                  className="flex h-full flex-col justify-between rounded-2xl border border-[#160504]/25 bg-[#120403] p-3.5 text-[#fff4d8] shadow-xl sm:p-5"
+                >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] font-bold uppercase tracking-[0.06em] text-[#fff4d8]">
@@ -236,6 +223,7 @@ export function EventsAndCredentialsSection() {
                   </ShaderActionButton>
                 </div>
               </motion.article>
+              </div>
             ))}
           </div>
         </div>

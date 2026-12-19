@@ -17,6 +17,7 @@ import {
   filterEngineeringRepos,
   filterFeaturedProjects,
 } from "../lib/portfolio-data.ts";
+import { shouldShowLaptopNotice } from "../lib/device-notice.ts";
 
 const root = process.cwd();
 
@@ -40,6 +41,8 @@ const requiredFiles = [
   "components/portfolio/project-modal.tsx",
   "components/portfolio/contact-footer.tsx",
   "components/portfolio/resume-modal.tsx",
+  "components/portfolio/laptop-experience-notice.tsx",
+  "lib/device-notice.ts",
   "public/images/shaurya-avatar.jpg",
   "public/images/previews/velora.jpg",
   "public/images/previews/lifeos-ai.jpg",
@@ -193,5 +196,43 @@ assert.equal(
 assert.ok(heroSrc.includes("IDENTITY.instagram"));
 assert.ok(stackSrc.includes("IDENTITY.instagram"));
 assert.ok(read("components/portfolio/contact-footer.tsx").includes("IDENTITY.instagram"));
+
+// Verify laptop experience popup triggers on phones/tablets/non-laptop views and stays off on laptops
+assert.equal(
+  shouldShowLaptopNotice({
+    innerWidth: 980,
+    isCoarsePrimary: true,
+    hasFinePointer: false,
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)",
+  }),
+  true,
+);
+assert.equal(
+  shouldShowLaptopNotice({
+    innerWidth: 1180,
+    isCoarsePrimary: true,
+    hasFinePointer: false,
+    userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15",
+  }),
+  true,
+);
+assert.equal(
+  shouldShowLaptopNotice({
+    innerWidth: 1440,
+    isCoarsePrimary: false,
+    hasFinePointer: true,
+    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0",
+  }),
+  false,
+);
+assert.equal(
+  shouldShowLaptopNotice({
+    innerWidth: 1280,
+    isCoarsePrimary: false,
+    hasFinePointer: true,
+    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Touch",
+  }),
+  false,
+);
 
 console.log("All ARCA + AURELLO portfolio structure, logos, filtering, and data integrity tests passed!");
