@@ -249,13 +249,13 @@ export function ProjectsDirectoryAndSkills({
                 <p className="mb-3 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.08em] opacity-80">
                   CS Foundations Showcase
                 </p>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:grid-cols-5">
                   {foundationRepos.map((repo) => (
                     <motion.div
                       key={repo.id}
                       whileHover={{ y: -4, scale: 1.015 }}
                       transition={{ type: "spring", stiffness: 240, damping: 20 }}
-                      className="flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-4 text-[#fff4d8] transition-colors hover:border-[#ef5530]"
+                      className="flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3 text-[#fff4d8] transition-colors hover:border-[#ef5530] sm:p-4"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
@@ -313,7 +313,7 @@ export function ProjectsDirectoryAndSkills({
             </span>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-5 xl:grid-cols-3">
             {SKILL_GROUPS.map((group, idx) => (
               <motion.div
                 key={group.id}
@@ -321,7 +321,7 @@ export function ProjectsDirectoryAndSkills({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.05 }}
                 transition={{ duration: 0.35, delay: idx * 0.05 }}
-                className="rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-6 text-[#fff4d8]"
+                className="rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] sm:p-6"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-[#fff4d8]/15 pb-3">
                   <h3 className="font-[family-name:var(--font-display)] text-lg font-bold">

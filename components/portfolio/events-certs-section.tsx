@@ -65,7 +65,7 @@ export function EventsAndCredentialsSection() {
           </div>
 
           {/* Editorial Overlapping Cards with scroll-scrubbed fan-out */}
-          <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-2.5 sm:gap-5 xl:grid-cols-4">
             {CERTIFICATIONS.map((cert, idx) => (
               <motion.article
                 key={cert.id}
@@ -91,7 +91,7 @@ export function EventsAndCredentialsSection() {
                   delay: idx * 0.08,
                 }}
                 className={cn(
-                  "flex flex-col justify-between rounded-2xl border-2 border-[#160504] bg-[#fff4d8] p-5 text-[#160504] shadow-[8px_10px_0px_#731e17]",
+                  "flex flex-col justify-between rounded-2xl border-2 border-[#160504] bg-[#fff4d8] p-3 text-[#160504] shadow-[5px_7px_0px_#731e17] sm:p-5 sm:shadow-[8px_10px_0px_#731e17]",
                 )}
               >
                 <div>
@@ -109,24 +109,24 @@ export function EventsAndCredentialsSection() {
                           handleCopyCredential(cert.id, cert.credentialId!)
                         }
                         title="Copy Credential ID"
-                        className="inline-flex items-center gap-1 rounded-full border border-[#160504]/25 bg-[#fcecd3] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#160504] transition hover:border-[#ef5530] cursor-pointer"
+                        className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#160504]/25 bg-[#fcecd3] px-2 py-0.5 font-mono text-[9px] font-bold text-[#160504] transition hover:border-[#ef5530] sm:px-2.5 sm:text-[10px] cursor-pointer"
                       >
-                        <span>
+                        <span className="truncate">
                           {cert.credentialLabel}: {cert.credentialId}
                         </span>
                         {copiedId === cert.id ? (
-                          <Check className="h-3 w-3 text-[#731e17]" />
+                          <Check className="h-3 w-3 shrink-0 text-[#731e17]" />
                         ) : (
-                          <Copy className="h-3 w-3 opacity-60" />
+                          <Copy className="h-3 w-3 shrink-0 opacity-60" />
                         )}
                       </motion.button>
                     ) : null}
                   </div>
 
-                  <h3 className="mt-4 font-[family-name:var(--font-display)] text-lg font-bold tracking-tight">
+                  <h3 className="mt-3 font-[family-name:var(--font-display)] text-sm font-bold tracking-tight sm:mt-4 sm:text-lg">
                     {cert.title}
                   </h3>
-                  <p className="mt-1 text-xs font-bold text-[#731e17]">
+                  <p className="mt-1 text-[11px] font-bold text-[#731e17] sm:text-xs">
                     {cert.issuer}
                     {cert.issuerDetail ? (
                       <span className="font-normal text-[#160504]/75">
@@ -135,7 +135,7 @@ export function EventsAndCredentialsSection() {
                       </span>
                     ) : null}
                   </p>
-                  <p className="mt-2.5 text-xs leading-relaxed opacity-85 sm:text-sm">
+                  <p className="mt-2 text-[11px] leading-relaxed opacity-85 sm:mt-2.5 sm:text-sm">
                     {cert.focus}
                   </p>
                 </div>

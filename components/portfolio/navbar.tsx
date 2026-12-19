@@ -168,7 +168,7 @@ export function Navbar({
             {/* Proximity-spring dock centered on bar midline (ThreeUI topDockController) */}
             <nav
               ref={dockRef}
-              className="atd-modern__dock portfolio-command-bar__dock hidden md:flex"
+              className="atd-modern__dock portfolio-command-bar__dock flex"
               aria-label="Primary"
               data-dock-state="idle"
               data-dock-max="0.00"

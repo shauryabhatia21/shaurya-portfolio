@@ -323,9 +323,10 @@ export function ProjectLivePreview({
 }
 
 export function ProjectCardArt({ id }: { id: string }) {
+  const cardH = "h-[78px] sm:h-28 p-2 sm:p-3";
   if (id === "velora") {
     return (
-      <div className="relative h-28 w-full overflow-hidden rounded-xl border border-[#fff4d8]/15 bg-[#230906] p-3">
+      <div className={`relative ${cardH} w-full overflow-hidden rounded-xl border border-[#fff4d8]/15 bg-[#230906]`}>
         <img
           src={LIVE_PROJECT_PREVIEWS.velora}
           alt=""
@@ -374,7 +375,7 @@ export function ProjectCardArt({ id }: { id: string }) {
 
   if (id === "lifeos-ai") {
     return (
-      <div className="relative h-28 w-full overflow-hidden rounded-xl border border-[#fff4d8]/15 bg-[#2a0b08] p-3">
+      <div className={`relative ${cardH} w-full overflow-hidden rounded-xl border border-[#fff4d8]/15 bg-[#2a0b08]`}>
         <img
           src={LIVE_PROJECT_PREVIEWS["lifeos-ai"]}
           alt=""
@@ -409,7 +410,7 @@ export function ProjectCardArt({ id }: { id: string }) {
 
   if (id === "loanemi-pro") {
     return (
-      <div className="relative h-28 w-full overflow-hidden rounded-xl border border-[#fff4d8]/15 bg-[#210907] p-3">
+      <div className={`relative ${cardH} w-full overflow-hidden rounded-xl border border-[#fff4d8]/15 bg-[#210907]`}>
         <img
           src={LIVE_PROJECT_PREVIEWS["loanemi-pro"]}
           alt=""
@@ -450,7 +451,7 @@ export function ProjectCardArt({ id }: { id: string }) {
 
   if (id === "braj-poshak") {
     return (
-      <div className="relative h-28 w-full overflow-hidden rounded-xl border border-[#fff4d8]/15 bg-[#2c0c08] p-3">
+      <div className={`relative ${cardH} w-full overflow-hidden rounded-xl border border-[#fff4d8]/15 bg-[#2c0c08]`}>
         <img
           src={LIVE_PROJECT_PREVIEWS["braj-poshak"]}
           alt=""
@@ -479,7 +480,7 @@ export function ProjectCardArt({ id }: { id: string }) {
   }
 
   return (
-    <div className="relative h-28 w-full overflow-hidden rounded-xl border border-[#fff4d8]/15 bg-[#220906] p-3">
+    <div className={`relative ${cardH} w-full overflow-hidden rounded-xl border border-[#fff4d8]/15 bg-[#220906]`}>
       <div className="flex h-full flex-col justify-between font-mono text-[10px] text-[#fff4d8]">
         <div className="flex items-center justify-between">
           <span className="rounded bg-[#e5a97c] px-1.5 py-0.5 text-[9px] font-bold text-[#160504]">

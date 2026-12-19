@@ -335,8 +335,8 @@ export function AboutAndStackSections({
                 </div>
               </motion.div>
 
-              {/* Education Timeline Cards */}
-              <div className="mt-7 grid gap-4 sm:grid-cols-2">
+              {/* Education Timeline Cards (2-up grid on phone too for desktop silhouette) */}
+              <div className="mt-7 grid grid-cols-2 gap-2.5 sm:gap-4">
                 {EDUCATION.map((edu, idx) => (
                   <motion.div
                     key={edu.id}
@@ -350,7 +350,7 @@ export function AboutAndStackSections({
                       delay: idx * 0.12,
                     }}
                     whileHover={{ y: -5, scale: 1.01 }}
-                    className="rounded-2xl border border-[#160504]/25 bg-[#fff4d8] p-5 text-[#160504] shadow-lg"
+                    className="rounded-2xl border border-[#160504]/25 bg-[#fff4d8] p-3.5 text-[#160504] shadow-lg sm:p-5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
@@ -368,17 +368,17 @@ export function AboutAndStackSections({
                       </span>
                     </div>
 
-                    <h3 className="mt-3 font-[family-name:var(--font-display)] text-lg font-bold">
+                    <h3 className="mt-2.5 font-[family-name:var(--font-display)] text-sm font-bold sm:mt-3 sm:text-lg">
                       {edu.institution}
                     </h3>
-                    <p className="text-xs font-semibold text-[#731e17]">
+                    <p className="text-[11px] font-semibold text-[#731e17] sm:text-xs">
                       {edu.degree}
                     </p>
-                    <p className="mt-0.5 font-[family-name:var(--font-sans)] text-xs opacity-75">
+                    <p className="mt-0.5 font-[family-name:var(--font-sans)] text-[10px] opacity-75 sm:text-xs">
                       {edu.department} · {edu.location}
                     </p>
 
-                    <ul className="mt-3 space-y-1.5 text-xs leading-relaxed opacity-90">
+                    <ul className="mt-2.5 space-y-1.5 text-[11px] leading-relaxed opacity-90 sm:mt-3 sm:text-xs">
                       {edu.highlights.map((h) => (
                         <li key={h} className="flex items-start gap-2">
                           <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ef5530]" />
@@ -647,7 +647,7 @@ export function AboutAndStackSections({
                 />
               </motion.svg>
 
-              <div className="relative z-10 grid gap-4 sm:grid-cols-2">
+              <div className="relative z-10 grid grid-cols-2 gap-2.5 sm:gap-4">
                 {ACHIEVEMENTS.map((item, idx) => (
                   <motion.article
                     key={item.id}
@@ -662,8 +662,8 @@ export function AboutAndStackSections({
                       delay: idx * 0.09,
                     }}
                     className={cn(
-                      "group flex min-h-[210px] flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-6 text-[#fff4d8] shadow-2xl transition-colors hover:border-[#ef5530]",
-                      idx % 2 === 1 ? "sm:translate-y-6" : "",
+                      "group flex min-h-[168px] flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] shadow-2xl transition-colors hover:border-[#ef5530] sm:min-h-[210px] sm:p-6",
+                      idx % 2 === 1 ? "translate-y-3 sm:translate-y-6" : "",
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">

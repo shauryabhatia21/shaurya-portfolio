@@ -132,7 +132,7 @@ export function HeroSection({
     const syncStep = () => {
       const w = window.innerWidth;
       setIsMobileVp(w < 640);
-      const nextStep = w < 640 ? 195 : w < 1024 ? 225 : 260;
+      const nextStep = w < 640 ? 114 : w < 1024 ? 220 : 260;
       setCardStepX(nextStep);
       stepXRef.current = nextStep;
     };
@@ -324,37 +324,38 @@ export function HeroSection({
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
-        {/* Top Row: Left Positioning Pill + Right Stats Stack */}
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-8">
+      <div className="relative mx-auto max-w-[1640px] px-3 sm:px-6 lg:px-10">
+        {/* Top Row: Side-by-side Desktop Proportion Lockup across Phone, Tablet & Laptop */}
+        <div className="grid grid-cols-12 items-start gap-2.5 sm:gap-6">
+          <div className="col-span-7 sm:col-span-8">
             <motion.div
               initial={{ y: 10 }}
               animate={{ y: 0 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-wrap items-center gap-2"
+              className="flex flex-wrap items-center gap-1.5 sm:gap-2"
             >
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef5530] px-3.5 py-1.5 font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase leading-none tracking-[0.06em] text-[#fff4d8] sm:text-xs">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-2 py-1 font-[family-name:var(--font-display)] text-[9px] font-semibold uppercase leading-none tracking-[0.05em] text-[#fff4d8] sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs sm:tracking-[0.06em]">
                 <motion.span
                   animate={{ rotate: [0, 18, -12, 0] }}
                   transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
                 >
-                  <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                  <Sparkles className="h-2.5 w-2.5 shrink-0 sm:h-3.5 sm:w-3.5" />
                 </motion.span>
-                Google STEP &amp; SWE Internships Track
+                <span className="sm:hidden">Google STEP Track</span>
+                <span className="hidden sm:inline">Google STEP &amp; SWE Internships Track</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-current/25 bg-black/15 px-3.5 py-1.5 font-[family-name:var(--font-display)] text-[11px] font-medium uppercase leading-none tracking-[0.06em] sm:text-xs">
+              <span className="hidden items-center gap-1.5 rounded-full border border-current/25 bg-black/15 px-3.5 py-1.5 font-[family-name:var(--font-display)] text-[11px] font-medium uppercase leading-none tracking-[0.06em] sm:inline-flex sm:text-xs">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-[#ef5530]" />
                 Noida / Greater Noida · Hybrid &amp; On-site
               </span>
             </motion.div>
 
             {/* Green Circle Text Replacement: GSAP Split-Char Kinetic Wave Reveal */}
-            <div className="mt-4 select-none">
+            <div className="mt-2.5 select-none sm:mt-4">
               <div className="overflow-hidden">
                 <h1
                   aria-label="SHAURYA BHATIA"
-                  className="font-condensed text-[clamp(3.1rem,9.5vw,8.4rem)] uppercase tracking-[-0.025em] leading-[0.86]"
+                  className="font-condensed text-[clamp(2.05rem,8.8vw,8.4rem)] uppercase tracking-[-0.025em] leading-[0.86]"
                 >
                   {"SHAURYA BHATIA".split(" ").map((word, wIdx) => (
                     <React.Fragment key={word}>
@@ -374,10 +375,10 @@ export function HeroSection({
                   ))}
                 </h1>
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-3 overflow-hidden">
+              <div className="mt-1.5 flex flex-col gap-1.5 overflow-hidden sm:mt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <span
                   data-gsap-char
-                  className="inline-block font-condensed text-[clamp(2rem,6.5vw,5.2rem)] uppercase tracking-tight leading-[0.88] text-[#ef5530]"
+                  className="inline-block font-condensed text-[clamp(1.4rem,5.8vw,5.2rem)] uppercase tracking-tight leading-[0.88] text-[#ef5530]"
                 >
                   PORTFOLIO
                 </span>
@@ -385,7 +386,7 @@ export function HeroSection({
                   initial={{ x: -12 }}
                   animate={{ x: 0 }}
                   transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                  className="max-w-md border-l-2 border-[#ef5530] pl-3 text-xs leading-snug opacity-90 sm:text-sm"
+                  className="max-w-md border-l-2 border-[#ef5530] pl-2 text-[10px] leading-snug opacity-90 sm:pl-3 sm:text-sm"
                 >
                   {IDENTITY.headline}
                 </motion.span>
@@ -393,23 +394,23 @@ export function HeroSection({
             </div>
           </div>
 
-          {/* Orange Circle Replacement: Animated Count-Up Stat Stack */}
+          {/* Orange Circle Replacement: Animated Count-Up Stat Stack (Side-by-side even on phone) */}
           <motion.div
             initial={{ x: 18 }}
             animate={{ x: 0 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-4 lg:pt-2"
+            className="col-span-5 pt-0.5 sm:col-span-4 lg:pt-2"
           >
-            <div className="rounded-2xl border border-current/20 bg-black/15 p-4 backdrop-blur-sm sm:p-5">
+            <div className="rounded-xl border border-current/20 bg-black/15 p-2.5 backdrop-blur-sm sm:rounded-2xl sm:p-5">
               {HERO_STATS.map((stat, idx) => (
                 <div
                   key={stat.label}
-                  className="relative flex items-baseline justify-between gap-4 py-2.5"
+                  className="relative flex items-baseline justify-between gap-1.5 py-1.5 sm:gap-4 sm:py-2.5"
                 >
-                  <span className="font-condensed text-3xl tracking-tight text-[#ef5530] sm:text-4xl">
+                  <span className="font-condensed text-xl tracking-tight text-[#ef5530] sm:text-4xl">
                     <AnimatedStatNumber target={stat.value} />
                   </span>
-                  <span className="text-right font-[family-name:var(--font-display)] text-xs font-medium uppercase tracking-[0.06em] opacity-90 sm:text-sm">
+                  <span className="text-right font-[family-name:var(--font-display)] text-[8px] font-medium uppercase leading-tight tracking-[0.04em] opacity-90 sm:text-sm sm:tracking-[0.06em]">
                     {stat.label}
                   </span>
                   {idx !== HERO_STATS.length - 1 ? (
@@ -429,7 +430,7 @@ export function HeroSection({
 
         {/* White Circle Replacement: Continuous Mouse-Draggable & Wheel-Scrollable 3D Project Carousel */}
         <div
-          className="relative mt-4 touch-pan-y select-none sm:mt-5 lg:-mt-7"
+          className="relative mt-2 touch-pan-y select-none sm:mt-5 lg:-mt-7"
           onMouseEnter={() => setIsPaused(true)}
           onPointerDown={handleStagePointerDown}
           onPointerMove={handleStagePointerMove}
@@ -445,7 +446,7 @@ export function HeroSection({
           <div
             data-gsap-hero-float
             className={cn(
-              "relative mx-auto flex h-[310px] w-full items-center justify-center sm:h-[345px] lg:h-[365px]",
+              "relative mx-auto flex h-[250px] w-full items-center justify-center sm:h-[345px] lg:h-[365px]",
               isDragging ? "cursor-grabbing" : "cursor-grab",
             )}
             style={{ perspective: "1350px" }}
@@ -456,24 +457,26 @@ export function HeroSection({
                 rotateY: stageRotateY,
                 transformStyle: "preserve-3d",
               }}
-              className="relative flex h-full w-full items-center justify-center lg:-rotate-3"
+              className="relative flex h-full w-full items-center justify-center -rotate-2 lg:-rotate-3"
             >
               {ARC_PROJECT_ITEMS.map((item, idx) => {
                 let offset = (((idx - displayPos) % total) + total) % total;
                 if (offset > total / 2) offset -= total;
 
                 const absOffset = Math.abs(offset);
-                const isVisible = isMobileVp ? absOffset <= 1.65 : absOffset <= 2.45;
+                const isVisible = isMobileVp ? absOffset <= 2.3 : absOffset <= 2.45;
                 const isCenter = absOffset < 0.45;
 
                 const rotateY = isMobileVp ? offset * 18 : offset * 24;
                 const translateX = offset * cardStepX;
-                const translateZ = 90 - absOffset * 175;
-                const translateY = absOffset * 12;
+                const translateZ = isMobileVp
+                  ? 120 - absOffset * 195
+                  : 90 - absOffset * 175;
+                const translateY = absOffset * (isMobileVp ? 8 : 12);
                 const opacity = !isVisible
                   ? 0
                   : Math.max(0.25, 1 - absOffset * 0.22);
-                const scale = Math.max(0.74, 1 - absOffset * 0.1);
+                const scale = Math.max(0.72, 1 - absOffset * 0.11);
 
                 return (
                   <article
@@ -492,39 +495,38 @@ export function HeroSection({
                       zIndex: Math.round(30 - absOffset * 5),
                       pointerEvents: isVisible ? "auto" : "none",
                       backfaceVisibility: "hidden",
-                      transformStyle: "preserve-3d",
                     }}
                     className={cn(
-                      "absolute w-[268px] cursor-pointer rounded-2xl border p-4 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-shadow duration-200 sm:w-[295px] sm:p-5",
+                      "absolute w-[178px] cursor-pointer rounded-2xl border p-3 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-shadow duration-200 sm:w-[295px] sm:p-5",
                       "bg-[#120403] text-[#fff4d8]",
                       isCenter
                         ? "border-[#ef5530] ring-1 ring-[#ef5530]/60"
                         : "border-[#fff4d8]/20 hover:border-[#e5a97c]/70",
                     )}
                   >
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start justify-between gap-1.5 sm:gap-2">
                       <div className="min-w-0">
-                        <h2 className="truncate font-[family-name:var(--font-display)] text-[17px] font-bold tracking-tight text-[#fff4d8] sm:text-xl">
+                        <h2 className="truncate font-[family-name:var(--font-display)] text-[12.5px] font-bold tracking-tight text-[#fff4d8] sm:text-xl">
                           {item.title}
                         </h2>
-                        <p className="font-[family-name:var(--font-display)] text-[10px] font-medium uppercase tracking-[0.08em] text-[#e5a97c]">
+                        <p className="font-[family-name:var(--font-display)] text-[8px] font-medium uppercase tracking-[0.06em] text-[#e5a97c] sm:text-[10px] sm:tracking-[0.08em]">
                           {item.subtitle}
                         </p>
                       </div>
-                      <span className="shrink-0 rounded-full bg-[#fff4d8] px-2 py-0.5 font-[family-name:var(--font-display)] text-[9px] font-bold uppercase tracking-[0.06em] text-[#160504] sm:px-2.5 sm:text-[10px]">
+                      <span className="shrink-0 rounded-full bg-[#fff4d8] px-1.5 py-0.5 font-[family-name:var(--font-display)] text-[6.5px] font-bold uppercase tracking-[0.04em] text-[#160504] sm:px-2.5 sm:text-[10px] sm:tracking-[0.06em]">
                         {item.badge}
                       </span>
                     </div>
 
-                    <p className="mt-2 truncate font-[family-name:var(--font-sans)] text-[11px] text-[#fcecd3]/80">
+                    <p className="mt-1.5 truncate font-[family-name:var(--font-sans)] text-[9px] text-[#fcecd3]/80 sm:mt-2 sm:text-[11px]">
                       {item.scope}
                     </p>
 
-                    <div className="mt-3">
+                    <div className="mt-2 sm:mt-3">
                       <ProjectCardArt id={item.id} />
                     </div>
 
-                    <div className="mt-3.5 flex items-center justify-between gap-2">
+                    <div className="mt-2 flex items-center justify-between gap-1.5 sm:mt-3.5 sm:gap-2">
                       <ShaderActionButton
                         variant="dark"
                         onClick={(e) => {
@@ -532,9 +534,9 @@ export function HeroSection({
                           if (didDragRef.current) return;
                           onInspect(item.inspectable);
                         }}
-                        className="h-9 flex-1 px-3 text-[11px]"
+                        className="h-7 flex-1 px-2 text-[9px] sm:h-9 sm:px-3 sm:text-[11px]"
                       >
-                        <Layers className="h-3.5 w-3.5" />
+                        <Layers className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                         <span>Inspect Build</span>
                       </ShaderActionButton>
 
@@ -549,9 +551,9 @@ export function HeroSection({
                           e.stopPropagation();
                         }}
                         aria-label={`Open ${item.title}`}
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#fff4d8] text-[#160504] transition hover:bg-[#ef5530] hover:text-[#fff4d8]"
+                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fff4d8] text-[#160504] transition hover:bg-[#ef5530] hover:text-[#fff4d8] sm:h-9 sm:w-9"
                       >
-                        <ExternalLink className="h-3.5 w-3.5" />
+                        <ExternalLink className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                       </motion.a>
                     </div>
                   </article>
