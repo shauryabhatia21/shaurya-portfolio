@@ -166,7 +166,7 @@ export function LaptopExperienceNotice() {
               transition: { duration: 0.2, ease: "easeOut" },
             }}
             transition={{ type: "spring", stiffness: 260, damping: 22 }}
-            className="pointer-events-auto relative w-full max-w-[440px] overflow-hidden rounded-[22px] border-2 border-[#ef5530] bg-[#120403] p-3 text-[#fff4d8] shadow-[8px_10px_0px_#731e17] md:max-w-[540px] md:rounded-[24px] md:p-3.5"
+            className="pointer-events-auto relative w-full max-w-[440px] overflow-hidden rounded-[22px] border-2 border-[#ef5530] bg-[#120403] p-3.5 text-[#fff4d8] shadow-[8px_10px_0px_#731e17] md:max-w-[740px] md:rounded-[26px] md:p-5"
           >
             {/* Subtle warm AURELLO ambient glow via zero-blur radial gradient */}
             <div
@@ -174,35 +174,35 @@ export function LaptopExperienceNotice() {
               className="pointer-events-none absolute -top-10 -left-10 h-28 w-28 rounded-full bg-[radial-gradient(circle,rgba(239,85,48,0.28)_0%,transparent_70%)]"
             />
 
-            <div className="relative flex items-start gap-3 md:items-center md:gap-3.5">
+            <div className="relative flex items-start gap-3 md:items-center md:gap-4">
               <CuteLaptopMascot />
 
-              <div className="min-w-0 flex-1 pr-8 md:pr-1">
+              <div className="min-w-0 flex-1 pr-8 md:pr-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[9px] font-bold uppercase tracking-[0.08em] text-[#fff4d8] md:px-2.5 md:py-0.5 md:text-[10px]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[9px] font-bold uppercase tracking-[0.08em] text-[#fff4d8] md:px-3 md:py-1 md:text-[11px]">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#fff4d8]" />
                     <span>Laptop Tip</span>
                   </span>
-                  <span className="font-script-accent text-lg leading-none font-bold text-[#e5a97c] md:text-xl">
+                  <span className="font-script-accent text-lg leading-none font-bold text-[#e5a97c] md:text-2xl">
                     tiny note for you ~
                   </span>
                 </div>
 
-                <p className="mt-1 font-[family-name:var(--font-display)] text-sm font-bold leading-snug tracking-tight text-[#fff4d8] md:mt-1 md:text-[16px]">
+                <p className="mt-1 font-[family-name:var(--font-display)] text-sm font-bold leading-snug tracking-tight text-[#fff4d8] md:mt-1.5 md:text-[21px]">
                   Use a laptop for an even better experience ✨
                 </p>
 
-                <p className="mt-0.5 text-[11px] leading-snug text-[#fcecd3]/85 md:text-[12.5px] md:leading-snug">
+                <p className="mt-0.5 text-[11px] leading-snug text-[#fcecd3]/85 md:mt-1 md:text-[15px] md:leading-relaxed">
                   Everything works smoothly right here too — switch to a laptop anytime for full-scale 3D hover tilt &amp; shader animations.
                 </p>
               </div>
 
               {/* Quick action + Prominent X ("cut") button */}
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   onClick={dismiss}
-                  className="hidden items-center gap-1 rounded-full border border-[#fff4d8]/25 bg-[#fff4d8] px-3 py-1.5 font-[family-name:var(--font-display)] text-[11px] font-bold uppercase tracking-[0.05em] text-[#120403] transition hover:bg-[#ef5530] hover:text-[#fff4d8] md:inline-flex cursor-pointer"
+                  className="hidden items-center gap-1.5 rounded-full border border-[#fff4d8]/25 bg-[#fff4d8] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.05em] text-[#120403] transition hover:bg-[#ef5530] hover:text-[#fff4d8] md:inline-flex cursor-pointer"
                 >
                   <span>Got it</span>
                 </button>
@@ -215,9 +215,9 @@ export function LaptopExperienceNotice() {
                   onClick={dismiss}
                   aria-label="Close laptop notice"
                   title="Close"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#fff4d8]/25 bg-[#731e17] text-[#fff4d8] shadow transition-colors hover:border-[#fff4d8] hover:bg-[#ef5530] md:h-9 md:w-9 cursor-pointer"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#fff4d8]/25 bg-[#731e17] text-[#fff4d8] shadow transition-colors hover:border-[#fff4d8] hover:bg-[#ef5530] md:h-10 md:w-10 cursor-pointer"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4 md:h-5 md:w-5" />
                 </motion.button>
               </div>
             </div>

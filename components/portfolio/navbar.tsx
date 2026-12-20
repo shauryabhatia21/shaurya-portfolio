@@ -201,7 +201,7 @@ export function Navbar({
   return (
     <>
       {/* Sticky AURELLO coral strip housing ThreeUI AnimatedTopDock Command Bar ("modern") */}
-      <div className="sticky top-0 z-40 border-b border-[#fff4d8]/25 bg-gradient-to-r from-[#ef5530] via-[#f25d39] to-[#e64b27] px-2 py-2 shadow-md lg:px-6 lg:py-3">
+      <div className="sticky top-0 z-40 border-b border-[#fff4d8]/25 bg-gradient-to-r from-[#ef5530] via-[#f25d39] to-[#e64b27] px-3 py-3 shadow-md sm:px-6">
         <div className="animated-top-dock-component atd-modern portfolio-command-bar mx-auto max-w-[1460px]">
           <header className="atd-modern__bar portfolio-command-bar__bar">
             {/* Wordmark left */}
@@ -302,9 +302,9 @@ export function Navbar({
                     : "Switch to Cream AURELLO theme"
                 }
                 title="Swap Burgundy / Cream Palette"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#e5a97c] transition hover:bg-[#731e17] hover:text-[#fff4d8] lg:h-8 lg:w-8 cursor-pointer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#e5a97c] transition hover:bg-[#731e17] hover:text-[#fff4d8] cursor-pointer"
               >
-                <Palette className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
+                <Palette className="h-3.5 w-3.5" />
               </button>
 
               <button

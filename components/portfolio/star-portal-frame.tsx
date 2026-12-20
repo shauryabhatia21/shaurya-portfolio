@@ -11,7 +11,6 @@ export function StarPortalFrame({
 }) {
   const hostRef = React.useRef<HTMLDivElement>(null);
   const [inView, setInView] = React.useState(false);
-  const [portalReady, setPortalReady] = React.useState(false);
 
   // Lazy-mount the WebGL + dual Canvas2D ThreeUI portal only when scrolled near #contact
   React.useEffect(() => {
@@ -26,53 +25,16 @@ export function StarPortalFrame({
       ([entry]) => {
         setInView(Boolean(entry?.isIntersecting));
       },
-      { rootMargin: "650px 0px" },
+      { rootMargin: "350px 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
-  React.useEffect(() => {
-    if (!inView || portalReady) return;
-    const host = hostRef.current;
-    if (!host) return;
-
-    let timer = 0;
-    const markReady = () => {
-      timer = window.setTimeout(() => setPortalReady(true), 280);
-    };
-
-    const bindIframe = () => {
-      const iframe = host.querySelector("iframe");
-      if (!iframe) return false;
-      if (iframe.contentDocument?.readyState === "complete") {
-        markReady();
-      } else {
-        iframe.addEventListener("load", markReady, { once: true });
-      }
-      return true;
-    };
-
-    if (bindIframe()) {
-      return () => {
-        if (timer) window.clearTimeout(timer);
-      };
-    }
-
-    const mo = new MutationObserver(() => {
-      if (bindIframe()) mo.disconnect();
-    });
-    mo.observe(host, { childList: true, subtree: true });
-    return () => {
-      mo.disconnect();
-      if (timer) window.clearTimeout(timer);
-    };
-  }, [inView, portalReady]);
-
   return (
     <div
       ref={hostRef}
-      className={`shader-frame relative h-[132px] overflow-hidden rounded-2xl border-2 border-[#fff4d8]/25 bg-[#0d0a12] shadow-2xl md:h-[118px] lg:h-[136px] ${className}`}
+      className={`shader-frame relative h-[150px] overflow-hidden rounded-2xl border-2 border-[#fff4d8]/25 bg-[#0d0a12] shadow-2xl md:h-[124px] lg:h-[136px] ${className}`}
     >
       {/* Instant cosmic starfield backdrop so slow lazy shader load or WebGL throttling never renders an empty box */}
       <div
@@ -86,11 +48,7 @@ export function StarPortalFrame({
       </div>
 
       {inView ? (
-        <div
-          className={`relative z-10 h-full w-full transition-opacity duration-500 ${
-            portalReady ? "opacity-100" : "opacity-0"
-          }`}
-        >
+        <div className="relative z-10 h-full w-full">
           <ShaderButtons
             mode="dark"
             hue={0}

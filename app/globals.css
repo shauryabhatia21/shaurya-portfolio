@@ -106,12 +106,12 @@ body {
 }
 
 .slant-band-top {
-  clip-path: polygon(0 24px, 100% 0, 100% 100%, 0 100%);
-  margin-top: -24px;
+  clip-path: polygon(0 28px, 100% 0, 100% 100%, 0 100%);
+  margin-top: -28px;
   contain: layout style;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .slant-band-top {
     clip-path: polygon(0 46px, 100% 0, 100% 100%, 0 100%);
     margin-top: -46px;
@@ -119,12 +119,12 @@ body {
 }
 
 .slant-band-reverse {
-  clip-path: polygon(0 0, 100% 24px, 100% 100%, 0 100%);
-  margin-top: -24px;
+  clip-path: polygon(0 0, 100% 28px, 100% 100%, 0 100%);
+  margin-top: -28px;
   contain: layout style;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .slant-band-reverse {
     clip-path: polygon(0 0, 100% 46px, 100% 100%, 0 100%);
     margin-top: -46px;
@@ -458,87 +458,73 @@ html.theme-cream #contact {
   opacity: 1;
 }
 
-@media (min-width: 768px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1099px) {
   .animated-top-dock-component.atd-modern.portfolio-command-bar {
-    --atd-item-height: 34px;
-    --atd-item-pad: 6px;
-    --atd-label: 9.5px;
-    --atd-icon: 12px;
-    --atd-gap: 3px;
-    --atd-action-height: 34px;
+    --atd-item-height: 36px;
+    --atd-item-pad: 7px;
+    --atd-label: 10.5px;
+    --atd-icon: 13px;
+    --atd-gap: 4px;
+    --atd-action-height: 36px;
   }
 
   .atd-modern__bar.portfolio-command-bar__bar {
-    gap: 4px;
-    min-height: 50px;
-    padding: 5px 6px 5px 10px;
+    gap: 5px;
+    min-height: 56px;
+    padding: 7px 7px 7px 12px;
   }
 
   .atd-modern__brand.portfolio-command-bar__brand {
-    gap: 5px;
+    gap: 6px;
   }
 
   .atd-modern__mark.portfolio-command-bar__mark {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
   }
 
   .atd-modern__word.portfolio-command-bar__word {
-    font-size: 16px;
+    font-size: 17px;
   }
 
   .atd-modern__dock.portfolio-command-bar__dock {
-    height: 34px;
-    gap: 1.5px;
+    height: 36px;
+    gap: 2px;
   }
 
   .atd-modern__item.portfolio-command-bar__item {
-    height: 34px;
-    padding: 0 6px;
-    font-size: 9.5px;
-    gap: 3px;
-    letter-spacing: 0.04em;
+    height: 36px;
+    padding: 0 7px;
+    font-size: 10.5px;
+    gap: 4px;
   }
 
   .atd-modern__item.portfolio-command-bar__item .atd-modern__icon svg {
-    width: 11.5px;
-    height: 11.5px;
+    width: 12.5px;
+    height: 12.5px;
   }
 
   .atd-modern__actions {
-    gap: 3px !important;
+    gap: 4px !important;
   }
 
   .atd-modern__ghost.portfolio-command-bar__ghost {
-    height: 34px;
-    padding: 0 6px;
-    font-size: 10px;
+    height: 36px;
+    padding: 0 8px;
+    font-size: 10.5px;
   }
 
   .atd-modern__cta.portfolio-command-bar__cta {
-    height: 34px;
-    padding: 0 4px 0 9px;
-    gap: 4px;
-    font-size: 10px;
+    height: 36px;
+    padding: 0 5px 0 11px;
+    gap: 5px;
+    font-size: 11px;
   }
 
   .atd-modern__cta.portfolio-command-bar__cta svg {
-    width: 20px;
-    height: 20px;
-    padding: 3px;
-  }
-}
-
-@media (min-width: 1024px) and (max-width: 1180px) {
-  .atd-modern__bar.portfolio-command-bar__bar {
-    gap: 8px;
-    min-height: 58px;
-    padding: 6px 8px 6px 14px;
-  }
-
-  .atd-modern__item.portfolio-command-bar__item {
-    padding: 0 9px;
-    font-size: 11px;
+    width: 22px;
+    height: 22px;
+    padding: 3.5px;
   }
 }
 

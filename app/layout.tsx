@@ -58,10 +58,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  width: 768,
-  // 768px compact desktop-parity scale boosts real phone text/button clarity ~28% while preserving full laptop rows
+  width: 980,
+  // Clear Next.js default initialScale=1 so phones shrink-to-fit the 980px desktop layout
   initialScale: undefined,
-  viewportFit: "cover",
   themeColor: "#fff4d8",
 };
 
