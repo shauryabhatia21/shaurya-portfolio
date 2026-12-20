@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { LinkedInIcon } from "@/components/portfolio/brand-icons";
+import { TechBandBackdrop } from "@/components/portfolio/tech-backdrop";
 import { ShaderActionButton } from "@/components/ui/shader-action-button";
 import { CERTIFICATIONS, HACKATHONS_EVENTS } from "@/lib/portfolio-data";
 import { cn } from "@/lib/utils";
@@ -42,9 +43,10 @@ export function EventsAndCredentialsSection() {
     <section
       ref={sectionRef}
       id="credentials"
-      className="slant-band-reverse relative overflow-hidden bg-[var(--band-certs-bg)] text-[var(--band-certs-fg)] pt-16 pb-20 sm:pt-24 sm:pb-28"
+      className="slant-band-reverse tech-surface relative overflow-hidden bg-[var(--band-certs-bg)] text-[var(--band-certs-fg)] pt-16 pb-20 sm:pt-24 sm:pb-28"
     >
-      <div className="mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
+      <TechBandBackdrop variant="credentials" />
+      <div className="relative z-10 mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
         {/* Giant ARCA "ENDORSEMENTS" Header -> CREDENTIALS */}
         <div className="relative">
           <div className="flex flex-wrap items-end justify-between gap-4">

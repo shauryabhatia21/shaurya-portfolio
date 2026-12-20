@@ -129,6 +129,79 @@ body {
   }
 }
 
+/* ── Editorial Tech Blueprint Surfaces (theme- & band-matched, 0 JS scroll cost) ── */
+.tech-surface {
+  background-image:
+    radial-gradient(var(--tech-dot, rgba(115, 30, 23, 0.12)) 1.15px, transparent 1.15px),
+    linear-gradient(to right, var(--tech-line, rgba(115, 30, 23, 0.045)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--tech-line, rgba(115, 30, 23, 0.045)) 1px, transparent 1px);
+  background-size: 28px 28px, 112px 112px, 112px 112px;
+  background-position: 0 0, 0 0, 0 0;
+}
+
+#hero {
+  --tech-dot: rgba(255, 244, 216, 0.13);
+  --tech-line: rgba(255, 244, 216, 0.05);
+}
+html.theme-cream #hero {
+  --tech-dot: rgba(115, 30, 23, 0.15);
+  --tech-line: rgba(115, 30, 23, 0.055);
+}
+
+#about {
+  --tech-dot: rgba(22, 5, 4, 0.12);
+  --tech-line: rgba(255, 244, 216, 0.06);
+}
+html.theme-cream #about {
+  --tech-dot: rgba(115, 30, 23, 0.13);
+  --tech-line: rgba(115, 30, 23, 0.05);
+}
+
+#stack {
+  --tech-dot: rgba(115, 30, 23, 0.13);
+  --tech-line: rgba(115, 30, 23, 0.05);
+}
+html.theme-cream #stack {
+  --tech-dot: rgba(255, 244, 216, 0.14);
+  --tech-line: rgba(255, 244, 216, 0.06);
+}
+
+#milestones {
+  --tech-dot: rgba(229, 169, 124, 0.13);
+  --tech-line: rgba(239, 85, 48, 0.06);
+}
+html.theme-cream #milestones {
+  --tech-dot: rgba(115, 30, 23, 0.13);
+  --tech-line: rgba(239, 85, 48, 0.06);
+}
+
+#credentials {
+  --tech-dot: rgba(115, 30, 23, 0.13);
+  --tech-line: rgba(115, 30, 23, 0.05);
+}
+html.theme-cream #credentials {
+  --tech-dot: rgba(255, 244, 216, 0.12);
+  --tech-line: rgba(229, 169, 124, 0.055);
+}
+
+#directory {
+  --tech-dot: rgba(255, 244, 216, 0.12);
+  --tech-line: rgba(239, 85, 48, 0.055);
+}
+html.theme-cream #directory {
+  --tech-dot: rgba(115, 30, 23, 0.13);
+  --tech-line: rgba(115, 30, 23, 0.05);
+}
+
+#contact {
+  --tech-dot: rgba(255, 244, 216, 0.11);
+  --tech-line: rgba(239, 85, 48, 0.055);
+}
+html.theme-cream #contact {
+  --tech-dot: rgba(255, 244, 216, 0.12);
+  --tech-line: rgba(239, 85, 48, 0.055);
+}
+
 @keyframes logo-marquee {
   from {
     transform: translateX(0);

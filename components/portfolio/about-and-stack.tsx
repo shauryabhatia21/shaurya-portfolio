@@ -26,6 +26,7 @@ import {
   LinkedInIcon,
   TechLogoMark,
 } from "@/components/portfolio/brand-icons";
+import { TechBandBackdrop } from "@/components/portfolio/tech-backdrop";
 import {
   ACHIEVEMENTS,
   EDUCATION,
@@ -119,9 +120,10 @@ export function AboutAndStackSections({
       <section
         ref={aboutRef}
         id="about"
-        className="slant-band-top relative overflow-hidden bg-[var(--band-about-bg)] text-[var(--band-about-fg)] pt-16 pb-20 sm:pt-24 sm:pb-28 lg:pt-28 lg:pb-32"
+        className="slant-band-top tech-surface relative overflow-hidden bg-[var(--band-about-bg)] text-[var(--band-about-fg)] pt-16 pb-20 sm:pt-24 sm:pb-28 lg:pt-28 lg:pb-32"
       >
-        <div className="mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
+        <TechBandBackdrop variant="about" />
+        <div className="relative z-10 mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
             {/* Left: Self-Drawing Rotating Circle + Big Instagram-DP Portrait + 3D Developer Pass */}
             <div
@@ -405,9 +407,10 @@ export function AboutAndStackSections({
       <section
         ref={stackRef}
         id="stack"
-        className="slant-band-reverse relative overflow-hidden bg-[var(--band-stack-bg)] text-[var(--band-stack-fg)] pt-16 pb-0 sm:pt-24"
+        className="slant-band-reverse tech-surface relative overflow-hidden bg-[var(--band-stack-bg)] text-[var(--band-stack-fg)] pt-16 pb-0 sm:pt-24"
       >
-        <div className="mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
+        <TechBandBackdrop variant="stack" />
+        <div className="relative z-10 mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
           {/* Upper ARCA "THE PASS" layout -> LIVE BUILDS with opposing scroll drift */}
           <div className="border-b border-current/25 pb-12 sm:pb-16">
             <div className="flex flex-wrap items-baseline justify-between gap-4">
@@ -523,7 +526,7 @@ export function AboutAndStackSections({
         </div>
 
         {/* Photo 3 Exact Replacement: GSAP Scroll-Velocity & Draggable Tech Logo Strip */}
-        <div className="relative border-t border-current/25 bg-[#731e17] pt-7 pb-16 sm:pb-20">
+        <div className="relative z-10 border-t border-current/25 bg-[#731e17] pt-7 pb-16 sm:pb-20">
           <div className="touch-pan-y select-none overflow-hidden cursor-grab active:cursor-grabbing">
             <div
               data-gsap-marquee
@@ -568,9 +571,10 @@ export function AboutAndStackSections({
       <section
         ref={milestonesRef}
         id="milestones"
-        className="slant-band-top relative overflow-hidden bg-[var(--band-milestones-bg)] text-[var(--band-milestones-fg)] pt-16 pb-20 sm:pt-24 sm:pb-28"
+        className="slant-band-top tech-surface relative overflow-hidden bg-[var(--band-milestones-bg)] text-[var(--band-milestones-fg)] pt-16 pb-20 sm:pt-24 sm:pb-28"
       >
-        <div className="mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
+        <TechBandBackdrop variant="milestones" />
+        <div className="relative z-10 mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
               <div className="overflow-hidden">

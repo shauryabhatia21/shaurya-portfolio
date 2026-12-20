@@ -21,6 +21,7 @@ import {
   LinkedInIcon,
   TechLogoMark,
 } from "@/components/portfolio/brand-icons";
+import { TechBandBackdrop } from "@/components/portfolio/tech-backdrop";
 import { StarPortalFrame } from "@/components/portfolio/star-portal-frame";
 import { Magnetic } from "@/components/ui/magnetic";
 import { ShaderActionButton } from "@/components/ui/shader-action-button";
@@ -205,9 +206,10 @@ export function ContactFooterSection({
     <footer
       ref={footerRef}
       id="contact"
-      className="slant-band-reverse relative overflow-hidden bg-[var(--band-footer-bg)] text-[var(--band-footer-fg)] pt-16 pb-12 sm:pt-24"
+      className="slant-band-reverse tech-surface relative overflow-hidden bg-[var(--band-footer-bg)] text-[var(--band-footer-fg)] pt-16 pb-12 sm:pt-24"
     >
-      <div className="mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
+      <TechBandBackdrop variant="contact" />
+      <div className="relative z-10 mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
         {/* ARCA "SHOW Us" Split Layout + Contact CTAs */}
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="relative lg:col-span-6">

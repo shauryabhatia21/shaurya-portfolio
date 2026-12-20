@@ -15,6 +15,7 @@ import {
   GitHubIcon,
   ProjectLivePreview,
 } from "@/components/portfolio/brand-icons";
+import { TechBandBackdrop } from "@/components/portfolio/tech-backdrop";
 import { ShaderActionButton } from "@/components/ui/shader-action-button";
 import type { InspectableProject } from "@/components/portfolio/project-modal";
 import {
@@ -59,9 +60,10 @@ export function ProjectsDirectoryAndSkills({
     <section
       ref={dirRef}
       id="directory"
-      className="slant-band-top relative overflow-hidden bg-[var(--band-directory-bg)] text-[var(--band-directory-fg)] pt-16 pb-20 sm:pt-24 sm:pb-28"
+      className="slant-band-top tech-surface relative overflow-hidden bg-[var(--band-directory-bg)] text-[var(--band-directory-fg)] pt-16 pb-20 sm:pt-24 sm:pb-28"
     >
-      <div className="mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
+      <TechBandBackdrop variant="directory" />
+      <div className="relative z-10 mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
         {/* Giant ARCA "the DIRECTORY" Header */}
         <div className="relative">
           <p className="font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.16em] text-[#ef5530]">

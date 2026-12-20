@@ -21,6 +21,7 @@ import {
   LinkedInIcon,
   ProjectCardArt,
 } from "@/components/portfolio/brand-icons";
+import { HeroTechBackdrop } from "@/components/portfolio/tech-backdrop";
 import { Magnetic } from "@/components/ui/magnetic";
 import { ShaderActionButton } from "@/components/ui/shader-action-button";
 import type { InspectableProject } from "@/components/portfolio/project-modal";
@@ -330,20 +331,21 @@ export function HeroSection({
     <section
       ref={heroSectionRef}
       id="hero"
-      className="relative overflow-hidden bg-[var(--band-hero-bg)] text-[var(--band-hero-fg)] pt-4 pb-10 sm:pt-6 sm:pb-12 lg:pt-7 lg:pb-14"
+      className="tech-surface relative overflow-hidden bg-[var(--band-hero-bg)] text-[var(--band-hero-fg)] pt-4 pb-10 sm:pt-6 sm:pb-12 lg:pt-7 lg:pb-14"
     >
+      <HeroTechBackdrop />
       {/* Pure CSS radial-gradient ambient glows (zero expensive runtime blur filter rasterization) */}
       <div
-        className="animate-orb-float pointer-events-none absolute -top-24 left-1/4 h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,rgba(239,85,48,0.28)_0%,transparent_68%)]"
+        className="animate-orb-float pointer-events-none absolute -top-24 left-1/4 z-0 h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,rgba(239,85,48,0.28)_0%,transparent_68%)]"
         aria-hidden="true"
       />
       <div
         style={{ animationDelay: "1.5s" }}
-        className="animate-orb-float pointer-events-none absolute right-0 bottom-10 h-[340px] w-[340px] rounded-full bg-[radial-gradient(circle,rgba(229,169,124,0.22)_0%,transparent_68%)]"
+        className="animate-orb-float pointer-events-none absolute right-0 bottom-10 z-0 h-[340px] w-[340px] rounded-full bg-[radial-gradient(circle,rgba(229,169,124,0.22)_0%,transparent_68%)]"
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto max-w-[1640px] px-3 sm:px-6 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-[1640px] px-3 sm:px-6 lg:px-10">
         {/* Top Row: Side-by-side Desktop Proportion Lockup across Phone, Tablet & Laptop */}
         <div className="grid grid-cols-12 items-start gap-2.5 sm:gap-6">
           <div className="col-span-7 sm:col-span-8">

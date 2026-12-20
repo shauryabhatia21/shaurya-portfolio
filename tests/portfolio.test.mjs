@@ -41,6 +41,7 @@ const requiredFiles = [
   "components/portfolio/project-modal.tsx",
   "components/portfolio/contact-footer.tsx",
   "components/portfolio/resume-modal.tsx",
+  "components/portfolio/tech-backdrop.tsx",
   "components/portfolio/laptop-experience-notice.tsx",
   "lib/device-notice.ts",
   "public/images/shaurya-avatar.jpg",
@@ -71,8 +72,10 @@ assert.ok(globalsCss.includes("#ef5530"), "Missing AURELLO coral hex");
 assert.ok(globalsCss.includes("#fff4d8"), "Missing AURELLO cream hex");
 assert.ok(globalsCss.includes("#e5a97c"), "Missing AURELLO peach hex");
 assert.ok(globalsCss.includes("slant-band-top"), "Missing ARCA slanted bands");
+assert.ok(globalsCss.includes("tech-surface"), "Missing tech blueprint background surface");
 
 const heroSrc = read("components/portfolio/hero-section.tsx");
+assert.ok(heroSrc.includes("HeroTechBackdrop"), "Missing interactive HeroTechBackdrop");
 assert.ok(heroSrc.includes("SHAURYA BHATIA"));
 assert.ok(heroSrc.includes("PORTFOLIO"));
 assert.ok(heroSrc.includes("perspective: \"1350px\""));
