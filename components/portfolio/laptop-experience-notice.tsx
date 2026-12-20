@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { Sparkles, X } from "lucide-react";
 import { shouldShowLaptopNotice } from "@/lib/device-notice";
 
@@ -15,13 +16,20 @@ function readNavigatorMobileFlag(): boolean | undefined {
 
 function CuteLaptopMascot() {
   return (
-    <div
+    <motion.div
+      animate={{ y: [0, -3, 0] }}
+      transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
       className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#fff4d8]/25 bg-gradient-to-br from-[#ef5530] to-[#731e17] shadow-inner md:h-14 md:w-14"
       aria-hidden="true"
     >
-      <span className="absolute -top-1.5 -right-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#fff4d8] text-[#ef5530] shadow">
+      {/* Floating mini coral-cream sparkle */}
+      <motion.span
+        animate={{ scale: [0.9, 1.2, 0.9], opacity: [0.75, 1, 0.75], rotate: [0, 12, 0] }}
+        transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute -top-1.5 -right-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#fff4d8] text-[#ef5530] shadow"
+      >
         <Sparkles className="h-3 w-3" />
-      </span>
+      </motion.span>
 
       <svg
         viewBox="0 0 48 48"
@@ -41,9 +49,19 @@ function CuteLaptopMascot() {
           strokeWidth="2.2"
         />
         <rect x="12" y="13" width="24" height="14" rx="2" fill="#fff4d8" />
-        {/* Cute eyes & rosy cheeks */}
-        <circle cx="19.5" cy="19" r="1.5" fill="#120403" />
-        <circle cx="28.5" cy="19" r="1.5" fill="#120403" />
+        {/* Cute blinking eyes & rosy cheeks */}
+        <motion.g
+          animate={{ scaleY: [1, 1, 0.15, 1] }}
+          transition={{
+            duration: 3.8,
+            repeat: Infinity,
+            times: [0, 0.88, 0.93, 1],
+          }}
+          style={{ transformOrigin: "24px 19px" }}
+        >
+          <circle cx="19.5" cy="19" r="1.5" fill="#120403" />
+          <circle cx="28.5" cy="19" r="1.5" fill="#120403" />
+        </motion.g>
         <circle cx="16.5" cy="21" r="1.2" fill="#ef5530" opacity="0.65" />
         <circle cx="31.5" cy="21" r="1.2" fill="#ef5530" opacity="0.65" />
         <path
@@ -61,7 +79,7 @@ function CuteLaptopMascot() {
         />
         <rect x="19" y="32" width="10" height="1.6" rx="0.8" fill="#ef5530" />
       </svg>
-    </div>
+    </motion.div>
   );
 }
 
@@ -129,15 +147,27 @@ export function LaptopExperienceNotice() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [visible, dismiss]);
 
-  if (!visible) return null;
-
   return (
-    <div
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 md:bottom-6 md:px-6"
-      role="region"
-      aria-label="Laptop viewing tip"
-    >
-      <div className="pointer-events-auto relative w-full max-w-[440px] animate-[hero-pop-rise_0.28s_cubic-bezier(0.22,1,0.36,1)_both] overflow-hidden rounded-[22px] border-2 border-[#ef5530] bg-[#120403] p-3.5 text-[#fff4d8] shadow-[8px_10px_0px_#731e17] md:max-w-[740px] md:rounded-[26px] md:p-5">
+    <AnimatePresence>
+      {visible ? (
+        <div
+          className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 md:bottom-6 md:px-6"
+          role="region"
+          aria-label="Laptop viewing tip"
+        >
+          <motion.div
+            key="laptop-experience-notice"
+            initial={{ opacity: 0, y: 34, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{
+              opacity: 0,
+              y: 18,
+              scale: 0.95,
+              transition: { duration: 0.2, ease: "easeOut" },
+            }}
+            transition={{ type: "spring", stiffness: 260, damping: 22 }}
+            className="pointer-events-auto relative w-full max-w-[440px] overflow-hidden rounded-[22px] border-2 border-[#ef5530] bg-[#120403] p-3.5 text-[#fff4d8] shadow-[8px_10px_0px_#731e17] md:max-w-[740px] md:rounded-[26px] md:p-5"
+          >
             {/* Subtle warm AURELLO ambient glow via zero-blur radial gradient */}
             <div
               aria-hidden="true"
@@ -150,7 +180,7 @@ export function LaptopExperienceNotice() {
               <div className="min-w-0 flex-1 pr-8 md:pr-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[9px] font-bold uppercase tracking-[0.08em] text-[#fff4d8] md:px-3 md:py-1 md:text-[11px]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#fff4d8]" />
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#fff4d8]" />
                     <span>Laptop Tip</span>
                   </span>
                   <span className="font-script-accent text-lg leading-none font-bold text-[#e5a97c] md:text-2xl">
@@ -177,18 +207,23 @@ export function LaptopExperienceNotice() {
                   <span>Got it</span>
                 </button>
 
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ scale: 1.08, rotate: 90 }}
+                  whileTap={{ scale: 0.92 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 20 }}
                   onClick={dismiss}
                   aria-label="Close laptop notice"
                   title="Close"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#fff4d8]/25 bg-[#731e17] text-[#fff4d8] shadow transition-all duration-200 hover:scale-[1.08] hover:rotate-90 hover:border-[#fff4d8] hover:bg-[#ef5530] active:scale-[0.92] md:h-10 md:w-10 cursor-pointer"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#fff4d8]/25 bg-[#731e17] text-[#fff4d8] shadow transition-colors hover:border-[#fff4d8] hover:bg-[#ef5530] md:h-10 md:w-10 cursor-pointer"
                 >
                   <X className="h-4 w-4 md:h-5 md:w-5" />
-                </button>
+                </motion.button>
               </div>
             </div>
-      </div>
-    </div>
+          </motion.div>
+        </div>
+      ) : null}
+    </AnimatePresence>
   );
 }

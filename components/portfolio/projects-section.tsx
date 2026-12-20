@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import {
   ArrowUpRight,
   Code2,
@@ -37,6 +38,12 @@ export function ProjectsDirectoryAndSkills({
 }) {
   const [selectedCategory, setSelectedCategory] =
     React.useState<ProjectCategory>("All");
+  const dirRef = React.useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: dirRef,
+    offset: ["start end", "end start"],
+  });
+  const dirHeadingX = useTransform(scrollYProgress, [0, 0.5], [-20, 0]);
 
   const visibleFeatured = React.useMemo(
     () => filterFeaturedProjects(FEATURED_PROJECTS, selectedCategory),
@@ -52,6 +59,7 @@ export function ProjectsDirectoryAndSkills({
 
   return (
     <section
+      ref={dirRef}
       id="directory"
       className="slant-band-top tech-surface relative overflow-hidden bg-[var(--band-directory-bg)] text-[var(--band-directory-fg)] pt-14 pb-16 sm:pt-20 sm:pb-22 lg:pt-24 lg:pb-28"
     >
@@ -66,9 +74,12 @@ export function ProjectsDirectoryAndSkills({
             <span className="font-script-accent text-4xl font-bold text-[#ef5530] md:text-5xl lg:text-6xl">
               the
             </span>
-            <h2 className="font-condensed text-[clamp(3rem,10vw,9.5rem)] uppercase tracking-tight leading-[0.84]">
+            <motion.h2
+              style={{ x: dirHeadingX }}
+              className="font-condensed text-[clamp(3rem,10vw,9.5rem)] uppercase tracking-tight leading-[0.84]"
+            >
               DIRECTORY
-            </h2>
+            </motion.h2>
           </div>
 
           <div className="mt-5 grid gap-4 border-t border-current/20 pt-5 md:grid-cols-12 md:items-center md:gap-4 lg:mt-6 lg:gap-6 lg:pt-6">
@@ -93,12 +104,19 @@ export function ProjectsDirectoryAndSkills({
                       aria-selected={active}
                       onClick={() => setSelectedCategory(cat)}
                       className={cn(
-                        "relative whitespace-nowrap rounded-xl px-2.5 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.05em] transition-all duration-200 lg:px-3.5 lg:py-2 lg:text-xs lg:tracking-[0.06em] cursor-pointer",
+                        "relative whitespace-nowrap rounded-xl px-2.5 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.05em] transition-colors lg:px-3.5 lg:py-2 lg:text-xs lg:tracking-[0.06em] cursor-pointer",
                         active
-                          ? "bg-[#fff4d8] font-bold text-[#160504] shadow-sm"
+                          ? "font-bold text-[#160504]"
                           : "text-[#fff4d8]/80 hover:text-[#fff4d8]",
                       )}
                     >
+                      {active ? (
+                        <motion.span
+                          layoutId="directory-filter-pill"
+                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                          className="absolute inset-0 rounded-xl bg-[#fff4d8]"
+                        />
+                      ) : null}
                       <span className="relative z-10">{cat}</span>
                     </button>
                   );
@@ -116,16 +134,18 @@ export function ProjectsDirectoryAndSkills({
               <span>Featured Live Deployed Projects ({visibleFeatured.length})</span>
             </h3>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:gap-6">
-              {visibleFeatured.map((project, index) => (
-                <FeaturedProjectCard
-                  key={project.id}
-                  project={project}
-                  index={index}
-                  onInspect={() => onInspect({ kind: "featured", data: project })}
-                />
-              ))}
-            </div>
+            <motion.div layout className="grid gap-4 md:grid-cols-2 lg:gap-6">
+              <AnimatePresence mode="popLayout">
+                {visibleFeatured.map((project, index) => (
+                  <FeaturedProjectCard
+                    key={project.id}
+                    project={project}
+                    index={index}
+                    onInspect={() => onInspect({ kind: "featured", data: project })}
+                  />
+                ))}
+              </AnimatePresence>
+            </motion.div>
           </div>
         ) : null}
 
@@ -140,13 +160,26 @@ export function ProjectsDirectoryAndSkills({
             </h3>
 
             {majorRepos.length > 0 ? (
-              <div className="grid gap-4 md:grid-cols-3 md:gap-3.5 lg:gap-5">
-                {majorRepos.map((repo) => (
-                  <article
-                    key={repo.id}
-                    data-gsap-pop
-                    className="group flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] shadow-xl transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.01] hover:border-[#ef5530] active:scale-[0.98] lg:p-5"
-                  >
+              <motion.div layout className="grid gap-4 md:grid-cols-3 md:gap-3.5 lg:gap-5">
+                <AnimatePresence mode="popLayout">
+                  {majorRepos.map((repo, idx) => (
+                    <motion.article
+                      key={repo.id}
+                      layout
+                      initial={{ opacity: 0.2, y: 38, scale: 0.92 }}
+                      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                      viewport={{ once: true, amount: 0.04 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 220,
+                        damping: 20,
+                        delay: Math.min(idx, 5) * 0.05,
+                      }}
+                      whileHover={{ y: -5, scale: 1.01 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="group flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] shadow-xl transition hover:border-[#ef5530] lg:p-5"
+                    >
                       <div>
                         <div className="flex items-center justify-between gap-2">
                           <span className="rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[9.5px] font-bold uppercase tracking-[0.06em] text-[#fff4d8] lg:text-[10px]">
@@ -209,9 +242,10 @@ export function ProjectsDirectoryAndSkills({
                           </ShaderActionButton>
                         </div>
                       </div>
-                    </article>
+                    </motion.article>
                   ))}
-              </div>
+                </AnimatePresence>
+              </motion.div>
             ) : null}
 
             {foundationRepos.length > 0 ? (
@@ -220,11 +254,21 @@ export function ProjectsDirectoryAndSkills({
                   CS Foundations Showcase
                 </p>
                 <div className="grid grid-cols-2 gap-2.5 md:grid-cols-5 lg:gap-3">
-                  {foundationRepos.map((repo) => (
-                    <div
+                  {foundationRepos.map((repo, idx) => (
+                    <motion.div
                       key={repo.id}
-                      data-gsap-pop
-                      className="flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3 text-[#fff4d8] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.015] hover:border-[#ef5530] active:scale-[0.97] lg:p-4"
+                      initial={{ opacity: 0.2, y: 32, scale: 0.91 }}
+                      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                      viewport={{ once: true, amount: 0.04 }}
+                      whileHover={{ y: -4, scale: 1.015 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 230,
+                        damping: 20,
+                        delay: Math.min(idx, 4) * 0.045,
+                      }}
+                      className="flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3 text-[#fff4d8] transition-colors hover:border-[#ef5530] lg:p-4"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-1.5">
@@ -258,7 +302,7 @@ export function ProjectsDirectoryAndSkills({
                           Inspect
                         </button>
                       </div>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               </div>
@@ -300,12 +344,15 @@ export function ProjectsDirectoryAndSkills({
 
                 <div className="mt-2 flex flex-wrap gap-1 md:mt-2.5 md:gap-1.5 lg:mt-3">
                   {group.skills.map((skill) => (
-                    <span
+                    <motion.span
                       key={skill}
-                      className="rounded-md border border-[#fff4d8]/20 bg-[#731e17]/45 px-1.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] leading-tight font-medium text-[#fff4d8] transition-all duration-150 hover:-translate-y-0.5 hover:scale-105 hover:border-[#ef5530] hover:bg-[#ef5530] active:scale-95 md:px-2 lg:rounded-lg lg:px-2.5 lg:py-1 lg:text-xs"
+                      whileHover={{ y: -2, scale: 1.05 }}
+                      whileTap={{ scale: 0.94 }}
+                      transition={{ type: "spring", stiffness: 320, damping: 18 }}
+                      className="rounded-md border border-[#fff4d8]/20 bg-[#731e17]/45 px-1.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] leading-tight font-medium text-[#fff4d8] transition-colors hover:border-[#ef5530] hover:bg-[#ef5530] md:px-2 lg:rounded-lg lg:px-2.5 lg:py-1 lg:text-xs"
                     >
                       {skill}
-                    </span>
+                    </motion.span>
                   ))}
                 </div>
               </div>
@@ -365,6 +412,7 @@ export function CustomerWebsitesSection({
 
 function FeaturedProjectCard({
   project,
+  index,
   onInspect,
 }: {
   project: FeaturedProject;
@@ -372,14 +420,26 @@ function FeaturedProjectCard({
   onInspect: () => void;
 }) {
   return (
-    <article
-      data-gsap-pop
-      className="flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#fff4d8]/20 bg-[#120403] text-[#fff4d8] shadow-xl transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-[#ef5530] active:scale-[0.985]"
+    <motion.article
+      layout
+      initial={{ opacity: 0.2, y: 42, scale: 0.92 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.96, y: 8 }}
+      viewport={{ once: true, amount: 0.04 }}
+      whileHover={{ y: -6 }}
+      whileTap={{ scale: 0.985 }}
+      transition={{
+        type: "spring",
+        stiffness: 215,
+        damping: 20,
+        delay: Math.min(index, 5) * 0.055,
+      }}
+      className="flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#fff4d8]/20 bg-[#120403] text-[#fff4d8] shadow-2xl transition-colors hover:border-[#ef5530]"
     >
       <div className="p-3.5 pb-2.5 md:p-4 md:pb-3 lg:p-5 lg:pb-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[9.5px] font-bold uppercase tracking-[0.06em] text-[#fff4d8] lg:text-[10px]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#fff4d8]" />
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#fff4d8]" />
             {project.badge}
           </span>
           <span className="font-[family-name:var(--font-display)] text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#e5a97c] lg:text-[11px]">
@@ -457,6 +517,6 @@ function FeaturedProjectCard({
           </ShaderActionButton>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }
