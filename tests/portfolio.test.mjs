@@ -152,6 +152,7 @@ assert.ok(
   ),
 );
 assert.ok(read("components/portfolio/portfolio-shell.tsx").includes("CustomerWebsitesSection"));
+assert.ok(heroSrc.includes("CUSTOMER_WEBSITES"));
 assert.equal(ENGINEERING_REPOS.length, 8);
 assert.equal(HACKATHONS_EVENTS.length, 2);
 assert.equal(CERTIFICATIONS.length, 4);

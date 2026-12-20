@@ -26,6 +26,7 @@ import { Magnetic } from "@/components/ui/magnetic";
 import { ShaderActionButton } from "@/components/ui/shader-action-button";
 import type { InspectableProject } from "@/components/portfolio/project-modal";
 import {
+  CUSTOMER_WEBSITES,
   ENGINEERING_REPOS,
   FEATURED_PROJECTS,
   HERO_STATS,
@@ -56,6 +57,17 @@ const ARC_PROJECT_ITEMS: ArcCardItem[] = [
     liveUrl: p.liveUrl,
     repoUrl: p.repoUrl ?? p.liveUrl,
     inspectable: { kind: "featured" as const, data: p },
+  })),
+  ...CUSTOMER_WEBSITES.filter((c) => c.id === "thelittlemade").map((c) => ({
+    id: c.id,
+    title: c.shortTitle,
+    subtitle: "Customer Website",
+    badge: c.badge,
+    scope: c.locationOrScope,
+    metric: c.cardMetric,
+    liveUrl: c.liveUrl,
+    repoUrl: c.repoUrl ?? c.liveUrl,
+    inspectable: { kind: "featured" as const, data: c },
   })),
   ...ENGINEERING_REPOS.slice(0, 3).map((r) => ({
     id: r.id,

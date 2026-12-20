@@ -505,6 +505,36 @@ export function ProjectCardArt({ id }: { id: string }) {
     );
   }
 
+  if (id === "thelittlemade") {
+    return (
+      <div className={`relative ${cardH} w-full overflow-hidden rounded-xl border border-[#fff4d8]/15 bg-[#2d070c]`}>
+        <img
+          src={LIVE_PROJECT_PREVIEWS.thelittlemade}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-30 mix-blend-luminosity"
+        />
+        <div className="relative z-10 flex h-full flex-col justify-between font-mono text-[10px] text-[#fff4d8]">
+          <div className="flex items-center justify-between">
+            <span className="rounded bg-[#ef5530] px-1.5 py-0.5 text-[9px] font-bold">
+              CUSTOMER SITE
+            </span>
+            <span className="text-[#e5a97c]">NEXT.JS 16</span>
+          </div>
+          <div className="rounded-lg border border-[#fff4d8]/15 bg-[#160504]/85 p-2">
+            <div className="flex items-center justify-between text-[9px] text-[#e5a97c]">
+              <span>WHATSAPP + BLOB</span>
+              <span>ADMIN ✓</span>
+            </div>
+            <div className="mt-1 text-xs font-bold text-[#fff4d8]">
+              Avni Sharma · Crochet
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={`relative ${cardH} w-full overflow-hidden rounded-xl border border-[#fff4d8]/15 bg-[#220906]`}>
       <div className="flex h-full flex-col justify-between font-mono text-[10px] text-[#fff4d8]">
