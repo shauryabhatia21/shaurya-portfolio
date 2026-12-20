@@ -149,7 +149,7 @@ export function HeroSection({
     const syncStep = () => {
       const w = window.innerWidth;
       setIsMobileVp(w < 640);
-      const nextStep = w < 640 ? 114 : w < 1024 ? 226 : 260;
+      const nextStep = w < 640 ? 114 : w < 1024 ? 186 : 260;
       setCardStepX(nextStep);
       stepXRef.current = nextStep;
     };
@@ -343,7 +343,7 @@ export function HeroSection({
     <section
       ref={heroSectionRef}
       id="hero"
-      className="tech-surface relative overflow-hidden bg-[var(--band-hero-bg)] text-[var(--band-hero-fg)] pt-4 pb-10 sm:pt-5 sm:pb-11 lg:pt-7 lg:pb-14"
+      className="tech-surface relative overflow-hidden bg-[var(--band-hero-bg)] text-[var(--band-hero-fg)] pt-2.5 pb-6 sm:pt-3.5 sm:pb-8 lg:pt-7 lg:pb-14"
     >
       <HeroTechBackdrop />
       {/* Pure CSS radial-gradient ambient glows (zero expensive runtime blur filter rasterization) */}
@@ -357,33 +357,33 @@ export function HeroSection({
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto max-w-[1640px] px-3 sm:px-5 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-[1640px] px-3 sm:px-4 lg:px-10">
         {/* Top Row: Side-by-side Desktop Proportion Lockup across Phone, Tablet & Laptop */}
-        <div className="grid grid-cols-12 items-start gap-2.5 sm:gap-5 lg:gap-6">
+        <div className="grid grid-cols-12 items-start gap-2 sm:gap-4 lg:gap-6">
           <div className="col-span-7 sm:col-span-8">
             <div
               data-gsap-hero-pop
               className="flex flex-wrap items-center gap-1.5 sm:gap-2"
             >
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-2 py-1 font-[family-name:var(--font-display)] text-[9px] font-semibold uppercase leading-none tracking-[0.05em] text-[#fff4d8] sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[10.5px] sm:tracking-[0.06em] lg:px-3.5 lg:text-xs">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-2 py-1 font-[family-name:var(--font-display)] text-[9.5px] font-semibold uppercase leading-none tracking-[0.04em] text-[#fff4d8] sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[10.5px] sm:tracking-[0.05em] lg:px-3.5 lg:text-xs lg:tracking-[0.06em]">
                 <span className="animate-badge-float inline-flex">
                   <Sparkles className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3 lg:h-3.5 lg:w-3.5" />
                 </span>
                 <span className="sm:hidden">Google STEP Track</span>
                 <span className="hidden sm:inline">Google STEP &amp; SWE Internships Track</span>
               </span>
-              <span className="hidden items-center gap-1.5 rounded-full border border-current/25 bg-black/15 px-3 py-1.5 font-[family-name:var(--font-display)] text-[10.5px] font-medium uppercase leading-none tracking-[0.06em] sm:inline-flex lg:px-3.5 lg:text-xs">
+              <span className="hidden items-center gap-1 rounded-full border border-current/25 bg-black/15 px-2.5 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-medium uppercase leading-none tracking-[0.04em] sm:inline-flex lg:gap-1.5 lg:px-3.5 lg:text-xs lg:tracking-[0.06em]">
                 <MapPin className="h-3 w-3 shrink-0 text-[#ef5530] lg:h-3.5 lg:w-3.5" />
                 Noida / Greater Noida · Hybrid &amp; On-site
               </span>
             </div>
 
             {/* Green Circle Text Replacement: GSAP Split-Char Kinetic Wave Reveal */}
-            <div className="mt-2.5 select-none sm:mt-3.5 lg:mt-4">
+            <div className="mt-2 select-none sm:mt-2.5 lg:mt-4">
               <div className="overflow-hidden">
                 <h1
                   aria-label="SHAURYA BHATIA"
-                  className="font-condensed text-[clamp(2.05rem,8.4vw,8.4rem)] uppercase tracking-[-0.025em] leading-[0.86]"
+                  className="font-condensed text-[clamp(2.2rem,8.4vw,8.4rem)] uppercase tracking-[-0.025em] leading-[0.86]"
                 >
                   {"SHAURYA BHATIA".split(" ").map((word, wIdx) => (
                     <React.Fragment key={word}>
@@ -403,10 +403,10 @@ export function HeroSection({
                   ))}
                 </h1>
               </div>
-              <div className="mt-1.5 flex flex-col gap-1.5 overflow-hidden sm:mt-2 md:flex-row md:flex-nowrap md:items-center md:gap-2.5 lg:gap-3">
+              <div className="mt-1 flex flex-col gap-1.5 overflow-hidden sm:mt-1.5 md:flex-row md:flex-nowrap md:items-center md:gap-2.5 lg:mt-2 lg:gap-3">
                 <span
                   data-gsap-char
-                  className="inline-block shrink-0 font-condensed text-[clamp(1.4rem,5.2vw,5.2rem)] uppercase tracking-tight leading-[0.88] text-[#ef5530]"
+                  className="inline-block shrink-0 font-condensed text-[clamp(1.5rem,5.4vw,5.2rem)] uppercase tracking-tight leading-[0.88] text-[#ef5530]"
                 >
                   PORTFOLIO
                 </span>
@@ -414,7 +414,7 @@ export function HeroSection({
                   initial={{ x: -12 }}
                   animate={{ x: 0 }}
                   transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                  className="min-w-0 flex-1 max-w-md border-l-2 border-[#ef5530] pl-2 text-[10px] leading-snug opacity-90 md:pl-2.5 md:text-[11.5px] lg:pl-3 lg:text-sm"
+                  className="min-w-0 flex-1 max-w-md border-l-2 border-[#ef5530] pl-2 text-[11px] leading-snug font-medium opacity-95 md:pl-2.5 md:text-[12px] lg:pl-3 lg:text-sm"
                 >
                   {IDENTITY.headline}
                 </motion.span>
@@ -427,16 +427,16 @@ export function HeroSection({
             data-gsap-hero-pop
             className="col-span-5 pt-0.5 sm:col-span-4 lg:pt-2"
           >
-            <div className="rounded-xl border border-[var(--hero-stats-border)] bg-[var(--hero-stats-bg)] p-2.5 text-[var(--hero-stats-fg)] shadow-xl sm:rounded-2xl sm:p-4 lg:p-5">
+            <div className="rounded-xl border border-[var(--hero-stats-border)] bg-[var(--hero-stats-bg)] p-2.5 text-[var(--hero-stats-fg)] shadow-xl sm:rounded-2xl sm:p-3.5 lg:p-5">
               {HERO_STATS.map((stat, idx) => (
                 <div
                   key={stat.label}
-                  className="relative flex items-baseline justify-between gap-1.5 py-1.5 sm:gap-3 sm:py-2 lg:gap-4 lg:py-2.5"
+                  className="relative flex items-baseline justify-between gap-1.5 py-1.5 sm:gap-2.5 sm:py-1.5 lg:gap-4 lg:py-2.5"
                 >
-                  <span className="font-condensed text-xl tracking-tight text-[#ef5530] sm:text-3xl lg:text-4xl">
+                  <span className="font-condensed text-2xl tracking-tight text-[#ef5530] sm:text-[32px] lg:text-4xl">
                     <AnimatedStatNumber target={stat.value} />
                   </span>
-                  <span className="text-right font-[family-name:var(--font-display)] text-[8px] font-medium uppercase leading-tight tracking-[0.04em] opacity-90 sm:text-[11.5px] sm:tracking-[0.06em] lg:text-sm">
+                  <span className="text-right font-[family-name:var(--font-display)] text-[9px] font-semibold uppercase leading-tight tracking-[0.04em] opacity-95 sm:text-[11.5px] sm:tracking-[0.05em] lg:text-sm lg:tracking-[0.06em]">
                     {stat.label}
                   </span>
                   {idx !== HERO_STATS.length - 1 ? (
@@ -456,7 +456,7 @@ export function HeroSection({
 
         {/* White Circle Replacement: Continuous Mouse-Draggable & Wheel-Scrollable 3D Project Carousel */}
         <div
-          className="relative mt-2 touch-pan-y select-none sm:mt-3 md:-mt-3 lg:-mt-7"
+          className="relative mt-1 touch-pan-y select-none sm:mt-1 md:-mt-2 lg:-mt-7"
           onMouseEnter={() => setIsPaused(true)}
           onPointerDown={handleStagePointerDown}
           onPointerMove={handleStagePointerMove}
@@ -472,7 +472,7 @@ export function HeroSection({
           <div
             data-gsap-hero-pop
             className={cn(
-              "relative mx-auto flex h-[250px] w-full items-center justify-center sm:h-[312px] lg:h-[365px]",
+              "relative mx-auto flex h-[240px] w-full items-center justify-center sm:h-[285px] lg:h-[365px]",
               isDragging ? "cursor-grabbing" : "cursor-grab",
             )}
             style={{ perspective: "1350px" }}
@@ -539,7 +539,7 @@ export function HeroSection({
                       backfaceVisibility: "hidden",
                     }}
                     className={cn(
-                      "absolute w-[178px] cursor-pointer overflow-hidden rounded-2xl border p-3 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-shadow duration-200 sm:w-[258px] sm:p-4 lg:w-[295px] lg:p-5",
+                      "absolute w-[178px] cursor-pointer overflow-hidden rounded-2xl border p-3 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-shadow duration-200 sm:w-[238px] sm:p-3.5 lg:w-[295px] lg:p-5",
                       "bg-[#120403] text-[#fff4d8]",
                       isCenter
                         ? "border-[#ef5530] ring-1 ring-[#ef5530]/60"
@@ -549,27 +549,27 @@ export function HeroSection({
                     <div className="holo-card-glare" aria-hidden="true" />
                     <div className="flex items-start justify-between gap-1.5 sm:gap-2">
                       <div className="min-w-0">
-                        <h2 className="truncate font-[family-name:var(--font-display)] text-[12.5px] font-bold tracking-tight text-[#fff4d8] sm:text-[17px] lg:text-xl">
+                        <h2 className="truncate font-[family-name:var(--font-display)] text-[13px] font-bold tracking-tight text-[#fff4d8] sm:text-[16px] lg:text-xl">
                           {item.title}
                         </h2>
-                        <p className="font-[family-name:var(--font-display)] text-[8px] font-medium uppercase tracking-[0.06em] text-[#e5a97c] sm:text-[9px] sm:tracking-[0.08em] lg:text-[10px]">
+                        <p className="font-[family-name:var(--font-display)] text-[8.5px] font-medium uppercase tracking-[0.06em] text-[#e5a97c] sm:text-[9.5px] sm:tracking-[0.07em] lg:text-[10px]">
                           {item.subtitle}
                         </p>
                       </div>
-                      <span className="shrink-0 rounded-full bg-[#fff4d8] px-1.5 py-0.5 font-[family-name:var(--font-display)] text-[6.5px] font-bold uppercase tracking-[0.04em] text-[#160504] sm:px-2 sm:text-[8.5px] sm:tracking-[0.05em] lg:px-2.5 lg:text-[10px] lg:tracking-[0.06em]">
+                      <span className="shrink-0 rounded-full bg-[#fff4d8] px-1.5 py-0.5 font-[family-name:var(--font-display)] text-[7px] font-bold uppercase tracking-[0.04em] text-[#160504] sm:px-2 sm:text-[8.5px] sm:tracking-[0.05em] lg:px-2.5 lg:text-[10px] lg:tracking-[0.06em]">
                         {item.badge}
                       </span>
                     </div>
 
-                    <p className="mt-1.5 truncate font-[family-name:var(--font-sans)] text-[9px] text-[#fcecd3]/80 sm:mt-2 sm:text-[10.5px] lg:text-[11px]">
+                    <p className="mt-1 truncate font-[family-name:var(--font-sans)] text-[9.5px] text-[#fcecd3]/85 sm:mt-1.5 sm:text-[10.5px] lg:text-[11px]">
                       {item.scope}
                     </p>
 
-                    <div className="mt-2 sm:mt-2.5 lg:mt-3">
+                    <div className="mt-1.5 sm:mt-2 lg:mt-3">
                       <ProjectCardArt id={item.id} />
                     </div>
 
-                    <div className="mt-2 flex items-center justify-between gap-1.5 sm:mt-3 sm:gap-2 lg:mt-3.5">
+                    <div className="mt-2 flex items-center justify-between gap-1.5 sm:mt-2.5 sm:gap-2 lg:mt-3.5">
                       <ShaderActionButton
                         variant="dark"
                         onClick={(e) => {
@@ -577,7 +577,7 @@ export function HeroSection({
                           if (didDragRef.current) return;
                           onInspect(item.inspectable);
                         }}
-                        className="h-7 flex-1 px-2 text-[9px] sm:h-8 sm:px-2.5 sm:text-[10px] lg:h-9 lg:px-3 lg:text-[11px]"
+                        className="h-7 flex-1 px-2 text-[9.5px] sm:h-8 sm:px-2.5 sm:text-[10.5px] lg:h-9 lg:px-3 lg:text-[11px]"
                       >
                         <Layers className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
                         <span>Inspect Build</span>
@@ -608,11 +608,11 @@ export function HeroSection({
           {/* Interactive Mouse Slide Track + Carousel Controls Bar */}
           <div
             onWheel={handleTrackWheel}
-            className="mt-3 flex flex-col gap-2.5 border-t border-current/20 pt-3.5 lg:gap-3 lg:pt-4"
+            className="mt-1.5 flex flex-col gap-2 border-t border-current/20 pt-2.5 lg:mt-3 lg:gap-3 lg:pt-4"
           >
             {/* Dedicated Mouse-Draggable / Wheel-Scrollable Slider */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-current/25 bg-[#120403] px-3.5 py-2 text-[#fff4d8] shadow-md lg:px-4 lg:py-2.5">
-              <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#fcecd3] lg:text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-current/25 bg-[#120403] px-3 py-1.5 text-[#fff4d8] shadow-md lg:px-4 lg:py-2.5">
+              <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#fcecd3] lg:text-xs">
                 <motion.span
                   animate={{ x: [-2, 2, -2] }}
                   transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
@@ -645,12 +645,12 @@ export function HeroSection({
                   setTargetPos(snapped);
                 }}
                 aria-label="Slide 3D project carousel"
-                className="h-2 w-full max-w-sm cursor-ew-resize accent-[#ef5530] sm:w-56 lg:w-64"
+                className="h-2 w-full max-w-sm cursor-ew-resize accent-[#ef5530] sm:w-52 lg:w-64"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2.5 md:flex-nowrap md:gap-2 lg:gap-4">
-              <div className="flex flex-wrap items-center gap-1.5 lg:gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 md:flex-nowrap md:gap-1.5 lg:gap-4">
+              <div className="flex flex-wrap items-center gap-1 lg:gap-2">
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.92 }}
@@ -673,7 +673,7 @@ export function HeroSection({
                 <button
                   type="button"
                   onClick={() => setAutoRotate((v) => !v)}
-                  className="inline-flex h-8 items-center gap-1 rounded-full border border-current/25 bg-[#120403] px-2.5 font-[family-name:var(--font-display)] text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#fff4d8] transition hover:bg-[#ef5530] lg:h-9 lg:gap-1.5 lg:px-3.5 lg:text-xs cursor-pointer"
+                  className="inline-flex h-8 items-center gap-1 rounded-full border border-current/25 bg-[#120403] px-2.5 font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[#fff4d8] transition hover:bg-[#ef5530] lg:h-9 lg:gap-1.5 lg:px-3.5 lg:text-xs cursor-pointer"
                 >
                   {autoRotate ? (
                     <Pause className="h-3 w-3" />
@@ -693,7 +693,7 @@ export function HeroSection({
                       className={cn(
                         "h-2 rounded-full transition-all cursor-pointer",
                         i === activeIndex
-                          ? "w-5 bg-[#ef5530] lg:w-6"
+                          ? "w-4 bg-[#ef5530] lg:w-6"
                           : "w-1.5 bg-current/35 hover:bg-current/60 lg:w-2",
                       )}
                     />
@@ -704,7 +704,7 @@ export function HeroSection({
               {/* Magnetic Social Links + WebGL Star Portal CTA (always single row) */}
               <div
                 data-gsap-hero-pop
-                className="flex flex-nowrap items-center justify-between gap-1.5 md:justify-end lg:gap-2.5"
+                className="flex flex-nowrap items-center justify-between gap-1 md:justify-end md:gap-1.5 lg:gap-2.5"
               >
                 <Magnetic className="shrink-0">
                   <motion.a
@@ -713,9 +713,9 @@ export function HeroSection({
                     href={IDENTITY.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition hover:border-[#ef5530] md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
+                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10.5px] font-semibold text-[#fff4d8] transition hover:border-[#ef5530] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
                   >
-                    <GitHubIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
+                    <GitHubIcon className="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4" />
                     <span>GitHub</span>
                   </motion.a>
                 </Magnetic>
@@ -727,9 +727,9 @@ export function HeroSection({
                     href={IDENTITY.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition hover:border-[#ef5530] md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
+                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10.5px] font-semibold text-[#fff4d8] transition hover:border-[#ef5530] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
                   >
-                    <LinkedInIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
+                    <LinkedInIcon className="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4" />
                     <span>LinkedIn</span>
                   </motion.a>
                 </Magnetic>
@@ -741,11 +741,11 @@ export function HeroSection({
                     href={IDENTITY.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition hover:border-[#ef5530] md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
+                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10.5px] font-semibold text-[#fff4d8] transition hover:border-[#ef5530] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
                   >
-                    <InstagramIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
-                    <span className="sm:hidden">Insta</span>
-                    <span className="hidden sm:inline">Instagram</span>
+                    <InstagramIcon className="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4" />
+                    <span className="lg:hidden">Insta</span>
+                    <span className="hidden lg:inline">Instagram</span>
                   </motion.a>
                 </Magnetic>
 
@@ -756,11 +756,11 @@ export function HeroSection({
                       whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.97 }}
                       onClick={onOpenResume}
-                      className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-[#160504]/25 bg-[#fff4d8] px-2.5 font-[family-name:var(--font-display)] text-[10px] font-bold text-[#160504] shadow-sm transition hover:bg-[#ef5530] hover:text-[#fff4d8] md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs cursor-pointer"
+                      className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-[#160504]/25 bg-[#fff4d8] px-2.5 font-[family-name:var(--font-display)] text-[10.5px] font-bold text-[#160504] shadow-sm transition hover:bg-[#ef5530] hover:text-[#fff4d8] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs cursor-pointer"
                     >
-                      <FileText className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
-                      <span className="sm:hidden">Resume</span>
-                      <span className="hidden sm:inline">Resume / CV</span>
+                      <FileText className="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4" />
+                      <span className="lg:hidden">Resume</span>
+                      <span className="hidden lg:inline">Resume / CV</span>
                     </motion.button>
                   </Magnetic>
                 ) : null}
@@ -770,11 +770,11 @@ export function HeroSection({
                     href="#directory"
                     variant="dark"
                     useWebGL
-                    className="h-8 whitespace-nowrap px-2.5 text-[10px] shadow-xl md:h-9 md:px-3.5 md:text-[10.5px] lg:h-11 lg:px-6 lg:text-xs"
+                    className="h-8 whitespace-nowrap px-3 text-[10.5px] shadow-xl md:h-8.5 lg:h-11 lg:px-6 lg:text-xs"
                   >
-                    <span className="sm:hidden">12 Builds</span>
-                    <span className="hidden sm:inline">Explore All 12 Builds</span>
-                    <ArrowRight className="h-3 w-3 shrink-0 transition-transform group-hover:translate-x-1 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
+                    <span className="lg:hidden">All 12 Builds</span>
+                    <span className="hidden lg:inline">Explore All 12 Builds</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-1 lg:h-4 lg:w-4" />
                   </ShaderActionButton>
                 </Magnetic>
               </div>

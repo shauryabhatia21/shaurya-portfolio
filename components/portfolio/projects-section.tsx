@@ -61,29 +61,29 @@ export function ProjectsDirectoryAndSkills({
     <section
       ref={dirRef}
       id="directory"
-      className="slant-band-top tech-surface relative overflow-hidden bg-[var(--band-directory-bg)] text-[var(--band-directory-fg)] pt-14 pb-16 sm:pt-20 sm:pb-22 lg:pt-24 lg:pb-28"
+      className="slant-band-top tech-surface relative overflow-hidden bg-[var(--band-directory-bg)] text-[var(--band-directory-fg)] pt-9 pb-11 sm:pt-11 sm:pb-12 lg:pt-24 lg:pb-28"
     >
       <TechBandBackdrop variant="directory" />
-      <div className="relative z-10 mx-auto max-w-[1640px] px-4 sm:px-5 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-[1640px] px-3 sm:px-4 lg:px-10">
         {/* Giant ARCA "the DIRECTORY" Header */}
         <div className="relative">
           <p className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ef5530] lg:text-xs">
             Complete Engineering Index · Filterable Showcase
           </p>
-          <div data-gsap-heading className="relative mt-2 flex flex-wrap items-baseline gap-2.5 lg:gap-3">
-            <span className="font-script-accent text-4xl font-bold text-[#ef5530] md:text-5xl lg:text-6xl">
+          <div data-gsap-heading className="relative mt-1 flex flex-wrap items-baseline gap-2 lg:mt-2 lg:gap-3">
+            <span className="font-script-accent text-3xl font-bold text-[#ef5530] md:text-4xl lg:text-6xl">
               the
             </span>
             <motion.h2
               style={{ x: dirHeadingX }}
-              className="font-condensed text-[clamp(3rem,10vw,9.5rem)] uppercase tracking-tight leading-[0.84]"
+              className="font-condensed text-[clamp(2.8rem,10vw,9.5rem)] uppercase tracking-tight leading-[0.84]"
             >
               DIRECTORY
             </motion.h2>
           </div>
 
-          <div className="mt-5 grid gap-4 border-t border-current/20 pt-5 md:grid-cols-12 md:items-center md:gap-4 lg:mt-6 lg:gap-6 lg:pt-6">
-            <p className="text-sm leading-relaxed opacity-90 md:col-span-5 md:text-[14px] lg:text-lg">
+          <div className="mt-3 grid gap-3 border-t border-current/20 pt-3.5 md:grid-cols-12 md:items-center lg:mt-6 lg:gap-6 lg:pt-6">
+            <p className="text-[13px] leading-snug font-medium opacity-95 md:col-span-5 md:text-[13.5px] lg:text-lg lg:leading-relaxed">
               Filter across Shaurya’s 4 live deployed applications, AI &amp; data tools, Python/SQL enterprise suites, and core CS repositories. Click any card to inspect architecture and verification tests.
             </p>
 
@@ -104,7 +104,7 @@ export function ProjectsDirectoryAndSkills({
                       aria-selected={active}
                       onClick={() => setSelectedCategory(cat)}
                       className={cn(
-                        "relative whitespace-nowrap rounded-xl px-2.5 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.05em] transition-colors lg:px-3.5 lg:py-2 lg:text-xs lg:tracking-[0.06em] cursor-pointer",
+                        "relative whitespace-nowrap rounded-xl px-2 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.04em] transition-colors lg:px-3.5 lg:py-2 lg:text-xs lg:tracking-[0.06em] cursor-pointer",
                         active
                           ? "font-bold text-[#160504]"
                           : "text-[#fff4d8]/80 hover:text-[#fff4d8]",
@@ -128,13 +128,13 @@ export function ProjectsDirectoryAndSkills({
 
         {/* Featured Live Applications Grid */}
         {visibleFeatured.length > 0 ? (
-          <div className="mt-9 lg:mt-12">
-            <h3 className="mb-4 flex items-center gap-2 font-[family-name:var(--font-display)] text-[11px] font-bold uppercase tracking-[0.12em] opacity-85 lg:mb-5 lg:text-xs">
+          <div className="mt-5 lg:mt-12">
+            <h3 className="mb-3 flex items-center gap-2 font-[family-name:var(--font-display)] text-[11px] font-bold uppercase tracking-[0.12em] opacity-90 lg:mb-5 lg:text-xs">
               <Sparkles className="h-3.5 w-3.5 text-[#ef5530] lg:h-4 lg:w-4" />
               <span>Featured Live Deployed Projects ({visibleFeatured.length})</span>
             </h3>
 
-            <motion.div layout className="grid gap-4 md:grid-cols-2 lg:gap-6">
+            <motion.div layout className="grid gap-3 md:grid-cols-2 lg:gap-6">
               <AnimatePresence mode="popLayout">
                 {visibleFeatured.map((project, index) => (
                   <FeaturedProjectCard
@@ -151,8 +151,8 @@ export function ProjectsDirectoryAndSkills({
 
         {/* Engineering Suites & Core CS Repositories */}
         {visibleRepos.length > 0 ? (
-          <div className="mt-11 lg:mt-14">
-            <h3 className="mb-4 flex items-center gap-2 font-[family-name:var(--font-display)] text-[11px] font-bold uppercase tracking-[0.12em] opacity-85 lg:mb-5 lg:text-xs">
+          <div className="mt-7 lg:mt-14">
+            <h3 className="mb-3 flex items-center gap-2 font-[family-name:var(--font-display)] text-[11px] font-bold uppercase tracking-[0.12em] opacity-90 lg:mb-5 lg:text-xs">
               <FolderGit2 className="h-3.5 w-3.5 text-[#ef5530] lg:h-4 lg:w-4" />
               <span>
                 Engineering Suites, AI, Games &amp; Core CS Repositories ({visibleRepos.length})
@@ -160,7 +160,7 @@ export function ProjectsDirectoryAndSkills({
             </h3>
 
             {majorRepos.length > 0 ? (
-              <motion.div layout className="grid gap-4 md:grid-cols-3 md:gap-3.5 lg:gap-5">
+              <motion.div layout className="grid gap-3 md:grid-cols-3 lg:gap-5">
                 <AnimatePresence mode="popLayout">
                   {majorRepos.map((repo, idx) => (
                     <motion.article
@@ -178,11 +178,11 @@ export function ProjectsDirectoryAndSkills({
                       }}
                       whileHover={{ y: -5, scale: 1.01 }}
                       whileTap={{ scale: 0.98 }}
-                      className="group flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] shadow-xl transition hover:border-[#ef5530] lg:p-5"
+                      className="group flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3 text-[#fff4d8] shadow-xl transition hover:border-[#ef5530] lg:p-5"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[9.5px] font-bold uppercase tracking-[0.06em] text-[#fff4d8] lg:text-[10px]">
+                          <span className="rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[9.5px] font-bold uppercase tracking-[0.05em] text-[#fff4d8] lg:text-[10px]">
                             {repo.category}
                           </span>
                           {repo.id === "python-retro-arcade-games" ? (
@@ -195,11 +195,11 @@ export function ProjectsDirectoryAndSkills({
                         <h4 className="mt-2 font-[family-name:var(--font-display)] text-[15px] font-bold lg:mt-3 lg:text-lg">
                           {repo.title}
                         </h4>
-                        <p className="mt-1 text-xs leading-snug text-[#fcecd3]/85 lg:text-sm">
+                        <p className="mt-1 text-[12px] leading-snug text-[#fcecd3]/88 lg:text-sm">
                           {repo.summary}
                         </p>
 
-                        <ul className="mt-2 space-y-1 text-[10.5px] leading-snug text-[#fcecd3]/80 lg:mt-2.5 lg:text-xs">
+                        <ul className="mt-2 space-y-1 text-[11px] leading-snug text-[#fcecd3]/82 lg:mt-2.5 lg:text-xs">
                           {repo.highlights.map((h) => (
                             <li key={h} className="flex items-start gap-2">
                               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ef5530]" />
@@ -209,12 +209,12 @@ export function ProjectsDirectoryAndSkills({
                         </ul>
                       </div>
 
-                      <div className="mt-3 space-y-2.5 border-t border-[#fff4d8]/15 pt-2.5 lg:mt-4 lg:space-y-3 lg:pt-3">
+                      <div className="mt-2.5 space-y-2 border-t border-[#fff4d8]/15 pt-2 lg:mt-4 lg:space-y-3 lg:pt-3">
                         <div className="flex flex-wrap gap-1">
                           {repo.stack.map((tech) => (
                             <span
                               key={tech}
-                              className="rounded-md border border-[#fff4d8]/15 bg-[#731e17]/40 px-2 py-0.5 font-[family-name:var(--font-sans)] text-[10px] font-medium text-[#fcecd3] lg:px-2.5 lg:text-[11px]"
+                              className="rounded-md border border-[#fff4d8]/15 bg-[#731e17]/40 px-2 py-0.5 font-[family-name:var(--font-sans)] text-[10.5px] font-medium text-[#fcecd3] lg:px-2.5 lg:text-[11px]"
                             >
                               {tech}
                             </span>
@@ -226,17 +226,17 @@ export function ProjectsDirectoryAndSkills({
                             href={repo.repoUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#fff4d8] hover:text-[#ef5530] lg:gap-1.5 lg:text-xs"
+                            className="inline-flex items-center gap-1 font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.05em] text-[#fff4d8] hover:text-[#ef5530] lg:gap-1.5 lg:text-xs"
                           >
-                            <GitHubIcon className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
+                            <GitHubIcon className="h-3.5 w-3.5" />
                             <span>Repository</span>
-                            <ArrowUpRight className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
+                            <ArrowUpRight className="h-3.5 w-3.5" />
                           </a>
 
                           <ShaderActionButton
                             variant="cream"
                             onClick={() => onInspect({ kind: "repo", data: repo })}
-                            className="h-7 px-2.5 text-[10px] lg:h-8 lg:px-3.5 lg:text-[11px]"
+                            className="h-7.5 px-3 text-[10.5px] lg:h-8 lg:px-3.5 lg:text-[11px]"
                           >
                             Deep-Dive
                           </ShaderActionButton>
@@ -249,11 +249,11 @@ export function ProjectsDirectoryAndSkills({
             ) : null}
 
             {foundationRepos.length > 0 ? (
-              <div className="mt-8 lg:mt-10">
-                <p className="mb-3 font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.08em] opacity-80 lg:text-xs">
+              <div className="mt-6 lg:mt-10">
+                <p className="mb-2.5 font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.08em] opacity-85 lg:mb-3 lg:text-xs">
                   CS Foundations Showcase
                 </p>
-                <div className="grid grid-cols-2 gap-2.5 md:grid-cols-5 lg:gap-3">
+                <div className="grid grid-cols-2 gap-2 md:grid-cols-5 lg:gap-3">
                   {foundationRepos.map((repo, idx) => (
                     <motion.div
                       key={repo.id}
@@ -268,10 +268,10 @@ export function ProjectsDirectoryAndSkills({
                         damping: 20,
                         delay: Math.min(idx, 4) * 0.045,
                       }}
-                      className="flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3 text-[#fff4d8] transition-colors hover:border-[#ef5530] lg:p-4"
+                      className="flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-2.5 text-[#fff4d8] transition-colors hover:border-[#ef5530] lg:p-4"
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-1.5">
+                        <div className="flex items-center justify-between gap-1">
                           <span className="truncate font-mono text-[10.5px] font-bold text-[#e5a97c] lg:text-xs">
                             {repo.title}
                           </span>
@@ -285,19 +285,19 @@ export function ProjectsDirectoryAndSkills({
                             <ArrowUpRight className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
                           </a>
                         </div>
-                        <p className="mt-1.5 text-[10.5px] leading-snug text-[#fcecd3]/80 lg:mt-2 lg:text-xs lg:leading-relaxed">
+                        <p className="mt-1.5 text-[10.5px] leading-[1.32] text-[#fcecd3]/85 lg:mt-2 lg:text-xs lg:leading-relaxed">
                           {repo.summary}
                         </p>
                       </div>
 
-                      <div className="mt-2.5 flex items-center justify-between gap-1.5 border-t border-[#fff4d8]/15 pt-2 lg:mt-3 lg:gap-2 lg:pt-3">
+                      <div className="mt-2 flex items-center justify-between gap-1 border-t border-[#fff4d8]/15 pt-1.5 lg:mt-3 lg:gap-2 lg:pt-3">
                         <span className="truncate font-[family-name:var(--font-sans)] text-[10px] font-medium text-[#e5a97c]/85 lg:text-[11px]">
                           {repo.stack.slice(0, 2).join(" · ")}
                         </span>
                         <button
                           type="button"
                           onClick={() => onInspect({ kind: "repo", data: repo })}
-                          className="shrink-0 font-[family-name:var(--font-display)] text-[10px] font-bold uppercase tracking-[0.06em] text-[#ef5530] hover:underline lg:text-[11px] cursor-pointer"
+                          className="shrink-0 font-[family-name:var(--font-display)] text-[10px] font-bold uppercase tracking-[0.05em] text-[#ef5530] hover:underline lg:text-[11px] cursor-pointer"
                         >
                           Inspect
                         </button>
@@ -311,45 +311,45 @@ export function ProjectsDirectoryAndSkills({
         ) : null}
 
         {/* Categorized Skills Matrix (Zero arbitrary fake percentage bars) */}
-        <div id="skills" className="mt-12 border-t border-current/20 pt-10 lg:mt-20 lg:pt-14">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3 lg:mb-8">
+        <div id="skills" className="mt-7 border-t border-current/20 pt-6 lg:mt-20 lg:pt-14">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2.5 lg:mb-8">
             <div data-gsap-heading>
               <p className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ef5530] lg:text-xs">
                 Categorized Skills Matrix
               </p>
-              <h2 className="mt-1 font-condensed text-[clamp(2.3rem,5.5vw,5rem)] uppercase tracking-tight leading-[0.9]">
+              <h2 className="mt-0.5 font-condensed text-[clamp(2.2rem,5.5vw,5rem)] uppercase tracking-tight leading-[0.9] lg:mt-1">
                 TECHNICAL CAPABILITIES
               </h2>
             </div>
-            <span className="font-[family-name:var(--font-display)] text-[11px] font-medium uppercase tracking-[0.06em] opacity-80 lg:text-xs">
+            <span className="font-[family-name:var(--font-display)] text-[11px] font-medium uppercase tracking-[0.06em] opacity-85 lg:text-xs">
               Zero arbitrary percentages — verified by code
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3 lg:gap-4">
+          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:gap-4">
             {SKILL_GROUPS.map((group) => (
               <div
                 key={group.id}
                 data-gsap-pop
-                className="rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-2.5 text-[#fff4d8] md:p-3.5 lg:p-4"
+                className="rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-2.5 text-[#fff4d8] md:p-3 lg:p-4"
               >
                 <div className="flex items-start justify-between gap-1.5 border-b border-[#fff4d8]/15 pb-1.5 md:items-center md:pb-2 lg:pb-2.5">
-                  <h3 className="font-[family-name:var(--font-display)] text-[12px] leading-tight font-bold md:text-[14px] lg:text-base">
+                  <h3 className="font-[family-name:var(--font-display)] text-[13px] leading-tight font-bold md:text-[13.5px] lg:text-base">
                     {group.title}
                   </h3>
-                  <span className="shrink-0 font-mono text-[10px] font-bold text-[#ef5530] lg:text-xs">
+                  <span className="shrink-0 font-mono text-[10.5px] font-bold text-[#ef5530] lg:text-xs">
                     {group.tag}
                   </span>
                 </div>
 
-                <div className="mt-2 flex flex-wrap gap-1 md:mt-2.5 md:gap-1.5 lg:mt-3">
+                <div className="mt-2 flex flex-wrap gap-1 md:gap-1.5 lg:mt-3">
                   {group.skills.map((skill) => (
                     <motion.span
                       key={skill}
                       whileHover={{ y: -2, scale: 1.05 }}
                       whileTap={{ scale: 0.94 }}
                       transition={{ type: "spring", stiffness: 320, damping: 18 }}
-                      className="rounded-md border border-[#fff4d8]/20 bg-[#731e17]/45 px-1.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] leading-tight font-medium text-[#fff4d8] transition-colors hover:border-[#ef5530] hover:bg-[#ef5530] md:px-2 lg:rounded-lg lg:px-2.5 lg:py-1 lg:text-xs"
+                      className="rounded-md border border-[#fff4d8]/20 bg-[#731e17]/45 px-2 py-0.5 font-[family-name:var(--font-display)] text-[10.5px] leading-tight font-medium text-[#fff4d8] transition-colors hover:border-[#ef5530] hover:bg-[#ef5530] lg:rounded-lg lg:px-2.5 lg:py-1 lg:text-xs"
                     >
                       {skill}
                     </motion.span>
@@ -372,30 +372,30 @@ export function CustomerWebsitesSection({
   return (
     <section
       id="customers"
-      className="slant-band-top tech-surface relative overflow-hidden bg-[var(--band-milestones-bg)] text-[var(--band-milestones-fg)] pt-14 pb-16 sm:pt-20 sm:pb-22 lg:pt-24 lg:pb-28"
+      className="slant-band-top tech-surface relative overflow-hidden bg-[var(--band-milestones-bg)] text-[var(--band-milestones-fg)] pt-9 pb-11 sm:pt-11 sm:pb-12 lg:pt-24 lg:pb-28"
     >
       <TechBandBackdrop variant="milestones" />
-      <div className="relative z-10 mx-auto max-w-[1640px] px-4 sm:px-5 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-[1640px] px-3 sm:px-4 lg:px-10">
         <p className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ef5530] lg:text-xs">
           Real Business Deployments · Client Storefronts
         </p>
         <div
           data-gsap-heading
-          className="relative mt-2 flex flex-wrap items-baseline gap-2.5 lg:gap-3"
+          className="relative mt-1 flex flex-wrap items-baseline gap-2 lg:mt-2 lg:gap-3"
         >
-          <span className="font-script-accent text-4xl font-bold text-[#ef5530] md:text-5xl lg:text-6xl">
+          <span className="font-script-accent text-3xl font-bold text-[#ef5530] md:text-4xl lg:text-6xl">
             customers&apos;
           </span>
-          <h2 className="font-condensed text-[clamp(2.8rem,9vw,8.5rem)] uppercase tracking-tight leading-[0.84]">
+          <h2 className="font-condensed text-[clamp(2.6rem,9vw,8.5rem)] uppercase tracking-tight leading-[0.84]">
             WEBSITES
           </h2>
         </div>
 
-        <p className="mt-4 max-w-2xl border-t border-current/20 pt-4 text-sm leading-relaxed opacity-90 md:text-[14.5px] lg:mt-5 lg:pt-5 lg:text-lg">
+        <p className="mt-3 max-w-2xl border-t border-current/20 pt-3 text-[13px] leading-snug font-medium opacity-95 md:text-[13.5px] lg:mt-5 lg:pt-5 lg:text-lg lg:leading-relaxed">
           Production e-commerce storefronts and custom business web platforms designed, built, and deployed for real customers across India.
         </p>
 
-        <div className="mt-7 grid gap-4 md:grid-cols-2 lg:mt-10 lg:gap-6">
+        <div className="mt-4 grid gap-3 md:grid-cols-2 lg:mt-10 lg:gap-6">
           {CUSTOMER_WEBSITES.map((project, index) => (
             <FeaturedProjectCard
               key={project.id}
@@ -436,31 +436,31 @@ function FeaturedProjectCard({
       }}
       className="flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#fff4d8]/20 bg-[#120403] text-[#fff4d8] shadow-2xl transition-colors hover:border-[#ef5530]"
     >
-      <div className="p-3.5 pb-2.5 md:p-4 md:pb-3 lg:p-5 lg:pb-3.5">
+      <div className="p-3 pb-2 md:p-3.5 md:pb-2.5 lg:p-5 lg:pb-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[9.5px] font-bold uppercase tracking-[0.06em] text-[#fff4d8] lg:text-[10px]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] font-bold uppercase tracking-[0.05em] text-[#fff4d8]">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#fff4d8]" />
             {project.badge}
           </span>
-          <span className="font-[family-name:var(--font-display)] text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#e5a97c] lg:text-[11px]">
+          <span className="font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.05em] text-[#e5a97c] lg:text-[11px]">
             {project.category}
           </span>
         </div>
 
-        <h4 className="mt-2 font-[family-name:var(--font-display)] text-base leading-tight font-bold tracking-tight md:text-[17px] lg:mt-2.5 lg:text-xl">
+        <h4 className="mt-1.5 font-[family-name:var(--font-display)] text-[16px] leading-tight font-bold tracking-tight lg:mt-2.5 lg:text-xl">
           {project.title}
         </h4>
-        <p className="mt-0.5 text-xs text-[#e5a97c] lg:text-sm">{project.subtitle}</p>
+        <p className="mt-0.5 text-[12px] text-[#e5a97c] lg:text-sm">{project.subtitle}</p>
 
-        <div className="mt-2.5 lg:mt-3">
+        <div className="mt-2 lg:mt-3">
           <ProjectLivePreview
             id={project.id}
             title={project.title}
-            heightClass="h-32 md:h-36 lg:h-44"
+            heightClass="h-32 md:h-34 lg:h-44"
           />
         </div>
 
-        <ul className="mt-2.5 space-y-1 text-[11px] leading-[1.35] text-[#fcecd3]/85 lg:mt-3 lg:space-y-1.5 lg:text-xs lg:leading-relaxed">
+        <ul className="mt-2 space-y-1 text-[11.5px] leading-[1.35] text-[#fcecd3]/88 lg:mt-3 lg:space-y-1.5 lg:text-xs lg:leading-relaxed">
           {project.highlights.map((point) => (
             <li key={point} className="flex items-start gap-2">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ef5530]" />
@@ -470,12 +470,12 @@ function FeaturedProjectCard({
         </ul>
       </div>
 
-      <div className="space-y-2.5 border-t border-[#fff4d8]/15 bg-[#1a0705] px-3.5 py-2.5 md:px-4 md:py-3 lg:space-y-3 lg:px-5 lg:py-3.5">
+      <div className="space-y-2 border-t border-[#fff4d8]/15 bg-[#1a0705] px-3 py-2.5 md:px-3.5 lg:space-y-3 lg:px-5 lg:py-3.5">
         <div className="flex flex-wrap gap-1">
           {project.stack.map((tech) => (
             <span
               key={tech}
-              className="rounded-md border border-[#fff4d8]/15 bg-[#731e17]/40 px-2 py-0.5 font-mono text-[9.5px] text-[#fcecd3] lg:text-[11px]"
+              className="rounded-md border border-[#fff4d8]/15 bg-[#731e17]/40 px-2 py-0.5 font-mono text-[10.5px] text-[#fcecd3] lg:text-[11px]"
             >
               {tech}
             </span>
@@ -488,10 +488,10 @@ function FeaturedProjectCard({
             target="_blank"
             rel="noopener noreferrer"
             variant="cream"
-            className="h-8 whitespace-nowrap px-2.5 text-[10px] md:px-3 md:text-[10.5px] lg:h-9 lg:px-4 lg:text-xs"
+            className="h-8 whitespace-nowrap px-2.5 text-[11px] lg:h-9 lg:px-4 lg:text-xs"
           >
             <span>Live Demo</span>
-            <ExternalLink className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
+            <ExternalLink className="h-3.5 w-3.5" />
           </ShaderActionButton>
 
           {project.repoUrl ? (
@@ -500,9 +500,9 @@ function FeaturedProjectCard({
               target="_blank"
               rel="noopener noreferrer"
               variant="dark"
-              className="h-8 whitespace-nowrap px-2.5 text-[10px] md:px-3 md:text-[10.5px] lg:h-9 lg:px-4 lg:text-xs"
+              className="h-8 whitespace-nowrap px-2.5 text-[11px] lg:h-9 lg:px-4 lg:text-xs"
             >
-              <GitHubIcon className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
+              <GitHubIcon className="h-3.5 w-3.5" />
               <span>Code</span>
             </ShaderActionButton>
           ) : null}
@@ -510,7 +510,7 @@ function FeaturedProjectCard({
           <ShaderActionButton
             variant="dark"
             onClick={onInspect}
-            className="ml-auto h-8 whitespace-nowrap px-2.5 text-[10px] md:px-3 md:text-[10.5px] lg:h-9 lg:px-4 lg:text-[11px]"
+            className="ml-auto h-8 whitespace-nowrap px-2.5 text-[11px] lg:h-9 lg:px-4 lg:text-[11px]"
           >
             <Layers className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
             <span>Deep-Dive</span>

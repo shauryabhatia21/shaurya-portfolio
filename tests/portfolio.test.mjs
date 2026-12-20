@@ -82,7 +82,11 @@ assert.ok(heroSrc.includes("HeroTechBackdrop"), "Missing interactive HeroTechBac
 assert.ok(heroSrc.includes("SHAURYA BHATIA"));
 assert.ok(heroSrc.includes("PORTFOLIO"));
 assert.ok(heroSrc.includes("perspective: \"1350px\""));
-assert.ok(heroSrc.includes("md:flex-nowrap md:gap-2 lg:gap-4"), "Hero bottom CTA row must stay single-line on 980px phone viewport");
+const layoutSrc = read("app/layout.tsx");
+assert.ok(layoutSrc.includes("width: 768"), "Viewport must use 768px compact desktop-parity width for clear phone scaling");
+assert.ok(layoutSrc.includes("viewportFit: \"cover\""), "Missing viewportFit cover for edge-to-edge phone display");
+
+assert.ok(heroSrc.includes("md:flex-nowrap md:gap-1.5 lg:gap-4"), "Hero bottom CTA row must stay single-line on 768px phone viewport");
 
 const stackSrc = read("components/portfolio/about-and-stack.tsx");
 assert.ok(stackSrc.includes("LANGUAGE_LOGOS"));
