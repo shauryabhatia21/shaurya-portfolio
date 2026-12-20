@@ -33,6 +33,7 @@ export function PortfolioTracker() {
     getOrCreateVisitorId();
 
     const seenSections = new Set<PortfolioSection>();
+
     let maxScrollDepth = computeScrollDepth(
       window.scrollY,
       window.innerHeight,
@@ -138,16 +139,22 @@ export function PortfolioTracker() {
       }
     }
 
+    let scrollThrottleTimer = 0;
+
     const handleScroll = () => {
-      const depth = computeScrollDepth(
-        window.scrollY,
-        window.innerHeight,
-        document.documentElement.scrollHeight,
-      );
-      if (depth > maxScrollDepth) {
-        maxScrollDepth = depth;
-        syncSnapshot();
-      }
+      if (scrollThrottleTimer) return;
+      scrollThrottleTimer = window.setTimeout(() => {
+        scrollThrottleTimer = 0;
+        const depth = computeScrollDepth(
+          window.scrollY,
+          window.innerHeight,
+          document.documentElement.scrollHeight,
+        );
+        if (depth > maxScrollDepth) {
+          maxScrollDepth = depth;
+          syncSnapshot();
+        }
+      }, 260);
     };
 
     const handleVisibilityChange = () => {
@@ -195,6 +202,7 @@ export function PortfolioTracker() {
     }, FLUSH_INTERVAL_MS);
 
     return () => {
+      if (scrollThrottleTimer) window.clearTimeout(scrollThrottleTimer);
       observer?.disconnect();
       window.removeEventListener("scroll", handleScroll);
       document.removeEventListener("visibilitychange", handleVisibilityChange);

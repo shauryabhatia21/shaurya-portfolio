@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
 
 export function GitHubIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -332,6 +331,8 @@ export function ProjectLivePreview({
       <img
         src={src}
         alt={`${title} live application interface preview`}
+        decoding="async"
+        loading="lazy"
         className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover/img:scale-105"
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#120403]/70 via-transparent to-transparent" />
@@ -351,7 +352,9 @@ export function ProjectCardArt({ id }: { id: string }) {
           src={LIVE_PROJECT_PREVIEWS.velora}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-25 mix-blend-luminosity"
+          decoding="async"
+          loading="eager"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-20"
         />
         <svg
           viewBox="0 0 280 110"
@@ -375,7 +378,6 @@ export function ProjectCardArt({ id }: { id: string }) {
               stroke="#fff4d8"
               strokeWidth="2"
               strokeDasharray="7 7"
-              className="animate-road-dash"
             />
           </g>
           <path d="M18 36 Q72 10 120 36" stroke="#e5a97c" strokeWidth="1.5" fill="none" />
@@ -406,7 +408,9 @@ export function ProjectCardArt({ id }: { id: string }) {
           src={LIVE_PROJECT_PREVIEWS["lifeos-ai"]}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-25 mix-blend-luminosity"
+          decoding="async"
+          loading="eager"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-20"
         />
         <div className="relative z-10 flex h-full flex-col justify-between font-mono text-[10px] text-[#fff4d8]">
           <div className="flex items-center justify-between">
@@ -441,7 +445,9 @@ export function ProjectCardArt({ id }: { id: string }) {
           src={LIVE_PROJECT_PREVIEWS["loanemi-pro"]}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-25 mix-blend-luminosity"
+          decoding="async"
+          loading="eager"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-20"
         />
         <div className="relative z-10 flex h-full flex-col justify-between font-mono text-[10px] text-[#fff4d8]">
           <div className="flex items-center justify-between">
@@ -459,12 +465,9 @@ export function ProjectCardArt({ id }: { id: string }) {
               <div key={b.name} className="flex items-center gap-2">
                 <span className="w-9 text-[9px] text-[#fcecd3]/80">{b.name}</span>
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#fff4d8]/15">
-                  <motion.div
+                  <div
                     className="h-full rounded-full bg-[#ef5530]"
-                    initial={{ width: "0%" }}
-                    whileInView={{ width: b.w }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.8, delay: 0.12 * i, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ width: b.w }}
                   />
                 </div>
               </div>
@@ -482,7 +485,9 @@ export function ProjectCardArt({ id }: { id: string }) {
           src={LIVE_PROJECT_PREVIEWS["braj-poshak"]}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-25 mix-blend-luminosity"
+          decoding="async"
+          loading="eager"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-20"
         />
         <div className="relative z-10 flex h-full flex-col justify-between font-mono text-[10px] text-[#fff4d8]">
           <div className="flex items-center justify-between">
@@ -512,7 +517,9 @@ export function ProjectCardArt({ id }: { id: string }) {
           src={LIVE_PROJECT_PREVIEWS.thelittlemade}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-30 mix-blend-luminosity"
+          decoding="async"
+          loading="eager"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-22"
         />
         <div className="relative z-10 flex h-full flex-col justify-between font-mono text-[10px] text-[#fff4d8]">
           <div className="flex items-center justify-between">

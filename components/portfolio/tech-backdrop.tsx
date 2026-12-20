@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { isScrollBusy, onScrollSettled } from "@/lib/scroll-activity";
 
 type TraceSegment = {
   points: ReadonlyArray<readonly [number, number]>;
@@ -132,24 +133,20 @@ export function HeroTechBackdrop() {
 
     let width = 1200;
     let height = 780;
-    let dpr = 1;
     let isCream = document.documentElement.classList.contains("theme-cream");
     let visible = true;
     let raf = 0;
+    let cancelSettled: (() => void) | null = null;
+    let lastDrawMs = 0;
     const pointer = { x: -9999, y: -9999, active: false };
+    const traceLayer = document.createElement("canvas");
+    const traceCtx = traceLayer.getContext("2d");
 
-    const syncSize = () => {
-      const rect = host.getBoundingClientRect();
-      width = Math.max(320, Math.round(rect.width));
-      height = Math.max(320, Math.round(rect.height));
-      dpr = Math.min(1.5, window.devicePixelRatio || 1);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const drawFrame = (sec: number) => {
-      ctx.clearRect(0, 0, width, height);
+    const paintStaticTraces = () => {
+      if (!traceCtx) return;
+      traceLayer.width = width;
+      traceLayer.height = height;
+      traceCtx.clearRect(0, 0, width, height);
 
       const traceStroke = isCream
         ? "rgba(115, 30, 23, 0.14)"
@@ -157,6 +154,50 @@ export function HeroTechBackdrop() {
       const ringStroke = isCream
         ? "rgba(115, 30, 23, 0.22)"
         : "rgba(229, 169, 124, 0.26)";
+
+      traceCtx.lineWidth = 1.2;
+      traceCtx.strokeStyle = traceStroke;
+      for (const seg of PCB_TRACES) {
+        traceCtx.beginPath();
+        seg.points.forEach(([px, py], i) => {
+          const x = px * width;
+          const y = py * height;
+          if (i === 0) traceCtx.moveTo(x, y);
+          else traceCtx.lineTo(x, y);
+        });
+        traceCtx.stroke();
+
+        const [sx, sy] = seg.points[0];
+        const [ex, ey] = seg.points[seg.points.length - 1];
+        for (const [tx, ty] of [
+          [sx * width, sy * height],
+          [ex * width, ey * height],
+        ]) {
+          traceCtx.beginPath();
+          traceCtx.arc(tx, ty, 3, 0, Math.PI * 2);
+          traceCtx.strokeStyle = ringStroke;
+          traceCtx.stroke();
+        }
+        traceCtx.strokeStyle = traceStroke;
+      }
+    };
+
+    const syncSize = () => {
+      const rect = host.getBoundingClientRect();
+      width = Math.max(320, Math.round(rect.width));
+      height = Math.max(320, Math.round(rect.height));
+      canvas.width = width;
+      canvas.height = height;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      paintStaticTraces();
+    };
+
+    const drawFrame = (sec: number) => {
+      ctx.clearRect(0, 0, width, height);
+      if (traceLayer.width > 0) {
+        ctx.drawImage(traceLayer, 0, 0);
+      }
+
       const meshStroke = isCream
         ? "rgba(115, 30, 23, 0.11)"
         : "rgba(255, 244, 216, 0.12)";
@@ -168,34 +209,7 @@ export function HeroTechBackdrop() {
         ? "rgba(239, 85, 48, 0.22)"
         : "rgba(255, 244, 216, 0.22)";
 
-      // 1. Orthogonal + 45-deg PCB bus traces & terminal pads
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = traceStroke;
-      for (const seg of PCB_TRACES) {
-        ctx.beginPath();
-        seg.points.forEach(([px, py], i) => {
-          const x = px * width;
-          const y = py * height;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-
-        const [sx, sy] = seg.points[0];
-        const [ex, ey] = seg.points[seg.points.length - 1];
-        for (const [tx, ty] of [
-          [sx * width, sy * height],
-          [ex * width, ey * height],
-        ]) {
-          ctx.beginPath();
-          ctx.arc(tx, ty, 3, 0, Math.PI * 2);
-          ctx.strokeStyle = ringStroke;
-          ctx.stroke();
-        }
-        ctx.strokeStyle = traceStroke;
-      }
-
-      // 2. Signal telemetry pulses routing along PCB traces
+      // 1. Signal telemetry pulses routing along pre-cached PCB traces
       for (let i = 0; i < PCB_TRACES.length; i++) {
         const seg = PCB_TRACES[i];
         const progress = ((sec * (0.14 + (i % 3) * 0.04) + i * 0.31) % 1 + 1) % 1;
@@ -212,7 +226,7 @@ export function HeroTechBackdrop() {
         ctx.fill();
       }
 
-      // 3. Gently drifting systems mesh nodes + proximity vector links
+      // 2. Gently drifting systems mesh nodes + proximity vector links
       const coords: Array<{ x: number; y: number; r: number }> = [];
       for (const n of SEEDED_NODES) {
         const x =
@@ -223,6 +237,7 @@ export function HeroTechBackdrop() {
       }
 
       const maxLinkDist = Math.min(220, width * 0.22);
+      const maxLinkDistSq = maxLinkDist * maxLinkDist;
       ctx.lineWidth = 1;
       for (let i = 0; i < coords.length; i++) {
         const a = coords[i];
@@ -230,8 +245,7 @@ export function HeroTechBackdrop() {
           const b = coords[j];
           const dx = a.x - b.x;
           const dy = a.y - b.y;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < maxLinkDist * maxLinkDist) {
+          if (dx * dx + dy * dy < maxLinkDistSq) {
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -262,19 +276,28 @@ export function HeroTechBackdrop() {
     };
 
     const startTime = performance.now();
+    const startLoop = () => {
+      if (!raf && visible && !document.hidden && !reducedMotion) {
+        raf = window.requestAnimationFrame(loop);
+      }
+    };
+
     const loop = (now: number) => {
       if (!visible || document.hidden || reducedMotion) {
         raf = 0;
         return;
       }
-      drawFrame((now - startTime) * 0.001);
-      raf = window.requestAnimationFrame(loop);
-    };
-
-    const startLoop = () => {
-      if (!raf && visible && !document.hidden && !reducedMotion) {
-        raf = window.requestAnimationFrame(loop);
+      if (isScrollBusy()) {
+        raf = 0;
+        cancelSettled?.();
+        cancelSettled = onScrollSettled(startLoop);
+        return;
       }
+      if (now - lastDrawMs >= 48) {
+        lastDrawMs = now;
+        drawFrame((now - startTime) * 0.001);
+      }
+      raf = window.requestAnimationFrame(loop);
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -319,6 +342,7 @@ export function HeroTechBackdrop() {
 
     const themeObserver = new MutationObserver(() => {
       isCream = document.documentElement.classList.contains("theme-cream");
+      paintStaticTraces();
       drawFrame((performance.now() - startTime) * 0.001);
     });
     themeObserver.observe(document.documentElement, {
@@ -336,6 +360,7 @@ export function HeroTechBackdrop() {
 
     return () => {
       if (raf) window.cancelAnimationFrame(raf);
+      cancelSettled?.();
       ro.disconnect();
       io.disconnect();
       themeObserver.disconnect();

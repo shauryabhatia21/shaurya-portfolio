@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { motion, useScroll, useTransform } from "motion/react";
 import {
   BadgeCheck,
   Calendar,
@@ -20,14 +19,6 @@ import { cn } from "@/lib/utils";
 
 export function EventsAndCredentialsSection() {
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
-  const sectionRef = React.useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-  const headlineDriftX = useTransform(scrollYProgress, [0, 1], [26, -26]);
-  const fanOuterLeft = useTransform(scrollYProgress, [0, 0.55], [-16, 0]);
-  const fanOuterRight = useTransform(scrollYProgress, [0, 0.55], [16, 0]);
 
   const handleCopyCredential = async (id: string, value: string) => {
     try {
@@ -41,7 +32,6 @@ export function EventsAndCredentialsSection() {
 
   return (
     <section
-      ref={sectionRef}
       id="credentials"
       className="slant-band-reverse tech-surface relative overflow-hidden bg-[var(--band-certs-bg)] text-[var(--band-certs-fg)] pt-14 pb-16 sm:pt-20 sm:pb-22 lg:pt-24 lg:pb-28"
     >
@@ -51,38 +41,25 @@ export function EventsAndCredentialsSection() {
         <div className="relative">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div data-gsap-heading>
-              <motion.h2
-                style={{ x: headlineDriftX }}
-                className="font-condensed text-[clamp(3rem,10.5vw,10rem)] uppercase tracking-tight leading-[0.84]"
-              >
+              <h2 className="font-condensed text-[clamp(3rem,10.5vw,10rem)] uppercase tracking-tight leading-[0.84]">
                 CREDENTIALS
-              </motion.h2>
+              </h2>
             </div>
 
-            <span className="animate-badge-float inline-flex items-center gap-1.5 rounded-full bg-[#ef5530] px-3 py-1 font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#fff4d8] lg:gap-2 lg:px-4 lg:py-1.5 lg:text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef5530] px-3 py-1 font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#fff4d8] lg:gap-2 lg:px-4 lg:py-1.5 lg:text-xs">
               <ShieldCheck className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
               4 Independently Verifiable Certificates
             </span>
           </div>
 
-          {/* Editorial Overlapping Cards with scroll-scrubbed fan-out */}
+          {/* Editorial Cards */}
           <div className="mt-6 grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3 lg:mt-8 lg:gap-5">
             {CERTIFICATIONS.map((cert, idx) => (
               <div key={cert.id} data-gsap-pop className="h-full">
-                <motion.article
-                  style={{
-                    x: idx < 2 ? fanOuterLeft : fanOuterRight,
-                    rotate: idx % 2 === 0 ? -1 : 1,
-                  }}
-                  whileHover={{ y: -9, rotate: 0, scale: 1.025 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 220,
-                    damping: 20,
-                  }}
+                <article
                   className={cn(
-                    "flex h-full flex-col justify-between rounded-2xl border-2 border-[#160504] bg-[#fff4d8] p-2.5 text-[#160504] shadow-[5px_7px_0px_#731e17] md:p-3 lg:p-4 lg:shadow-[8px_10px_0px_#731e17]",
+                    "flex h-full flex-col justify-between rounded-2xl border-2 border-[#160504] bg-[#fff4d8] p-2.5 text-[#160504] shadow-[5px_7px_0px_#731e17] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:rotate-0 hover:scale-[1.025] active:scale-[0.97] md:p-3 lg:p-4 lg:shadow-[8px_10px_0px_#731e17]",
+                    idx % 2 === 0 ? "-rotate-1" : "rotate-1",
                   )}
                 >
                 <div>
@@ -93,14 +70,13 @@ export function EventsAndCredentialsSection() {
                     </span>
 
                     {cert.credentialId ? (
-                      <motion.button
+                      <button
                         type="button"
-                        whileTap={{ scale: 0.94 }}
                         onClick={() =>
                           handleCopyCredential(cert.id, cert.credentialId!)
                         }
                         title="Copy Credential ID"
-                        className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#160504]/25 bg-[#fcecd3] px-1.5 py-0.5 font-mono text-[8px] font-bold text-[#160504] transition hover:border-[#ef5530] md:text-[8.5px] lg:px-2.5 lg:text-[10px] cursor-pointer"
+                        className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#160504]/25 bg-[#fcecd3] px-1.5 py-0.5 font-mono text-[8px] font-bold text-[#160504] transition hover:border-[#ef5530] active:scale-95 md:text-[8.5px] lg:px-2.5 lg:text-[10px] cursor-pointer"
                       >
                         <span className="truncate">
                           {cert.credentialLabel}: {cert.credentialId}
@@ -110,7 +86,7 @@ export function EventsAndCredentialsSection() {
                         ) : (
                           <Copy className="h-2.5 w-2.5 shrink-0 opacity-60 lg:h-3 lg:w-3" />
                         )}
-                      </motion.button>
+                      </button>
                     ) : null}
                   </div>
 
@@ -142,7 +118,7 @@ export function EventsAndCredentialsSection() {
                     <ExternalLink className="h-3 w-3 transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 lg:h-3.5 lg:w-3.5" />
                   </a>
                 </div>
-              </motion.article>
+              </article>
               </div>
             ))}
           </div>
@@ -167,15 +143,8 @@ export function EventsAndCredentialsSection() {
           <div className="grid gap-4 md:grid-cols-2 lg:gap-6">
             {HACKATHONS_EVENTS.map((event) => (
               <div key={event.id} data-gsap-pop className="h-full">
-                <motion.article
-                  whileHover={{ y: -5, scale: 1.01 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 220,
-                    damping: 20,
-                  }}
-                  className="flex h-full flex-col justify-between rounded-2xl border border-[#160504]/25 bg-[#120403] p-3.5 text-[#fff4d8] shadow-xl md:p-4 lg:p-5"
+                <article
+                  className="flex h-full flex-col justify-between rounded-2xl border border-[#160504]/25 bg-[#120403] p-3.5 text-[#fff4d8] shadow-xl transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.01] active:scale-[0.98] md:p-4 lg:p-5"
                 >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -224,7 +193,7 @@ export function EventsAndCredentialsSection() {
                     <ExternalLink className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
                   </ShaderActionButton>
                 </div>
-              </motion.article>
+              </article>
               </div>
             ))}
           </div>

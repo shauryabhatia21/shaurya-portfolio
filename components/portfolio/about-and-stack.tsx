@@ -2,14 +2,6 @@
 
 import * as React from "react";
 import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "motion/react";
-import {
   Award,
   Check,
   Copy,
@@ -47,35 +39,29 @@ export function AboutAndStackSections({
     LANGUAGE_LOGOS[0].id,
   );
 
-  // 3D interactive pointer tilt for the Developer Pass card
-  const passRawX = useMotionValue(0);
-  const passRawY = useMotionValue(0);
-  const passTiltX = useSpring(passRawX, { stiffness: 180, damping: 20 });
-  const passTiltY = useSpring(passRawY, { stiffness: 180, damping: 20 });
+  const aboutSectionRef = React.useRef<HTMLElement>(null);
+  const spinRingRef = React.useRef<HTMLDivElement>(null);
 
-  const aboutRef = React.useRef<HTMLElement>(null);
-  const { scrollYProgress: aboutProgress } = useScroll({
-    target: aboutRef,
-    offset: ["start end", "end start"],
-  });
-  const ringRotate = useTransform(aboutProgress, [0, 1], [-24, 48]);
-  const passY = useTransform(aboutProgress, [0, 1], [34, -30]);
-  const passRotate = useTransform(aboutProgress, [0, 1], [-5, 1.5]);
+  // Pause conic-gradient ring rotation via direct style mutation (zero mid-scroll React re-renders)
+  React.useEffect(() => {
+    const node = aboutSectionRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (spinRingRef.current) {
+          spinRingRef.current.style.animationPlayState = entry?.isIntersecting
+            ? "running"
+            : "paused";
+        }
+      },
+      { rootMargin: "120px 0px" },
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, []);
 
-  const stackRef = React.useRef<HTMLElement>(null);
-  const { scrollYProgress: stackProgress } = useScroll({
-    target: stackRef,
-    offset: ["start end", "end start"],
-  });
-  const liveBuildsX = useTransform(stackProgress, [0, 1], [-24, 24]);
-  const techHeaderX = useTransform(stackProgress, [0, 1], [20, -20]);
-
-  const milestonesRef = React.useRef<HTMLElement>(null);
-  const { scrollYProgress: milestonesProgress } = useScroll({
-    target: milestonesRef,
-    offset: ["start end", "end start"],
-  });
-  const crossRotate = useTransform(milestonesProgress, [0, 1], [-22, 22]);
+  // 3D interactive pointer tilt for the Developer Pass card (zero React re-renders)
+  const passCardRef = React.useRef<HTMLDivElement>(null);
 
   const selectedLogo =
     LANGUAGE_LOGOS.find((item) => item.id === selectedLogoId) ??
@@ -101,16 +87,16 @@ export function AboutAndStackSections({
     const r = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - r.left) / Math.max(1, r.width);
     const py = (e.clientY - r.top) / Math.max(1, r.height);
-    passRawY.set((px - 0.5) * 14);
-    passRawX.set(-(py - 0.5) * 14);
+    const rx = (-(py - 0.5) * 14).toFixed(2);
+    const ry = ((px - 0.5) * 14).toFixed(2);
+    e.currentTarget.style.transform = `perspective(900px) rotate(0deg) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.025)`;
     e.currentTarget.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
     e.currentTarget.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
     e.currentTarget.dataset.glare = "1";
   };
 
   const handlePassPointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
-    passRawX.set(0);
-    passRawY.set(0);
+    e.currentTarget.style.transform = "perspective(900px) rotate(-1.5deg)";
     e.currentTarget.dataset.glare = "0";
   };
 
@@ -118,25 +104,24 @@ export function AboutAndStackSections({
     <>
       {/* SECTION 2: Slanted Coral Band (ARCA "GALLERISTS AND MAKERS" + Path Draw + 3D Pass Tilt) */}
       <section
-        ref={aboutRef}
+        ref={aboutSectionRef}
         id="about"
         className="slant-band-top tech-surface relative overflow-hidden bg-[var(--band-about-bg)] text-[var(--band-about-fg)] pt-14 pb-16 sm:pt-20 sm:pb-22 lg:pt-28 lg:pb-32"
       >
         <TechBandBackdrop variant="about" />
         <div className="relative z-10 mx-auto max-w-[1640px] px-4 sm:px-5 lg:px-10">
           <div className="grid gap-6 md:grid-cols-12 md:items-center md:gap-6 lg:gap-10">
-            {/* Left: Self-Drawing Rotating Circle + Big Instagram-DP Portrait + 3D Developer Pass */}
+            {/* Left: Rotating Ring + Big Instagram-DP Portrait + 3D Developer Pass */}
             <div
               className="relative flex flex-col items-center justify-center gap-4 md:col-span-5 lg:gap-6"
               style={{ perspective: "1100px" }}
             >
-              <motion.svg
-                style={{ rotate: ringRotate }}
+              <svg
                 viewBox="0 0 360 360"
                 className="pointer-events-none absolute top-1/2 left-1/2 h-[290px] w-[290px] -translate-x-1/2 -translate-y-1/2 opacity-85 md:h-[320px] md:w-[320px] lg:h-[430px] lg:w-[430px]"
                 aria-hidden="true"
               >
-                <motion.circle
+                <circle
                   cx="180"
                   cy="180"
                   r="146"
@@ -144,12 +129,9 @@ export function AboutAndStackSections({
                   stroke="#731e17"
                   strokeWidth="26"
                   strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  whileInView={{ pathLength: 0.92 }}
-                  viewport={{ once: true, amount: 0.05 }}
-                  transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+                  strokeDasharray="840 90"
                 />
-                <motion.circle
+                <circle
                   cx="180"
                   cy="180"
                   r="164"
@@ -158,25 +140,18 @@ export function AboutAndStackSections({
                   strokeOpacity="0.4"
                   strokeWidth="2"
                   strokeDasharray="8 12"
-                  initial={{ pathLength: 0 }}
-                  whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true, amount: 0.05 }}
-                  transition={{ duration: 1.4, delay: 0.15 }}
                 />
-              </motion.svg>
+              </svg>
 
               {/* Big Circular Instagram-DP Style Portrait */}
               <div data-gsap-pop className="relative z-20">
-                <motion.div
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ type: "spring", stiffness: 220, damping: 20 }}
-                  className="flex flex-col items-center"
-                >
+                <div className="flex flex-col items-center transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.04] active:scale-[0.97]">
                 <div className="relative rounded-full p-[4px] shadow-[0_24px_54px_rgba(22,5,4,0.48)]">
                   <div
+                    ref={spinRingRef}
                     aria-hidden="true"
-                    className="animate-spin-slow absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,#ef5530,#fff4d8,#731e17,#e5a97c,#ef5530)]"
+                    style={{ animationPlayState: "paused" }}
+                    className="animate-spin-slow will-change-transform absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,#ef5530,#fff4d8,#731e17,#e5a97c,#ef5530)]"
                   />
                   <div className="relative rounded-full bg-[#120403] p-1 lg:p-1.5">
                     <div className="h-36 w-36 overflow-hidden rounded-full ring-2 ring-[#fff4d8]/25 md:h-40 md:w-40 lg:h-52 lg:w-52">
@@ -185,40 +160,36 @@ export function AboutAndStackSections({
                         alt="Shaurya Bhatia circular portrait"
                         width={384}
                         height={384}
+                        decoding="async"
                         className="h-full w-full rounded-full object-cover object-center select-none"
                       />
                     </div>
                   </div>
                 </div>
-                <span className="animate-badge-float -mt-4 relative z-10 inline-flex items-center gap-1.5 rounded-full border border-[#fff4d8]/35 bg-[#120403] px-3 py-1 font-[family-name:var(--font-display)] text-[9.5px] font-bold uppercase leading-none tracking-[0.07em] text-[#fff4d8] shadow-lg lg:px-3.5 lg:py-1.5 lg:text-[10px] lg:tracking-[0.08em]">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#ef5530]" />
+                <span className="-mt-4 relative z-10 inline-flex items-center gap-1.5 rounded-full border border-[#fff4d8]/35 bg-[#120403] px-3 py-1 font-[family-name:var(--font-display)] text-[9.5px] font-bold uppercase leading-none tracking-[0.07em] text-[#fff4d8] shadow-lg lg:px-3.5 lg:py-1.5 lg:text-[10px] lg:tracking-[0.08em]">
+                  <span className="h-2 w-2 rounded-full bg-[#ef5530]" />
                   <span>Shaurya Bhatia · CSE ’30</span>
                 </span>
-                </motion.div>
+                </div>
               </div>
 
               <div data-gsap-pop className="relative z-10 w-full max-w-[325px] md:max-w-[310px] lg:max-w-[360px]">
-                <motion.div
+                <div
+                  ref={passCardRef}
                   style={{
-                    y: passY,
-                    rotate: passRotate,
-                    rotateX: passTiltX,
-                    rotateY: passTiltY,
+                    transform: "perspective(900px) rotate(-1.5deg)",
                     transformStyle: "preserve-3d",
                   }}
                   onPointerMove={handlePassPointerMove}
                   onPointerLeave={handlePassPointerLeave}
-                  whileHover={{ scale: 1.025 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ type: "spring", stiffness: 220, damping: 20 }}
-                  className="w-full overflow-hidden rounded-3xl border-2 border-[#160504] bg-[#120403] p-4 text-[#fff4d8] shadow-[10px_12px_0px_#731e17] lg:p-6 lg:shadow-[14px_16px_0px_#731e17]"
+                  className="w-full overflow-hidden rounded-3xl border-2 border-[#160504] bg-[#120403] p-4 text-[#fff4d8] shadow-[10px_12px_0px_#731e17] transition-transform duration-200 ease-out active:scale-[0.98] lg:p-6 lg:shadow-[14px_16px_0px_#731e17]"
                 >
                   <div className="holo-card-glare" aria-hidden="true" />
                   <div className="flex items-center justify-between border-b border-[#fff4d8]/15 pb-2.5 lg:pb-3">
                     <span className="font-[family-name:var(--font-display)] text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#e5a97c] lg:text-[10px] lg:tracking-[0.16em]">
                       DEVELOPER PASS · ’30
                     </span>
-                    <span className="animate-badge-float rounded-full bg-[#ef5530] px-2 py-0.5 font-[family-name:var(--font-display)] text-[9px] font-bold uppercase tracking-[0.06em] text-[#fff4d8] lg:px-2.5 lg:text-[10px]">
+                    <span className="rounded-full bg-[#ef5530] px-2 py-0.5 font-[family-name:var(--font-display)] text-[9px] font-bold uppercase tracking-[0.06em] text-[#fff4d8] lg:px-2.5 lg:text-[10px]">
                       GOOGLE STEP
                     </span>
                   </div>
@@ -276,14 +247,13 @@ export function AboutAndStackSections({
                   </a>
                 </div>
 
-                <motion.button
+                <button
                   type="button"
-                  whileTap={{ scale: 0.97 }}
                   onClick={handleCopyEmail}
                   data-track-managed="true"
                   data-track-label="Email Copy"
                   data-track-event="email_copy"
-                  className="mt-2 flex w-full items-center justify-between rounded-xl bg-[#fff4d8] px-3 py-2 font-mono text-[10px] font-semibold text-[#160504] transition hover:bg-[#fcecd3] lg:mt-2.5 lg:px-3.5 lg:py-2.5 lg:text-[11px] cursor-pointer"
+                  className="mt-2 flex w-full items-center justify-between rounded-xl bg-[#fff4d8] px-3 py-2 font-mono text-[10px] font-semibold text-[#160504] transition-all duration-150 hover:bg-[#fcecd3] active:scale-[0.97] lg:mt-2.5 lg:px-3.5 lg:py-2.5 lg:text-[11px] cursor-pointer"
                 >
                   <span className="truncate">{IDENTITY.email}</span>
                   {copiedEmail ? (
@@ -291,23 +261,22 @@ export function AboutAndStackSections({
                   ) : (
                     <Copy className="h-3 w-3 shrink-0 lg:h-3.5 lg:w-3.5" />
                   )}
-                </motion.button>
+                </button>
 
                 {onOpenResume ? (
-                  <motion.button
+                  <button
                     type="button"
-                    whileTap={{ scale: 0.97 }}
                     onClick={onOpenResume}
                     data-track-managed="true"
                     data-track-label="Resume/CV"
                     data-track-event="resume_open"
-                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#ef5530]/60 bg-[#ef5530] px-3 py-2 font-[family-name:var(--font-display)] text-[10.5px] font-bold uppercase tracking-[0.05em] text-[#fff4d8] transition hover:bg-[#ff6944] lg:gap-2 lg:px-3.5 lg:py-2.5 lg:text-xs lg:tracking-[0.06em] cursor-pointer"
+                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#ef5530]/60 bg-[#ef5530] px-3 py-2 font-[family-name:var(--font-display)] text-[10.5px] font-bold uppercase tracking-[0.05em] text-[#fff4d8] transition-all duration-150 hover:bg-[#ff6944] active:scale-[0.97] lg:gap-2 lg:px-3.5 lg:py-2.5 lg:text-xs lg:tracking-[0.06em] cursor-pointer"
                   >
                     <FileText className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
                     <span>Open Printable Resume (PDF)</span>
-                  </motion.button>
+                  </button>
                 ) : null}
-                </motion.div>
+                </div>
               </div>
             </div>
 
@@ -321,7 +290,7 @@ export function AboutAndStackSections({
                     SYSTEMS BUILDER
                   </h2>
                   <Sparkles
-                    className="animate-badge-float mt-1.5 h-7 w-7 shrink-0 text-[#fff4d8] md:h-8 md:w-8 lg:mt-2 lg:h-11 lg:w-11"
+                    className="mt-1.5 h-7 w-7 shrink-0 text-[#fff4d8] md:h-8 md:w-8 lg:mt-2 lg:h-11 lg:w-11"
                     aria-hidden="true"
                   />
                 </div>
@@ -354,11 +323,8 @@ export function AboutAndStackSections({
               <div className="mt-5 grid grid-cols-2 gap-2.5 md:gap-3 lg:mt-7 lg:gap-4">
                 {EDUCATION.map((edu, idx) => (
                   <div key={edu.id} data-gsap-pop className="h-full">
-                    <motion.div
-                      whileHover={{ y: -5, scale: 1.01 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ type: "spring", stiffness: 220, damping: 20 }}
-                      className="h-full rounded-2xl border border-[#160504]/25 bg-[#fff4d8] p-2.5 text-[#160504] shadow-lg md:p-3 lg:p-4"
+                    <div
+                      className="h-full rounded-2xl border border-[#160504]/25 bg-[#fff4d8] p-2.5 text-[#160504] shadow-lg transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.01] active:scale-[0.97] md:p-3 lg:p-4"
                     >
                     <div className="flex flex-wrap items-center justify-between gap-1">
                       <span
@@ -394,7 +360,7 @@ export function AboutAndStackSections({
                         </li>
                       ))}
                     </ul>
-                    </motion.div>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -405,28 +371,21 @@ export function AboutAndStackSections({
 
       {/* SECTION 3: Slanted Citrus Peach Band ("THE PASS" + "DIRECT SUPPORT" + Photo 3 Tech Logo Strip) */}
       <section
-        ref={stackRef}
         id="stack"
         className="slant-band-reverse tech-surface relative overflow-hidden bg-[var(--band-stack-bg)] text-[var(--band-stack-fg)] pt-14 pb-0 sm:pt-18 lg:pt-24"
       >
         <TechBandBackdrop variant="stack" />
         <div className="relative z-10 mx-auto max-w-[1640px] px-4 sm:px-5 lg:px-10">
-          {/* Upper ARCA "THE PASS" layout -> LIVE BUILDS with opposing scroll drift */}
+          {/* Upper ARCA "THE PASS" layout -> LIVE BUILDS */}
           <div className="border-b border-current/25 pb-10 sm:pb-12 lg:pb-16">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <div data-gsap-heading>
-                <motion.h2
-                  style={{ x: liveBuildsX }}
-                  className="font-condensed text-[clamp(3rem,9.5vw,9.5rem)] uppercase tracking-tight leading-[0.84]"
-                >
+                <h2 className="font-condensed text-[clamp(3rem,9.5vw,9.5rem)] uppercase tracking-tight leading-[0.84]">
                   LIVE BUILDS
-                </motion.h2>
+                </h2>
               </div>
               <span className="inline-flex items-center gap-2 rounded-full bg-[#120403] px-3 py-1 font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#fff4d8] lg:px-4 lg:py-1.5 lg:text-xs">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ef5530] opacity-80" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#ef5530]" />
-                </span>
+                <span className="inline-flex h-2 w-2 rounded-full bg-[#ef5530]" />
                 4 Production Web Deployments
               </span>
             </div>
@@ -439,15 +398,14 @@ export function AboutAndStackSections({
                     data-gsap-pop
                     className={cn("h-full", idx % 2 === 1 ? "sm:translate-y-2.5 lg:translate-y-3" : "")}
                   >
-                    <motion.a
+                    <a
                       href={proj.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{ rotate: idx % 2 === 0 ? -0.7 : 0.7 }}
-                      whileHover={{ y: -7, rotate: 0, scale: 1.03 }}
-                      whileTap={{ scale: 0.96 }}
-                      transition={{ type: "spring", stiffness: 230, damping: 20 }}
-                      className="group block h-full rounded-2xl border border-[#160504]/25 bg-[#120403] p-3 text-[#fff4d8] shadow-xl hover:border-[#ef5530] lg:p-4"
+                      className={cn(
+                        "group block h-full rounded-2xl border border-[#160504]/25 bg-[#120403] p-3 text-[#fff4d8] shadow-xl transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-[#ef5530] active:scale-[0.96] lg:p-4",
+                        idx % 2 === 0 ? "-rotate-[0.7deg]" : "rotate-[0.7deg]",
+                      )}
                     >
                       <div className="flex items-center justify-between gap-2 font-[family-name:var(--font-display)] text-[9px] font-semibold tracking-[0.06em] text-[#e5a97c] lg:text-[10px]">
                         <span>{proj.badge}</span>
@@ -461,7 +419,7 @@ export function AboutAndStackSections({
                       <div className="mt-0.5 font-[family-name:var(--font-sans)] text-[10px] text-[#fcecd3]/80 lg:mt-1 lg:text-[11px]">
                         {proj.cardMetric}
                       </div>
-                    </motion.a>
+                    </a>
                   </div>
                 ))}
               </div>
@@ -490,12 +448,9 @@ export function AboutAndStackSections({
           {/* Lower ARCA "DIRECT SUPPORT" split header -> LANGUAGES & TECH */}
           <div className="grid gap-5 py-8 md:grid-cols-12 md:items-end md:py-10 lg:gap-6 lg:py-14">
             <div data-gsap-heading className="md:col-span-7">
-              <motion.h2
-                style={{ x: techHeaderX }}
-                className="font-condensed text-[clamp(2.8rem,8.4vw,7.5rem)] uppercase tracking-tight leading-[0.86]"
-              >
+              <h2 className="font-condensed text-[clamp(2.8rem,8.4vw,7.5rem)] uppercase tracking-tight leading-[0.86]">
                 LANGUAGES &amp; TECH
-              </motion.h2>
+              </h2>
             </div>
 
             <div data-gsap-pop className="md:col-span-5 md:border-l md:border-current/25 md:pl-6 lg:pl-8">
@@ -506,20 +461,15 @@ export function AboutAndStackSections({
                 — click any technology card below to inspect where it powers real shipped projects.
               </p>
               <div className="mt-2.5 overflow-hidden rounded-xl bg-[#120403] px-3 py-2 font-mono text-[11px] text-[#fff4d8] lg:mt-3 lg:px-4 lg:py-2.5 lg:text-xs">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={selectedLogo.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.22 }}
-                  >
-                    <span className="font-bold text-[#ef5530]">
-                      {selectedLogo.name}
-                    </span>{" "}
-                    · {selectedLogo.category} → {selectedLogo.projectsNote}
-                  </motion.div>
-                </AnimatePresence>
+                <div
+                  key={selectedLogo.id}
+                  className="animate-[hero-pop-rise_0.22s_ease-out_both]"
+                >
+                  <span className="font-bold text-[#ef5530]">
+                    {selectedLogo.name}
+                  </span>{" "}
+                  · {selectedLogo.category} → {selectedLogo.projectsNote}
+                </div>
               </div>
             </div>
           </div>
@@ -535,15 +485,12 @@ export function AboutAndStackSections({
               {[...LANGUAGE_LOGOS, ...LANGUAGE_LOGOS].map((item, idx) => {
                 const isSelected = selectedLogoId === item.id;
                 return (
-                  <motion.button
+                  <button
                     key={`${item.id}-${idx}`}
                     type="button"
-                    whileHover={{ y: -8, scale: 1.04 }}
-                    whileTap={{ scale: 0.96 }}
-                    transition={{ type: "spring", stiffness: 280, damping: 20 }}
                     onClick={() => setSelectedLogoId(item.id)}
                     className={cn(
-                      "group flex h-[120px] w-[120px] shrink-0 flex-col items-center justify-between rounded-2xl border p-3 text-center transition-colors cursor-pointer md:h-[132px] md:w-[132px] md:p-3.5 lg:h-[154px] lg:w-[154px] lg:p-4",
+                      "group flex h-[120px] w-[120px] shrink-0 flex-col items-center justify-between rounded-2xl border p-3 text-center transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:scale-[1.04] active:scale-[0.96] cursor-pointer md:h-[132px] md:w-[132px] md:p-3.5 lg:h-[154px] lg:w-[154px] lg:p-4",
                       isSelected
                         ? "border-[#fff4d8] bg-[#ef5530] text-[#fff4d8] shadow-xl"
                         : "border-[#fff4d8]/20 bg-[#120403] text-[#fff4d8] hover:border-[#e5a97c]",
@@ -559,7 +506,7 @@ export function AboutAndStackSections({
                     <span className="font-[family-name:var(--font-display)] text-xs font-bold tracking-tight lg:text-sm">
                       {item.name}
                     </span>
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>
@@ -569,7 +516,6 @@ export function AboutAndStackSections({
 
       {/* SECTION 4: Slanted Deep Burgundy Band (ARCA "SIMPLIFY*" + Self-Drawing Rotating X + 2x2 Grid) */}
       <section
-        ref={milestonesRef}
         id="milestones"
         className="slant-band-top tech-surface relative overflow-hidden bg-[var(--band-milestones-bg)] text-[var(--band-milestones-fg)] pt-14 pb-16 sm:pt-20 sm:pb-22 lg:pt-24 lg:pb-28"
       >
@@ -582,7 +528,7 @@ export function AboutAndStackSections({
                   <h2 className="font-condensed text-[clamp(2.8rem,7.2vw,7.4rem)] uppercase tracking-tight leading-[0.86]">
                     MILESTONES
                   </h2>
-                  <span className="animate-badge-float font-condensed text-4xl text-[#ef5530] md:text-5xl lg:text-6xl">
+                  <span className="font-condensed text-4xl text-[#ef5530] md:text-5xl lg:text-6xl">
                     *
                   </span>
                 </div>
@@ -599,33 +545,24 @@ export function AboutAndStackSections({
             </div>
 
             <div className="relative md:col-span-7 md:border-l md:border-current/20 md:pl-6 lg:pl-10">
-              <motion.svg
-                style={{ rotate: crossRotate }}
+              <svg
                 viewBox="0 0 400 400"
                 className="pointer-events-none absolute top-1/2 left-1/2 h-[290px] w-[290px] -translate-x-1/2 -translate-y-1/2 opacity-75 md:h-[340px] md:w-[340px] lg:h-[420px] lg:w-[420px]"
                 aria-hidden="true"
               >
-                <motion.path
+                <path
                   d="M45 55 L355 345"
                   stroke="#ef5530"
                   strokeWidth="34"
                   strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true, amount: 0.05 }}
-                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                 />
-                <motion.path
+                <path
                   d="M345 45 L55 355"
                   stroke="#ef5530"
                   strokeWidth="34"
                   strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true, amount: 0.05 }}
-                  transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
                 />
-              </motion.svg>
+              </svg>
 
               <div className="relative z-10 grid grid-cols-2 gap-2.5 md:gap-3 lg:gap-4">
                 {ACHIEVEMENTS.map((item, idx) => (
@@ -637,11 +574,8 @@ export function AboutAndStackSections({
                       idx % 2 === 1 ? "translate-y-2 lg:translate-y-4" : "",
                     )}
                   >
-                    <motion.article
-                      whileHover={{ y: -6, scale: 1.02 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ type: "spring", stiffness: 220, damping: 20 }}
-                      className="group flex h-full min-h-[124px] flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-2.5 text-[#fff4d8] shadow-2xl transition-colors hover:border-[#ef5530] md:min-h-[144px] md:p-3.5 lg:min-h-[168px] lg:p-5"
+                    <article
+                      className="group flex h-full min-h-[124px] flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-2.5 text-[#fff4d8] shadow-2xl transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.02] hover:border-[#ef5530] active:scale-[0.97] md:min-h-[144px] md:p-3.5 lg:min-h-[168px] lg:p-5"
                     >
                     <div className="flex items-center justify-between gap-1.5">
                       <span className="font-mono text-xs font-bold text-[#e5a97c] lg:text-sm">
@@ -663,7 +597,7 @@ export function AboutAndStackSections({
                         {item.description}
                       </p>
                     </div>
-                    </motion.article>
+                    </article>
                   </div>
                 ))}
               </div>
