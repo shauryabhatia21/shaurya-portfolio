@@ -76,6 +76,8 @@ html.theme-cream {
 
 html {
   color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 html.theme-cream {
@@ -458,48 +460,48 @@ html.theme-cream #contact {
 
 @media (min-width: 768px) and (max-width: 1099px) {
   .animated-top-dock-component.atd-modern.portfolio-command-bar {
-    --atd-item-height: 38px;
-    --atd-item-pad: 8px;
-    --atd-label: 11px;
-    --atd-icon: 14px;
+    --atd-item-height: 36px;
+    --atd-item-pad: 7px;
+    --atd-label: 10.5px;
+    --atd-icon: 13px;
     --atd-gap: 4px;
-    --atd-action-height: 38px;
+    --atd-action-height: 36px;
   }
 
   .atd-modern__bar.portfolio-command-bar__bar {
-    gap: 6px;
-    min-height: 62px;
-    padding: 8px 8px 8px 14px;
+    gap: 5px;
+    min-height: 56px;
+    padding: 7px 7px 7px 12px;
   }
 
   .atd-modern__brand.portfolio-command-bar__brand {
-    gap: 7px;
+    gap: 6px;
   }
 
   .atd-modern__mark.portfolio-command-bar__mark {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
   }
 
   .atd-modern__word.portfolio-command-bar__word {
-    font-size: 18px;
+    font-size: 17px;
   }
 
   .atd-modern__dock.portfolio-command-bar__dock {
-    height: 38px;
+    height: 36px;
     gap: 2px;
   }
 
   .atd-modern__item.portfolio-command-bar__item {
-    height: 38px;
-    padding: 0 8px;
-    font-size: 11px;
+    height: 36px;
+    padding: 0 7px;
+    font-size: 10.5px;
     gap: 4px;
   }
 
   .atd-modern__item.portfolio-command-bar__item .atd-modern__icon svg {
-    width: 13px;
-    height: 13px;
+    width: 12.5px;
+    height: 12.5px;
   }
 
   .atd-modern__actions {
@@ -507,22 +509,22 @@ html.theme-cream #contact {
   }
 
   .atd-modern__ghost.portfolio-command-bar__ghost {
-    height: 38px;
+    height: 36px;
     padding: 0 8px;
-    font-size: 11px;
+    font-size: 10.5px;
   }
 
   .atd-modern__cta.portfolio-command-bar__cta {
-    height: 40px;
-    padding: 0 6px 0 12px;
-    gap: 6px;
-    font-size: 11.5px;
+    height: 36px;
+    padding: 0 5px 0 11px;
+    gap: 5px;
+    font-size: 11px;
   }
 
   .atd-modern__cta.portfolio-command-bar__cta svg {
-    width: 24px;
-    height: 24px;
-    padding: 4px;
+    width: 22px;
+    height: 22px;
+    padding: 3.5px;
   }
 }
 

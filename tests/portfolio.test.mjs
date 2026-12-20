@@ -75,16 +75,30 @@ assert.ok(globalsCss.includes("#fff4d8"), "Missing AURELLO cream hex");
 assert.ok(globalsCss.includes("#e5a97c"), "Missing AURELLO peach hex");
 assert.ok(globalsCss.includes("slant-band-top"), "Missing ARCA slanted bands");
 assert.ok(globalsCss.includes("tech-surface"), "Missing tech blueprint background surface");
+assert.ok(globalsCss.includes("text-size-adjust: 100%"), "Missing mobile text-size-adjust lock");
 
 const heroSrc = read("components/portfolio/hero-section.tsx");
 assert.ok(heroSrc.includes("HeroTechBackdrop"), "Missing interactive HeroTechBackdrop");
 assert.ok(heroSrc.includes("SHAURYA BHATIA"));
 assert.ok(heroSrc.includes("PORTFOLIO"));
 assert.ok(heroSrc.includes("perspective: \"1350px\""));
+assert.ok(heroSrc.includes("md:flex-nowrap md:gap-2 lg:gap-4"), "Hero bottom CTA row must stay single-line on 980px phone viewport");
 
 const stackSrc = read("components/portfolio/about-and-stack.tsx");
 assert.ok(stackSrc.includes("LANGUAGE_LOGOS"));
 assert.ok(stackSrc.includes("TechLogoMark"));
+assert.ok(stackSrc.includes("md:grid-cols-12"), "About/Stack/Milestones must keep 12-col laptop split at md+ (980px phone)");
+
+const eventsCertsSrc = read("components/portfolio/events-certs-section.tsx");
+assert.ok(eventsCertsSrc.includes("md:grid-cols-4"), "Credentials must keep 4-column laptop row at md+ (980px phone)");
+assert.ok(eventsCertsSrc.includes("md:grid-cols-2"), "Events must keep 2-column laptop row at md+ (980px phone)");
+
+const projectsSrc = read("components/portfolio/projects-section.tsx");
+assert.ok(projectsSrc.includes("md:grid-cols-3"), "Major repos & skills must keep 3-column laptop row at md+ (980px phone)");
+assert.ok(projectsSrc.includes("md:grid-cols-5"), "CS foundations must keep 5-column laptop row at md+ (980px phone)");
+
+const contactSrc = read("components/portfolio/contact-footer.tsx");
+assert.ok(contactSrc.includes("md:grid-cols-12"), "Contact footer must keep 12-col laptop split at md+ (980px phone)");
 
 // Verify exact ThreeUI AnimatedTopDock registered source files & SHA-256 hashes
 const threeuiExpectedHashes = {

@@ -206,29 +206,29 @@ export function ContactFooterSection({
     <footer
       ref={footerRef}
       id="contact"
-      className="slant-band-reverse tech-surface relative overflow-hidden bg-[var(--band-footer-bg)] text-[var(--band-footer-fg)] pt-16 pb-12 sm:pt-24"
+      className="slant-band-reverse tech-surface relative overflow-hidden bg-[var(--band-footer-bg)] text-[var(--band-footer-fg)] pt-14 pb-10 sm:pt-20 lg:pt-24 lg:pb-12"
     >
       <TechBandBackdrop variant="contact" />
-      <div className="relative z-10 mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-[1640px] px-4 sm:px-5 lg:px-10">
         {/* ARCA "SHOW Us" Split Layout + Contact CTAs */}
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-          <div className="relative lg:col-span-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 lg:block">
+        <div className="grid gap-6 md:grid-cols-12 md:items-center md:gap-6 lg:gap-10">
+          <div className="relative md:col-span-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 md:block">
               <div data-gsap-heading className="relative inline-block">
-                <h2 className="font-condensed text-[clamp(4.4rem,13vw,10.5rem)] uppercase tracking-tight leading-[0.82] text-[#fff4d8]">
+                <h2 className="font-condensed text-[clamp(3.8rem,10.5vw,10.5rem)] uppercase tracking-tight leading-[0.82] text-[#fff4d8]">
                   CONNECT
                 </h2>
-                <span className="animate-badge-float font-script-accent absolute top-2 right-4 -rotate-3 text-4xl font-bold text-[#ef5530] sm:text-6xl">
+                <span className="animate-badge-float font-script-accent absolute top-1 right-3 -rotate-3 text-3xl font-bold text-[#ef5530] md:top-1.5 md:right-3 md:text-4xl lg:top-2 lg:right-4 lg:text-6xl">
                   Now
                 </span>
               </div>
 
-              {/* Circular Founder Lockup: full prominent badge on 980px view, compact on desktop column */}
+              {/* Circular Founder Lockup matching desktop column scale on 980px+ */}
               <div
                 data-gsap-pop
-                className="mt-2 inline-flex items-center gap-4 rounded-full border border-[#fff4d8]/25 bg-[#120403]/90 py-2 pr-6 pl-2 shadow-xl lg:mt-5 lg:gap-3.5 lg:py-1.5 lg:pr-4 lg:pl-1.5"
+                className="mt-2 inline-flex items-center gap-3 rounded-full border border-[#fff4d8]/25 bg-[#120403]/90 py-1.5 pr-4 pl-1.5 shadow-xl md:mt-4 md:gap-3 lg:mt-5 lg:gap-3.5 lg:pr-5"
               >
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2 ring-[#ef5530] sm:h-16 sm:w-16 lg:h-12 lg:w-12">
+                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-[#ef5530] md:h-11 md:w-11 lg:h-12 lg:w-12">
                   <img
                     src="/images/shaurya-avatar.jpg"
                     alt="Shaurya Bhatia"
@@ -238,18 +238,18 @@ export function ContactFooterSection({
                   />
                 </div>
                 <div>
-                  <div className="font-[family-name:var(--font-display)] text-base font-bold text-[#fff4d8] sm:text-lg lg:text-sm">
+                  <div className="font-[family-name:var(--font-display)] text-sm font-bold text-[#fff4d8] md:text-[13px] lg:text-sm">
                     {IDENTITY.name}
                   </div>
-                  <div className="font-[family-name:var(--font-display)] text-xs font-medium text-[#e5a97c] sm:text-sm lg:text-[11px]">
+                  <div className="font-[family-name:var(--font-display)] text-[11px] font-medium text-[#e5a97c] md:text-[10.5px] lg:text-[11px]">
                     B.Tech CSE Core ’30 · Bennett University
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Tech Tiles: full-width 6-column row below lg so 980px phone view uses whole page width */}
-            <div className="mt-6 grid grid-cols-6 gap-3 sm:gap-4 lg:mt-5 lg:flex lg:flex-wrap lg:items-center lg:gap-3">
+            {/* Tech Tiles: 1 clean row across 980px+ & phone */}
+            <div className="mt-5 grid grid-cols-6 gap-2 md:mt-4 md:flex md:flex-wrap md:items-center md:gap-2.5 lg:mt-5 lg:gap-3">
               {["python", "cpp", "sql", "typescript", "threejs", "verilog"].map(
                 (id, idx) => (
                   <div key={id} data-gsap-pill>
@@ -258,16 +258,16 @@ export function ContactFooterSection({
                       whileTap={{ scale: 0.94 }}
                       style={{ rotate: idx % 2 === 0 ? -1.5 : 1.5 }}
                       transition={{ type: "spring", stiffness: 260, damping: 18 }}
-                      className="flex h-16 w-full items-center justify-center rounded-2xl border border-[#fff4d8]/25 bg-[#120403] p-3 shadow-lg sm:h-20 sm:p-3.5 lg:h-14 lg:w-14 lg:rounded-xl lg:p-2.5"
+                      className="flex h-12 w-full items-center justify-center rounded-xl border border-[#fff4d8]/25 bg-[#120403] p-2 shadow-lg md:h-12 md:w-12 md:p-2 lg:h-14 lg:w-14 lg:p-2.5"
                     >
-                      <TechLogoMark id={id} className="h-10 w-10 sm:h-12 sm:w-12 lg:h-9 lg:w-9" />
+                      <TechLogoMark id={id} className="h-7 w-7 md:h-8 md:w-8 lg:h-9 lg:w-9" />
                     </motion.div>
                   </div>
                 ),
               )}
             </div>
 
-            <div className="mt-6 w-full space-y-3.5 lg:max-w-md lg:space-y-3">
+            <div className="mt-5 w-full space-y-2.5 md:max-w-sm lg:mt-6 lg:max-w-md lg:space-y-3">
               <StarPortalFrame />
               {onOpenResume ? (
                 <button
@@ -276,25 +276,25 @@ export function ContactFooterSection({
                   data-track-managed="true"
                   data-track-label="Resume/CV"
                   data-track-event="resume_open"
-                  className="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[#fff4d8]/30 bg-[#120403] px-5 py-4 font-[family-name:var(--font-display)] text-sm font-bold uppercase tracking-[0.06em] text-[#fff4d8] transition hover:border-[#ef5530] hover:bg-[#ef5530] lg:rounded-xl lg:px-4 lg:py-2.5 lg:text-xs cursor-pointer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#fff4d8]/30 bg-[#120403] px-4 py-2.5 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.06em] text-[#fff4d8] transition hover:border-[#ef5530] hover:bg-[#ef5530] cursor-pointer"
                 >
-                  <FileText className="h-4 w-4" />
+                  <FileText className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
                   <span>Open Printable ATS Resume (PDF)</span>
                 </button>
               ) : null}
             </div>
           </div>
 
-          <div className="space-y-5 lg:col-span-6 lg:border-l lg:border-[#fff4d8]/20 lg:pl-10">
-            <p className="font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.14em] text-[#e5a97c]">
+          <div className="space-y-4 md:col-span-6 md:border-l md:border-[#fff4d8]/20 md:pl-6 lg:space-y-5 lg:pl-10">
+            <p className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e5a97c] lg:text-xs">
               Open to Google STEP, SWE Internships &amp; Collaborations
             </p>
-            <p className="max-w-xl text-base leading-relaxed text-[#fcecd3]/90 sm:text-lg">
+            <p className="max-w-xl text-sm leading-relaxed text-[#fcecd3]/90 md:text-[14.5px] lg:text-lg">
               Ready to contribute to software systems, interactive web/3D products, AI/data workflows, and hardware-aware CS teams across Noida, Greater Noida, or hybrid setups.
             </p>
 
-            <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-xs font-medium text-[#e5a97c]">
-              <MapPin className="h-4 w-4 text-[#ef5530]" />
+            <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-[11px] font-medium text-[#e5a97c] lg:text-xs">
+              <MapPin className="h-3.5 w-3.5 text-[#ef5530] lg:h-4 lg:w-4" />
               <span>{IDENTITY.location}</span>
             </div>
 
@@ -305,19 +305,19 @@ export function ContactFooterSection({
               data-track-managed="true"
               data-track-label="Email Copy"
               data-track-event="email_copy"
-              className="flex w-full items-center justify-between rounded-2xl border border-[#fff4d8]/25 bg-[#120403] px-5 py-4 text-left transition hover:border-[#ef5530] active:scale-[0.985] cursor-pointer"
+              className="flex w-full items-center justify-between rounded-2xl border border-[#fff4d8]/25 bg-[#120403] px-4 py-3 text-left transition hover:border-[#ef5530] active:scale-[0.985] lg:px-5 lg:py-4 cursor-pointer"
             >
               <div>
-                <div className="font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[#e5a97c]">
+                <div className="font-[family-name:var(--font-display)] text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#e5a97c] lg:text-[10px]">
                   Primary Email (Click to Copy)
                 </div>
-                <div className="mt-0.5 font-mono text-sm font-semibold text-[#fff4d8] sm:text-base">
+                <div className="mt-0.5 font-mono text-xs font-semibold text-[#fff4d8] md:text-sm lg:text-base">
                   {IDENTITY.email}
                 </div>
               </div>
               {copied ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-3 py-1 font-[family-name:var(--font-display)] text-xs font-bold text-[#fff4d8]">
-                  <Check className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[11px] font-bold text-[#fff4d8] lg:px-3 lg:py-1 lg:text-xs">
+                  <Check className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
                   Copied
                 </span>
               ) : (
@@ -329,9 +329,9 @@ export function ContactFooterSection({
             <form
               data-gsap-pop
               onSubmit={handleSubmitLead}
-              className="relative space-y-2.5 rounded-2xl border border-[#fff4d8]/20 bg-[#120403]/90 p-4"
+              className="relative space-y-2 rounded-2xl border border-[#fff4d8]/20 bg-[#120403]/90 p-3.5 lg:space-y-2.5 lg:p-4"
             >
-              <div className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#e5a97c]">
+              <div className="font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#e5a97c] lg:text-[11px]">
                 Quick Note to Shaurya
               </div>
 
@@ -363,9 +363,9 @@ export function ContactFooterSection({
                   maxLength={160}
                   value={contactInfo}
                   onChange={(e) => setContactInfo(e.target.value)}
-                  placeholder="Your email or @instagram handle"
+                  placeholder="Email or @instagram"
                   aria-label="Your email or @instagram handle"
-                  className="w-full rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3.5 py-2 text-xs text-[#fff4d8] placeholder:text-[#fcecd3]/45 focus:border-[#ef5530] focus:outline-none"
+                  className="w-full rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3 py-2 text-[11px] text-[#fff4d8] placeholder:text-[#fcecd3]/45 focus:border-[#ef5530] focus:outline-none lg:px-3.5 lg:text-xs"
                 />
               </div>
 
@@ -410,20 +410,20 @@ export function ContactFooterSection({
                 </div>
               ) : null}
 
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <div className="flex flex-wrap items-center gap-1.5 lg:gap-2">
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#ef5530] px-3 font-[family-name:var(--font-display)] text-[10.5px] font-bold text-[#fff4d8] transition hover:bg-[#ff6944] disabled:cursor-not-allowed disabled:opacity-60 sm:h-9 sm:flex-none sm:gap-1.5 sm:px-4 sm:text-xs cursor-pointer"
+                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#ef5530] px-2.5 font-[family-name:var(--font-display)] text-[10px] font-bold text-[#fff4d8] transition hover:bg-[#ff6944] disabled:cursor-not-allowed disabled:opacity-60 lg:h-9 lg:flex-none lg:gap-1.5 lg:px-4 lg:text-xs cursor-pointer"
                 >
                   {submitting ? (
                     <>
-                      <Loader2 className="h-3 w-3 shrink-0 animate-spin sm:h-3.5 sm:w-3.5" />
+                      <Loader2 className="h-3 w-3 shrink-0 animate-spin lg:h-3.5 lg:w-3.5" />
                       <span>Sending...</span>
                     </>
                   ) : (
                     <>
-                      <Send className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+                      <Send className="h-3 w-3 shrink-0 lg:h-3.5 lg:w-3.5" />
                       <span>Send Note</span>
                     </>
                   )}
@@ -434,24 +434,24 @@ export function ContactFooterSection({
                   data-track-managed="true"
                   data-track-label="Email Send"
                   data-track-event="email_compose"
-                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#fff4d8]/25 bg-transparent px-3 font-[family-name:var(--font-display)] text-[10.5px] font-semibold text-[#fcecd3] transition hover:border-[#ef5530] sm:h-9 sm:flex-none sm:gap-1.5 sm:px-4 sm:text-xs cursor-pointer"
+                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#fff4d8]/25 bg-transparent px-2.5 font-[family-name:var(--font-display)] text-[10px] font-semibold text-[#fcecd3] transition hover:border-[#ef5530] lg:h-9 lg:flex-none lg:gap-1.5 lg:px-4 lg:text-xs cursor-pointer"
                 >
-                  <Mail className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+                  <Mail className="h-3 w-3 shrink-0 lg:h-3.5 lg:w-3.5" />
                   <span>Compose Email</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleCopyPitch}
-                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#fff4d8]/25 bg-transparent px-3 font-[family-name:var(--font-display)] text-[10.5px] font-semibold text-[#fcecd3] transition hover:border-[#ef5530] sm:h-9 sm:flex-none sm:gap-1.5 sm:px-4 sm:text-xs cursor-pointer"
+                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#fff4d8]/25 bg-transparent px-2.5 font-[family-name:var(--font-display)] text-[10px] font-semibold text-[#fcecd3] transition hover:border-[#ef5530] lg:h-9 lg:flex-none lg:gap-1.5 lg:px-4 lg:text-xs cursor-pointer"
                 >
                   {noteCopied ? (
                     <>
-                      <Check className="h-3 w-3 shrink-0 text-[#ef5530] sm:h-3.5 sm:w-3.5" />
+                      <Check className="h-3 w-3 shrink-0 text-[#ef5530] lg:h-3.5 lg:w-3.5" />
                       <span>Note Copied!</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+                      <Copy className="h-3 w-3 shrink-0 lg:h-3.5 lg:w-3.5" />
                       <span>Copy Formatted Note</span>
                     </>
                   )}
@@ -460,15 +460,15 @@ export function ContactFooterSection({
             </form>
 
             {/* Primary Contact CTA Row: ALWAYS single row on phone, tablet & desktop */}
-            <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+            <div className="grid grid-cols-4 gap-1.5 lg:gap-2.5">
               <Magnetic className="w-full" strength={0.2}>
                 <ShaderActionButton
                   href={`mailto:${IDENTITY.email}`}
                   variant="cream"
                   useWebGL
-                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] sm:h-12 sm:px-3 sm:text-xs"
+                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] md:h-10 md:px-2 md:text-[10.5px] lg:h-12 lg:px-3 lg:text-xs"
                 >
-                  <Mail className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
+                  <Mail className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
                   <span>Send Email</span>
                 </ShaderActionButton>
               </Magnetic>
@@ -479,9 +479,9 @@ export function ContactFooterSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   variant="dark"
-                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] sm:h-12 sm:px-3 sm:text-xs"
+                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] md:h-10 md:px-2 md:text-[10.5px] lg:h-12 lg:px-3 lg:text-xs"
                 >
-                  <GitHubIcon className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
+                  <GitHubIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
                   <span>GitHub</span>
                 </ShaderActionButton>
               </Magnetic>
@@ -492,9 +492,9 @@ export function ContactFooterSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   variant="dark"
-                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] sm:h-12 sm:px-3 sm:text-xs"
+                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] md:h-10 md:px-2 md:text-[10.5px] lg:h-12 lg:px-3 lg:text-xs"
                 >
-                  <LinkedInIcon className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
+                  <LinkedInIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
                   <span>LinkedIn</span>
                 </ShaderActionButton>
               </Magnetic>
@@ -505,9 +505,9 @@ export function ContactFooterSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   variant="dark"
-                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] sm:h-12 sm:px-3 sm:text-xs"
+                  className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] md:h-10 md:px-2 md:text-[10.5px] lg:h-12 lg:px-3 lg:text-xs"
                 >
-                  <InstagramIcon className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
+                  <InstagramIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
                   <span>Instagram</span>
                 </ShaderActionButton>
               </Magnetic>
@@ -516,13 +516,13 @@ export function ContactFooterSection({
         </div>
 
         {/* Giant AURELLO-Style Full-Width Cream Wordmark */}
-        <div data-gsap-heading className="mt-14 border-t border-[#fff4d8]/20 pt-8 text-center">
-          <p className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e5a97c]">
+        <div data-gsap-heading className="mt-10 border-t border-[#fff4d8]/20 pt-6 text-center lg:mt-14 lg:pt-8">
+          <p className="font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e5a97c] lg:text-[11px]">
             SOFTWARE SYSTEMS · 3D WEBGL · AI &amp; DATA · VERILOG RTL
           </p>
           <motion.div
             style={{ scale: wordmarkScale }}
-            className="mt-2 font-condensed text-[clamp(3.2rem,14vw,12rem)] uppercase tracking-[-0.02em] leading-[0.84] text-[#fff4d8] select-none"
+            className="mt-2 font-condensed text-[clamp(3.2rem,13.5vw,12rem)] uppercase tracking-[-0.02em] leading-[0.84] text-[#fff4d8] select-none"
           >
             SHAURYA BHATIA
           </motion.div>
