@@ -7,7 +7,10 @@ import { SmoothScrollAndGsap } from "@/components/portfolio/smooth-scroll-gsap";
 import { HeroSection } from "@/components/portfolio/hero-section";
 import { AboutAndStackSections } from "@/components/portfolio/about-and-stack";
 import { EventsAndCredentialsSection } from "@/components/portfolio/events-certs-section";
-import { ProjectsDirectoryAndSkills } from "@/components/portfolio/projects-section";
+import {
+  CustomerWebsitesSection,
+  ProjectsDirectoryAndSkills,
+} from "@/components/portfolio/projects-section";
 import { ContactFooterSection } from "@/components/portfolio/contact-footer";
 import {
   ProjectDeepDiveModal,
@@ -22,6 +25,7 @@ const INSPECT_LABEL_MAP: Record<string, string> = {
   "lifeos-ai": "LifeOS AI",
   "loanemi-pro": "LoanEMI Pro",
   "braj-poshak": "Braj Poshak",
+  thelittlemade: "thelittlemadee",
 };
 
 export function PortfolioShell() {
@@ -111,6 +115,9 @@ export function PortfolioShell() {
             <EventsAndCredentialsSection />
             <ProjectsDirectoryAndSkills
               onInspect={(item) => handleInspect(item, "Projects")}
+            />
+            <CustomerWebsitesSection
+              onInspect={(item) => handleInspect(item, "Customers Websites")}
             />
           </main>
           <ContactFooterSection onOpenResume={() => handleOpenResume("Contact")} />

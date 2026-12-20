@@ -72,6 +72,17 @@ const NAV_DOCK_ITEMS: readonly DockNavItem[] = [
       </>
     ),
   },
+  {
+    id: "customers",
+    href: "#customers",
+    label: "Clients",
+    icon: (
+      <>
+        <path d="M3.2 6.2h9.6l-.8 7H4z" />
+        <path d="M5.6 6.2V4.6a2.4 2.4 0 0 1 4.8 0v1.6" />
+      </>
+    ),
+  },
 ];
 
 // Configured props matching ThreeUI AnimatedTopDock Command Bar ("modern") spec

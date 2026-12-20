@@ -19,6 +19,7 @@ import { TechBandBackdrop } from "@/components/portfolio/tech-backdrop";
 import { ShaderActionButton } from "@/components/ui/shader-action-button";
 import type { InspectableProject } from "@/components/portfolio/project-modal";
 import {
+  CUSTOMER_WEBSITES,
   ENGINEERING_REPOS,
   FEATURED_PROJECTS,
   PROJECT_FILTERS,
@@ -357,6 +358,52 @@ export function ProjectsDirectoryAndSkills({
               </div>
             ))}
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function CustomerWebsitesSection({
+  onInspect,
+}: {
+  onInspect: (item: InspectableProject) => void;
+}) {
+  return (
+    <section
+      id="customers"
+      className="slant-band-top tech-surface relative overflow-hidden bg-[var(--band-milestones-bg)] text-[var(--band-milestones-fg)] pt-16 pb-20 sm:pt-24 sm:pb-28"
+    >
+      <TechBandBackdrop variant="milestones" />
+      <div className="relative z-10 mx-auto max-w-[1640px] px-4 sm:px-6 lg:px-10">
+        <p className="font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.16em] text-[#ef5530]">
+          Real Business Deployments · Client Storefronts
+        </p>
+        <div
+          data-gsap-heading
+          className="relative mt-2 flex flex-wrap items-baseline gap-3"
+        >
+          <span className="font-script-accent text-4xl font-bold text-[#ef5530] sm:text-6xl">
+            customers&apos;
+          </span>
+          <h2 className="font-condensed text-[clamp(3rem,10vw,8.5rem)] uppercase tracking-tight leading-[0.84]">
+            WEBSITES
+          </h2>
+        </div>
+
+        <p className="mt-5 max-w-2xl border-t border-current/20 pt-5 text-base leading-relaxed opacity-90 sm:text-lg">
+          Production e-commerce storefronts and custom business web platforms designed, built, and deployed for real customers across India.
+        </p>
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-2">
+          {CUSTOMER_WEBSITES.map((project, index) => (
+            <FeaturedProjectCard
+              key={project.id}
+              project={project}
+              index={index}
+              onInspect={() => onInspect({ kind: "featured", data: project })}
+            />
+          ))}
         </div>
       </div>
     </section>

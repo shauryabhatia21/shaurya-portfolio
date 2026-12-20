@@ -103,8 +103,8 @@ export const IDENTITY = {
 } as const;
 
 export const HERO_STATS = [
-  { value: "4", label: "Live Apps Shipped" },
-  { value: "14", label: "GitHub Repositories" },
+  { value: "5", label: "Live Apps Shipped" },
+  { value: "15", label: "GitHub Repositories" },
   { value: "4", label: "Verified Credentials" },
 ] as const;
 
@@ -362,6 +362,80 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
         "Responsive web storefront backed by Node.js service utilities and Vercel deployment, streamlining product selection into structured invoice and packing slip documents.",
       engineeringMetrics: [
         "Serving active regional orders across Muzaffarnagar & Noida",
+        "Built-in invoice generation & packing slip print workflow",
+        "Mobile-first product browsing & checkout UX",
+      ],
+      verification:
+        "Validated responsive catalog layouts, cart totals, and print-ready invoice formatting across viewports.",
+    },
+  },
+];
+
+export const CUSTOMER_WEBSITES: FeaturedProject[] = [
+  {
+    id: "thelittlemade",
+    title: "thelittlemadee by Avni Sharma — Crochet E-Commerce Storefront",
+    shortTitle: "thelittlemadee",
+    subtitle: "Customer Website · Handcrafted Crochet Blooms & WhatsApp Commerce",
+    category: "Live Web & 3D",
+    tags: ["Live Web & 3D"],
+    badge: "Customer Website",
+    cardMetric: "WhatsApp Cart + Admin",
+    locationOrScope: "Client Delivery · Next.js 16 + Vercel Blob",
+    summary:
+      "Production mobile-first e-commerce storefront designed and built for Avni Sharma's handcrafted crochet flower, bouquet, and gifting brand — featuring direct WhatsApp checkout, coupon validation, and a hidden authenticated admin studio.",
+    highlights: [
+      "Customer Website engineered mobile-first in Deep Crimson Burgundy (#790B13) & Warm Ivory Cream (#FFF0DC) with coquette animations, lightbox galleries, and instant search/filters.",
+      "Zero-friction WhatsApp ordering (+91 89549 14949): both single-product Buy and full Cart Bag checkout format item photos, variants, quantities, gift notes, and promo discounts directly into WhatsApp.",
+      "Stealth authenticated Admin Studio (5-tap footer unlock + HMAC HttpOnly cookie auth) backed by Vercel Blob for live phone photo uploads, price management, and coupon controls.",
+    ],
+    stack: [
+      "Next.js 16",
+      "React 19",
+      "TypeScript",
+      "TailwindCSS v4",
+      "Framer Motion",
+      "Vercel Blob",
+    ],
+    liveUrl: "https://thelittlemade.vercel.app",
+    repoUrl: "https://github.com/shauryabhatia21/thelittlemade",
+    deepDive: {
+      role: "Solo Full-Stack Designer & Developer (Client Website)",
+      architecture:
+        "Next.js 16 App Router full-stack storefront with timing-safe HMAC-signed admin authentication, dual Vercel Blob + local filesystem persistence adapter, client-side mobile image compression, and WhatsApp deep-link order formatting.",
+      engineeringMetrics: [
+        "Delivered end-to-end as a custom client storefront for Avni Sharma",
+        "Direct WhatsApp single-item & multi-item cart order payload generation",
+        "Vercel Blob cloud storage for cross-device admin photo & catalog updates",
+      ],
+      verification:
+        "Verified via automated Node unit tests (pricing, coupon math, WhatsApp links, auth signing), TypeScript typecheck, production build, and live Vercel API probes.",
+    },
+  },
+  {
+    id: "braj-poshak",
+    title: "Braj Poshak — E-Commerce Storefront",
+    shortTitle: "Braj Poshak",
+    subtitle: "Customer Website · Production Storefront with Invoice & Packing Slips",
+    category: "Live Web & 3D",
+    tags: ["Live Web & 3D"],
+    badge: "Customer Website",
+    cardMetric: "Invoice + Packing Slip",
+    locationOrScope: "Client Delivery · Node.js · Muzaffarnagar & Noida",
+    summary:
+      "Full-stack online storefront built for a regional Thakurji poshak business serving Muzaffarnagar & Noida, complete with responsive catalog browsing, automated invoices, and packing slip fulfillment.",
+    highlights: [
+      "Customer Website tailored for mobile and desktop shoppers with clean product variants and cart workflows.",
+      "Automated order invoice generation and printable packing slip tooling built for real regional fulfillment.",
+    ],
+    stack: ["HTML5", "CSS3", "JavaScript", "Node.js", "Vercel"],
+    liveUrl: "https://brajposhakwebsite-phi.vercel.app/",
+    deepDive: {
+      role: "Full-Stack Storefront Developer (Client Website)",
+      architecture:
+        "Responsive web storefront backed by Node.js service utilities and Vercel deployment, streamlining product selection into structured invoice and packing slip documents.",
+      engineeringMetrics: [
+        "Serving active regional client orders across Muzaffarnagar & Noida",
         "Built-in invoice generation & packing slip print workflow",
         "Mobile-first product browsing & checkout UX",
       ],

@@ -311,6 +311,7 @@ export const LIVE_PROJECT_PREVIEWS: Record<string, string> = {
   "lifeos-ai": "/images/previews/lifeos-ai.jpg",
   "loanemi-pro": "/images/previews/loanemi-pro.jpg",
   "braj-poshak": "/images/previews/braj-poshak.jpg",
+  thelittlemade: "/images/previews/thelittlemade.png",
 };
 
 export function ProjectLivePreview({

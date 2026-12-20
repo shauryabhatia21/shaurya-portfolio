@@ -5,6 +5,7 @@ import path from "node:path";
 import {
   ACHIEVEMENTS,
   CERTIFICATIONS,
+  CUSTOMER_WEBSITES,
   EDUCATION,
   ENGINEERING_REPOS,
   FEATURED_PROJECTS,
@@ -49,6 +50,7 @@ const requiredFiles = [
   "public/images/previews/lifeos-ai.jpg",
   "public/images/previews/loanemi-pro.jpg",
   "public/images/previews/braj-poshak.jpg",
+  "public/images/previews/thelittlemade.png",
   "app/icon.png",
   "app/opengraph-image.png",
   "app/robots.ts",
@@ -140,6 +142,16 @@ assert.equal(IDENTITY.email, "shauryabhatia177@gmail.com");
 assert.equal(HERO_STATS.length, 3);
 assert.equal(EDUCATION.length, 2);
 assert.equal(FEATURED_PROJECTS.length, 4);
+assert.ok(CUSTOMER_WEBSITES.length >= 2);
+assert.ok(
+  CUSTOMER_WEBSITES.some(
+    (c) =>
+      c.id === "thelittlemade" &&
+      c.liveUrl === "https://thelittlemade.vercel.app" &&
+      c.badge === "Customer Website",
+  ),
+);
+assert.ok(read("components/portfolio/portfolio-shell.tsx").includes("CustomerWebsitesSection"));
 assert.equal(ENGINEERING_REPOS.length, 8);
 assert.equal(HACKATHONS_EVENTS.length, 2);
 assert.equal(CERTIFICATIONS.length, 4);
