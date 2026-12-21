@@ -487,17 +487,17 @@ export function ProjectCardArt({ id }: { id: string }) {
         <div className="relative z-10 flex h-full flex-col justify-between font-mono text-[10px] text-[#fff4d8]">
           <div className="flex items-center justify-between">
             <span className="rounded bg-[#ef5530] px-1.5 py-0.5 text-[9px] font-bold">
-              VERCEL + NODE
+              NEXT.JS 16 + FIREBASE
             </span>
             <span className="text-[#e5a97c]">LIVE STORE</span>
           </div>
           <div className="rounded-lg border border-[#fff4d8]/15 bg-[#160504]/85 p-2">
             <div className="flex items-center justify-between text-[9px] text-[#e5a97c]">
-              <span>INVOICE #BP-2026</span>
-              <span>PACKING SLIP ✓</span>
+              <span>SEVA CUSTOMIZER</span>
+              <span>WHATSAPP ORDER ✓</span>
             </div>
             <div className="mt-1 text-xs font-bold text-[#fff4d8]">
-              Muzaffarnagar · Noida
+              Thakurji Poshak Atelier
             </div>
           </div>
         </div>

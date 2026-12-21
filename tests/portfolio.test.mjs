@@ -206,9 +206,15 @@ assert.deepEqual(
     "https://shauryabhatia21.github.io/velora/",
     "https://shauryabhatia21.github.io/lifeos-ai/",
     "https://loan-approval-prediction-system-pi.vercel.app/",
-    "https://brajposhakwebsite-phi.vercel.app/",
+    "https://braj-poshak-studio.vercel.app/",
   ],
 );
+const brajFeatured = FEATURED_PROJECTS.find((p) => p.id === "braj-poshak");
+const brajCustomer = CUSTOMER_WEBSITES.find((p) => p.id === "braj-poshak");
+assert.equal(brajFeatured?.repoUrl, undefined);
+assert.equal(brajCustomer?.repoUrl, undefined);
+assert.equal(brajCustomer?.liveUrl, "https://braj-poshak-studio.vercel.app/");
+assert.ok(projectsSrc.includes("Visit Website"));
 assert.deepEqual(
   CERTIFICATIONS.map((c) => c.credentialId ?? c.proofUrl),
   [

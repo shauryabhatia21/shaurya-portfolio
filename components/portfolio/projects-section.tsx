@@ -490,7 +490,7 @@ function FeaturedProjectCard({
             variant="cream"
             className="h-8 whitespace-nowrap px-2.5 text-[10px] md:px-3 md:text-[10.5px] lg:h-9 lg:px-4 lg:text-xs"
           >
-            <span>Live Demo</span>
+            <span>{project.repoUrl ? "Live Demo" : "Visit Website"}</span>
             <ExternalLink className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
           </ShaderActionButton>
 

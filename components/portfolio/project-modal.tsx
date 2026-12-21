@@ -172,7 +172,9 @@ export function ProjectDeepDiveModal({
                     rel="noopener noreferrer"
                     className="inline-flex h-10 items-center gap-2 rounded-full bg-[#fff4d8] px-5 text-xs font-bold uppercase tracking-wider text-[#160504] transition hover:bg-[#ef5530] hover:text-[#fff4d8]"
                   >
-                    <span>Open Live App</span>
+                    <span>
+                      {item.data.repoUrl ? "Open Live App" : "Visit Website"}
+                    </span>
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 ) : null}
