@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { isScrollBusy } from "@/lib/scroll-activity";
 import {
   ArrowRight,
   ChevronLeft,
@@ -83,27 +83,28 @@ const ARC_PROJECT_ITEMS: ArcCardItem[] = [
 
 function AnimatedStatNumber({ target }: { target: string }) {
   const numeric = Number.parseInt(target, 10);
-  const [display, setDisplay] = React.useState(
-    Number.isNaN(numeric) ? 0 : numeric,
-  );
+  const spanRef = React.useRef<HTMLSpanElement>(null);
 
   React.useEffect(() => {
-    if (Number.isNaN(numeric) || numeric <= 1) return;
+    const el = spanRef.current;
+    if (!el || Number.isNaN(numeric) || numeric <= 1) return;
     let raf = 0;
     const start = performance.now();
-    const duration = 650;
+    const duration = 620;
     const startVal = Math.max(1, Math.floor(numeric * 0.4));
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      setDisplay(Math.round(startVal + eased * (numeric - startVal)));
+      el.textContent = String(Math.round(startVal + eased * (numeric - startVal)));
       if (t < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [numeric]);
 
-  return <>{Number.isNaN(numeric) ? target : display}</>;
+  return (
+    <span ref={spanRef}>{Number.isNaN(numeric) ? target : numeric}</span>
+  );
 }
 
 export function HeroSection({
@@ -115,69 +116,118 @@ export function HeroSection({
 }) {
   const total = ARC_PROJECT_ITEMS.length;
   const heroSectionRef = React.useRef<HTMLElement>(null);
+  const heroInViewRef = React.useRef(true);
   const [heroInView, setHeroInView] = React.useState(true);
 
-  // Continuous float carousel position + velocity banking for 1:1 mouse drag, wheel slide & momentum
-  const [targetPos, setTargetPos] = React.useState(0);
-  const [springView, setSpringView] = React.useState({ pos: 0, vel: 0 });
-  const displayPos = springView.pos;
+  const [activeIndex, setActiveIndex] = React.useState(0);
   const [isDragging, setIsDragging] = React.useState(false);
   const [autoRotate, setAutoRotate] = React.useState(true);
   const [isPaused, setIsPaused] = React.useState(false);
-  const [cardStepX, setCardStepX] = React.useState(260);
-  const [isMobileVp, setIsMobileVp] = React.useState(false);
 
   const posRef = React.useRef(0);
   const targetPosRef = React.useRef(0);
+  const activeIndexRef = React.useRef(0);
   const rafRef = React.useRef(0);
   const wakeSpringRef = React.useRef<() => void>(() => {});
   const isDraggingRef = React.useRef(false);
+  const gestureAxisRef = React.useRef<"pending" | "x" | "y" | null>(null);
+  const dragPointerTypeRef = React.useRef<string>("mouse");
   const dragStartClientX = React.useRef(0);
+  const dragStartClientY = React.useRef(0);
   const dragStartPos = React.useRef(0);
   const lastMoveClientX = React.useRef(0);
   const lastMoveTime = React.useRef(0);
   const velocityRef = React.useRef(0);
   const didDragRef = React.useRef(false);
   const stepXRef = React.useRef(260);
+  const isMobileVpRef = React.useRef(false);
 
-  const rawTiltX = useMotionValue(0);
-  const rawTiltY = useMotionValue(0);
-  const stageRotateX = useSpring(rawTiltX, { stiffness: 150, damping: 22 });
-  const stageRotateY = useSpring(rawTiltY, { stiffness: 150, damping: 22 });
+  const cardRefs = React.useRef<(HTMLElement | null)[]>([]);
+  const stageInnerRef = React.useRef<HTMLDivElement>(null);
+  const rangeRef = React.useRef<HTMLInputElement>(null);
+  const sliderDraggingRef = React.useRef(false);
+
+  const applyCarouselDom = React.useCallback(
+    (pos: number, vel: number) => {
+      const mobile = isMobileVpRef.current;
+      const stepX = stepXRef.current;
+      const maxAbs = mobile ? 2.3 : 2.45;
+      const clampedVelRot = Math.max(-3.6, Math.min(3.6, vel * 16));
+
+      for (let idx = 0; idx < total; idx++) {
+        const el = cardRefs.current[idx];
+        if (!el) continue;
+
+        let offset = (((idx - pos) % total) + total) % total;
+        if (offset > total / 2) offset -= total;
+
+        const absOffset = Math.abs(offset);
+        const isVisible = absOffset <= maxAbs;
+        const isCenter = absOffset < 0.45;
+
+        const rotateY = mobile ? offset * 18 : offset * 24;
+        const translateX = offset * stepX;
+        const translateZ = mobile ? 120 - absOffset * 195 : 90 - absOffset * 175;
+        const translateY = absOffset * (mobile ? 8 : 12);
+        const opacity = !isVisible ? 0 : Math.max(0.25, 1 - absOffset * 0.22);
+        const scale = Math.max(0.72, 1 - absOffset * 0.11);
+        const rotateZ = isVisible ? clampedVelRot : 0;
+
+        el.style.transform = `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) rotateZ(${rotateZ.toFixed(2)}deg) scale(${scale})`;
+        el.style.opacity = String(opacity);
+        el.style.visibility = isVisible ? "visible" : "hidden";
+        el.style.zIndex = String(Math.round(30 - absOffset * 5));
+        el.style.pointerEvents = isVisible ? "auto" : "none";
+        el.dataset.center = isCenter ? "1" : "0";
+      }
+
+      if (rangeRef.current && !sliderDraggingRef.current) {
+        rangeRef.current.value = String(((pos % total) + total) % total);
+      }
+
+      const nextActive = ((Math.round(pos) % total) + total) % total;
+      if (nextActive !== activeIndexRef.current) {
+        activeIndexRef.current = nextActive;
+        setActiveIndex(nextActive);
+      }
+    },
+    [total],
+  );
 
   React.useEffect(() => {
     const syncStep = () => {
       const w = window.innerWidth;
-      setIsMobileVp(w < 640);
-      const nextStep = w < 640 ? 114 : w < 1024 ? 226 : 260;
-      setCardStepX(nextStep);
-      stepXRef.current = nextStep;
+      isMobileVpRef.current = w < 640;
+      stepXRef.current = w < 640 ? 114 : w < 1024 ? 226 : 260;
+      applyCarouselDom(posRef.current, 0);
     };
     syncStep();
     window.addEventListener("resize", syncStep);
     return () => window.removeEventListener("resize", syncStep);
-  }, []);
+  }, [applyCarouselDom]);
 
-  // Demand-driven spring RAF loop: runs only while settling, pauses cleanly at rest
+  // Demand-driven zero-rerender spring RAF loop: runs only while settling, pauses cleanly at rest
   React.useEffect(() => {
     const tick = () => {
+      if (!heroInViewRef.current && !isDraggingRef.current) {
+        rafRef.current = 0;
+        return;
+      }
+      if (isScrollBusy(80) && !isDraggingRef.current) {
+        rafRef.current = requestAnimationFrame(tick);
+        return;
+      }
       const diff = targetPosRef.current - posRef.current;
       if (Math.abs(diff) > 0.0005) {
         const factor = isDraggingRef.current ? 0.42 : 0.14;
         const delta = diff * factor;
         posRef.current += delta;
-        setSpringView({ pos: posRef.current, vel: delta });
+        applyCarouselDom(posRef.current, delta);
         rafRef.current = requestAnimationFrame(tick);
       } else {
         rafRef.current = 0;
-        if (posRef.current !== targetPosRef.current) {
-          posRef.current = targetPosRef.current;
-        }
-        setSpringView((prev) =>
-          prev.pos === posRef.current && prev.vel === 0
-            ? prev
-            : { pos: posRef.current, vel: 0 },
-        );
+        posRef.current = targetPosRef.current;
+        applyCarouselDom(posRef.current, 0);
       }
     };
 
@@ -187,25 +237,25 @@ export function HeroSection({
       }
     };
     wakeSpringRef.current = wake;
-    wake();
+    applyCarouselDom(posRef.current, 0);
 
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
     };
-  }, []);
-
-  React.useEffect(() => {
-    targetPosRef.current = targetPos;
-    wakeSpringRef.current();
-  }, [targetPos]);
+  }, [applyCarouselDom]);
 
   // Pause auto-orbit while scrolled away so background renders never contend with page scrolling
   React.useEffect(() => {
     const node = heroSectionRef.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(
-      ([entry]) => setHeroInView(Boolean(entry?.isIntersecting)),
+      ([entry]) => {
+        const inView = Boolean(entry?.isIntersecting);
+        heroInViewRef.current = inView;
+        setHeroInView(inView);
+        if (inView) wakeSpringRef.current();
+      },
       { rootMargin: "120px 0px" },
     );
     io.observe(node);
@@ -216,19 +266,38 @@ export function HeroSection({
   React.useEffect(() => {
     if (!autoRotate || !heroInView || isPaused || isDragging) return;
     const timer = window.setInterval(() => {
-      setTargetPos((prev) => Math.round(prev) + 1);
+      if (isScrollBusy(160)) return;
+      targetPosRef.current = Math.round(targetPosRef.current) + 1;
+      wakeSpringRef.current();
     }, 2900);
     return () => window.clearInterval(timer);
   }, [autoRotate, heroInView, isPaused, isDragging]);
 
-  // Window-level pointer drag listeners so dragging never drops off-card
+  // Axis-locked pointer drag listeners: vertical phone swipe scrolls page without flicking carousel
   React.useEffect(() => {
     const onWindowPointerMove = (e: PointerEvent) => {
       if (!isDraggingRef.current) return;
       const dx = e.clientX - dragStartClientX.current;
-      if (Math.abs(dx) > 6) {
+      const dy = e.clientY - dragStartClientY.current;
+
+      if (gestureAxisRef.current === "pending") {
+        if (Math.hypot(dx, dy) < 8) return;
+        if (
+          dragPointerTypeRef.current !== "mouse" &&
+          Math.abs(dy) > Math.abs(dx) * 1.1
+        ) {
+          // Vertical scroll gesture on phone: yield back to browser scroll cleanly
+          isDraggingRef.current = false;
+          gestureAxisRef.current = "y";
+          velocityRef.current = 0;
+          setIsDragging(false);
+          return;
+        }
+        gestureAxisRef.current = "x";
         didDragRef.current = true;
       }
+
+      if (gestureAxisRef.current !== "x") return;
       const now = performance.now();
       const dt = Math.max(1, now - lastMoveTime.current);
       const stepDx = e.clientX - lastMoveClientX.current;
@@ -236,43 +305,46 @@ export function HeroSection({
       lastMoveClientX.current = e.clientX;
       lastMoveTime.current = now;
 
-      const next = dragStartPos.current - dx / stepXRef.current;
-      targetPosRef.current = next;
+      targetPosRef.current = dragStartPos.current - dx / stepXRef.current;
       wakeSpringRef.current();
-      setTargetPos(next);
     };
 
-    const onWindowPointerUp = () => {
+    const finishDrag = (cancelled: boolean) => {
       if (!isDraggingRef.current) return;
       isDraggingRef.current = false;
+      const wasHorizontal = gestureAxisRef.current === "x";
+      gestureAxisRef.current = null;
       setIsDragging(false);
 
-      // Apply flick momentum and snap cleanly to nearest card
-      const momentum = Math.max(-2.2, Math.min(2.2, velocityRef.current * 3.5));
-      const snapped = Math.round(targetPosRef.current + momentum);
-      targetPosRef.current = snapped;
+      if (wasHorizontal && !cancelled) {
+        const momentum = Math.max(-2.0, Math.min(2.0, velocityRef.current * 3.2));
+        targetPosRef.current = Math.round(targetPosRef.current + momentum);
+      } else {
+        targetPosRef.current = Math.round(targetPosRef.current);
+      }
+      velocityRef.current = 0;
       wakeSpringRef.current();
-      setTargetPos(snapped);
       window.setTimeout(() => {
         didDragRef.current = false;
       }, 60);
     };
 
+    const onWindowPointerUp = () => finishDrag(false);
+    const onWindowPointerCancel = () => finishDrag(true);
+
     window.addEventListener("pointermove", onWindowPointerMove);
     window.addEventListener("pointerup", onWindowPointerUp);
-    window.addEventListener("pointercancel", onWindowPointerUp);
+    window.addEventListener("pointercancel", onWindowPointerCancel);
     return () => {
       window.removeEventListener("pointermove", onWindowPointerMove);
       window.removeEventListener("pointerup", onWindowPointerUp);
-      window.removeEventListener("pointercancel", onWindowPointerUp);
+      window.removeEventListener("pointercancel", onWindowPointerCancel);
     };
   }, []);
 
-  const activeIndex =
-    ((Math.round(displayPos) % total) + total) % total;
-
   const stepBy = (delta: number) => {
-    setTargetPos((prev) => Math.round(prev) + delta);
+    targetPosRef.current = Math.round(targetPosRef.current) + delta;
+    wakeSpringRef.current();
   };
 
   const selectIndex = (index: number) => {
@@ -280,16 +352,19 @@ export function HeroSection({
     let diff = index - curMod;
     if (diff > total / 2) diff -= total;
     if (diff < -total / 2) diff += total;
-    setTargetPos((prev) => Math.round(prev) + diff);
+    targetPosRef.current = Math.round(targetPosRef.current) + diff;
+    wakeSpringRef.current();
   };
 
   const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Allow interactive buttons/links inside cards to click normally without starting drag unless dragged
     if (e.button !== 0 && e.pointerType === "mouse") return;
     isDraggingRef.current = true;
     setIsDragging(true);
     didDragRef.current = false;
+    gestureAxisRef.current = "pending";
+    dragPointerTypeRef.current = e.pointerType;
     dragStartClientX.current = e.clientX;
+    dragStartClientY.current = e.clientY;
     dragStartPos.current = targetPosRef.current;
     lastMoveClientX.current = e.clientX;
     lastMoveTime.current = performance.now();
@@ -297,18 +372,18 @@ export function HeroSection({
   };
 
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse" || !stageInnerRef.current) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
     const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
-    rawTiltY.set(nx * 11);
-    rawTiltX.set(-ny * 6.5);
+    stageInnerRef.current.style.transform = `perspective(1200px) rotateX(${(-ny * 6.5).toFixed(2)}deg) rotateY(${(nx * 11).toFixed(2)}deg)`;
   };
 
   const handleStagePointerLeave = () => {
     setIsPaused(false);
-    rawTiltX.set(0);
-    rawTiltY.set(0);
+    if (stageInnerRef.current) {
+      stageInnerRef.current.style.transform = "";
+    }
   };
 
   // Trackpad horizontal scroll (deltaX) or Shift+Wheel slides the 3D carousel smoothly
@@ -318,14 +393,12 @@ export function HeroSection({
     if (!useHorizontal) return;
     e.preventDefault();
     const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    const next = targetPosRef.current + delta / 260;
-    targetPosRef.current = next;
-    setTargetPos(next);
+    targetPosRef.current += delta / 260;
+    wakeSpringRef.current();
     if (wheelSnapTimeout.current) window.clearTimeout(wheelSnapTimeout.current);
     wheelSnapTimeout.current = window.setTimeout(() => {
-      const snapped = Math.round(targetPosRef.current);
-      targetPosRef.current = snapped;
-      setTargetPos(snapped);
+      targetPosRef.current = Math.round(targetPosRef.current);
+      wakeSpringRef.current();
     }, 180);
   };
 
@@ -334,9 +407,8 @@ export function HeroSection({
     const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     if (Math.abs(delta) < 2) return;
     e.preventDefault();
-    const next = targetPosRef.current + (delta > 0 ? 1 : -1);
-    targetPosRef.current = next;
-    setTargetPos(next);
+    targetPosRef.current += delta > 0 ? 1 : -1;
+    wakeSpringRef.current();
   };
 
   return (
@@ -393,7 +465,7 @@ export function HeroSection({
                           <span
                             key={`${word}-${cIdx}`}
                             data-gsap-char
-                            className="inline-block will-change-transform"
+                            className="inline-block"
                           >
                             {ch}
                           </span>
@@ -410,14 +482,9 @@ export function HeroSection({
                 >
                   PORTFOLIO
                 </span>
-                <motion.span
-                  initial={{ x: -12 }}
-                  animate={{ x: 0 }}
-                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                  className="min-w-0 flex-1 max-w-md border-l-2 border-[#ef5530] pl-2 text-[10px] leading-snug opacity-90 md:pl-2.5 md:text-[11.5px] lg:pl-3 lg:text-sm"
-                >
+                <span className="min-w-0 flex-1 max-w-md border-l-2 border-[#ef5530] pl-2 text-[10px] leading-snug opacity-90 md:pl-2.5 md:text-[11.5px] lg:pl-3 lg:text-sm">
                   {IDENTITY.headline}
-                </motion.span>
+                </span>
               </div>
             </div>
           </div>
@@ -440,10 +507,7 @@ export function HeroSection({
                     {stat.label}
                   </span>
                   {idx !== HERO_STATS.length - 1 ? (
-                    <motion.span
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: 0.65, delay: 0.25 + idx * 0.12 }}
+                    <span
                       className="absolute right-0 bottom-0 left-0 h-px origin-left bg-current/20"
                       aria-hidden="true"
                     />
@@ -477,132 +541,99 @@ export function HeroSection({
             )}
             style={{ perspective: "1350px" }}
           >
-            <motion.div
-              style={{
-                rotateX: stageRotateX,
-                rotateY: stageRotateY,
-                transformStyle: "preserve-3d",
-              }}
-              className="relative flex h-full w-full items-center justify-center -rotate-2 lg:-rotate-3"
+            <div
+              ref={stageInnerRef}
+              style={{ transformStyle: "preserve-3d" }}
+              className="relative flex h-full w-full items-center justify-center -rotate-2 transition-transform duration-150 ease-out lg:-rotate-3"
             >
-              {ARC_PROJECT_ITEMS.map((item, idx) => {
-                let offset = (((idx - displayPos) % total) + total) % total;
-                if (offset > total / 2) offset -= total;
+              {ARC_PROJECT_ITEMS.map((item, idx) => (
+                <article
+                  key={item.id}
+                  ref={(el) => {
+                    cardRefs.current[idx] = el;
+                  }}
+                  data-center={idx === 0 ? "1" : "0"}
+                  onPointerMove={(e) => {
+                    if (e.currentTarget.dataset.center !== "1" || e.pointerType !== "mouse") return;
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const gx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+                    const gy = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+                    e.currentTarget.style.setProperty("--gx", `${gx.toFixed(1)}%`);
+                    e.currentTarget.style.setProperty("--gy", `${gy.toFixed(1)}%`);
+                    e.currentTarget.dataset.glare = "1";
+                  }}
+                  onPointerLeave={(e) => {
+                    e.currentTarget.dataset.glare = "0";
+                  }}
+                  onClick={() => {
+                    if (didDragRef.current) return;
+                    if (cardRefs.current[idx]?.dataset.center !== "1") {
+                      selectIndex(idx);
+                    } else {
+                      onInspect(item.inspectable);
+                    }
+                  }}
+                  style={{ backfaceVisibility: "hidden" }}
+                  className={cn(
+                    "absolute w-[178px] cursor-pointer overflow-hidden rounded-2xl border p-3 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-colors duration-200 sm:w-[258px] sm:p-4 lg:w-[295px] lg:p-5",
+                    "bg-[#120403] text-[#fff4d8] border-[#fff4d8]/20 hover:border-[#e5a97c]/70",
+                    "data-[center=1]:border-[#ef5530] data-[center=1]:ring-1 data-[center=1]:ring-[#ef5530]/60",
+                  )}
+                >
+                  <div className="holo-card-glare" aria-hidden="true" />
+                  <div className="flex items-start justify-between gap-1.5 sm:gap-2">
+                    <div className="min-w-0">
+                      <h2 className="truncate font-[family-name:var(--font-display)] text-[12.5px] font-bold tracking-tight text-[#fff4d8] sm:text-[17px] lg:text-xl">
+                        {item.title}
+                      </h2>
+                      <p className="font-[family-name:var(--font-display)] text-[8px] font-medium uppercase tracking-[0.06em] text-[#e5a97c] sm:text-[9px] sm:tracking-[0.08em] lg:text-[10px]">
+                        {item.subtitle}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-[#fff4d8] px-1.5 py-0.5 font-[family-name:var(--font-display)] text-[6.5px] font-bold uppercase tracking-[0.04em] text-[#160504] sm:px-2 sm:text-[8.5px] sm:tracking-[0.05em] lg:px-2.5 lg:text-[10px] lg:tracking-[0.06em]">
+                      {item.badge}
+                    </span>
+                  </div>
 
-                const absOffset = Math.abs(offset);
-                const isVisible = isMobileVp ? absOffset <= 2.3 : absOffset <= 2.45;
-                const isCenter = absOffset < 0.45;
+                  <p className="mt-1.5 truncate font-[family-name:var(--font-sans)] text-[9px] text-[#fcecd3]/80 sm:mt-2 sm:text-[10.5px] lg:text-[11px]">
+                    {item.scope}
+                  </p>
 
-                const rotateY = isMobileVp ? offset * 18 : offset * 24;
-                const translateX = offset * cardStepX;
-                const translateZ = isMobileVp
-                  ? 120 - absOffset * 195
-                  : 90 - absOffset * 175;
-                const translateY = absOffset * (isMobileVp ? 8 : 12);
-                const opacity = !isVisible
-                  ? 0
-                  : Math.max(0.25, 1 - absOffset * 0.22);
-                const scale = Math.max(0.72, 1 - absOffset * 0.11);
-                const rotateZ = isVisible
-                  ? Math.max(-3.6, Math.min(3.6, springView.vel * 16))
-                  : 0;
+                  <div className="mt-2 sm:mt-2.5 lg:mt-3">
+                    <ProjectCardArt id={item.id} />
+                  </div>
 
-                return (
-                  <article
-                    key={item.id}
-                    onPointerMove={(e) => {
-                      if (!isCenter || e.pointerType !== "mouse") return;
-                      const rect = e.currentTarget.getBoundingClientRect();
-                      const gx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-                      const gy = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
-                      e.currentTarget.style.setProperty("--gx", `${gx.toFixed(1)}%`);
-                      e.currentTarget.style.setProperty("--gy", `${gy.toFixed(1)}%`);
-                      e.currentTarget.dataset.glare = "1";
-                    }}
-                    onPointerLeave={(e) => {
-                      e.currentTarget.dataset.glare = "0";
-                    }}
-                    onClick={() => {
-                      if (didDragRef.current) return;
-                      if (!isCenter) {
-                        selectIndex(idx);
-                      } else {
+                  <div className="mt-2 flex items-center justify-between gap-1.5 sm:mt-3 sm:gap-2 lg:mt-3.5">
+                    <ShaderActionButton
+                      variant="dark"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (didDragRef.current) return;
                         onInspect(item.inspectable);
-                      }
-                    }}
-                    style={{
-                      transform: `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) rotateZ(${rotateZ.toFixed(2)}deg) scale(${scale})`,
-                      opacity,
-                      visibility: isVisible ? "visible" : "hidden",
-                      zIndex: Math.round(30 - absOffset * 5),
-                      pointerEvents: isVisible ? "auto" : "none",
-                      backfaceVisibility: "hidden",
-                    }}
-                    className={cn(
-                      "absolute w-[178px] cursor-pointer overflow-hidden rounded-2xl border p-3 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-shadow duration-200 sm:w-[258px] sm:p-4 lg:w-[295px] lg:p-5",
-                      "bg-[#120403] text-[#fff4d8]",
-                      isCenter
-                        ? "border-[#ef5530] ring-1 ring-[#ef5530]/60"
-                        : "border-[#fff4d8]/20 hover:border-[#e5a97c]/70",
-                    )}
-                  >
-                    <div className="holo-card-glare" aria-hidden="true" />
-                    <div className="flex items-start justify-between gap-1.5 sm:gap-2">
-                      <div className="min-w-0">
-                        <h2 className="truncate font-[family-name:var(--font-display)] text-[12.5px] font-bold tracking-tight text-[#fff4d8] sm:text-[17px] lg:text-xl">
-                          {item.title}
-                        </h2>
-                        <p className="font-[family-name:var(--font-display)] text-[8px] font-medium uppercase tracking-[0.06em] text-[#e5a97c] sm:text-[9px] sm:tracking-[0.08em] lg:text-[10px]">
-                          {item.subtitle}
-                        </p>
-                      </div>
-                      <span className="shrink-0 rounded-full bg-[#fff4d8] px-1.5 py-0.5 font-[family-name:var(--font-display)] text-[6.5px] font-bold uppercase tracking-[0.04em] text-[#160504] sm:px-2 sm:text-[8.5px] sm:tracking-[0.05em] lg:px-2.5 lg:text-[10px] lg:tracking-[0.06em]">
-                        {item.badge}
-                      </span>
-                    </div>
+                      }}
+                      className="h-7 flex-1 px-2 text-[9px] sm:h-8 sm:px-2.5 sm:text-[10px] lg:h-9 lg:px-3 lg:text-[11px]"
+                    >
+                      <Layers className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
+                      <span>Inspect Build</span>
+                    </ShaderActionButton>
 
-                    <p className="mt-1.5 truncate font-[family-name:var(--font-sans)] text-[9px] text-[#fcecd3]/80 sm:mt-2 sm:text-[10.5px] lg:text-[11px]">
-                      {item.scope}
-                    </p>
-
-                    <div className="mt-2 sm:mt-2.5 lg:mt-3">
-                      <ProjectCardArt id={item.id} />
-                    </div>
-
-                    <div className="mt-2 flex items-center justify-between gap-1.5 sm:mt-3 sm:gap-2 lg:mt-3.5">
-                      <ShaderActionButton
-                        variant="dark"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (didDragRef.current) return;
-                          onInspect(item.inspectable);
-                        }}
-                        className="h-7 flex-1 px-2 text-[9px] sm:h-8 sm:px-2.5 sm:text-[10px] lg:h-9 lg:px-3 lg:text-[11px]"
-                      >
-                        <Layers className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
-                        <span>Inspect Build</span>
-                      </ShaderActionButton>
-
-                      <motion.a
-                        whileHover={{ scale: 1.08 }}
-                        whileTap={{ scale: 0.94 }}
-                        href={item.liveUrl ?? item.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => {
-                          if (didDragRef.current) e.preventDefault();
-                          e.stopPropagation();
-                        }}
-                        aria-label={`Open ${item.title}`}
-                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fff4d8] text-[#160504] transition hover:bg-[#ef5530] hover:text-[#fff4d8] sm:h-8 sm:w-8 lg:h-9 lg:w-9"
-                      >
-                        <ExternalLink className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
-                      </motion.a>
-                    </div>
-                  </article>
-                );
-              })}
-            </motion.div>
+                    <a
+                      href={item.liveUrl ?? item.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => {
+                        if (didDragRef.current) e.preventDefault();
+                        e.stopPropagation();
+                      }}
+                      aria-label={`Open ${item.title}`}
+                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fff4d8] text-[#160504] transition-all duration-150 hover:scale-110 hover:bg-[#ef5530] hover:text-[#fff4d8] active:scale-95 sm:h-8 sm:w-8 lg:h-9 lg:w-9"
+                    >
+                      <ExternalLink className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
 
           {/* Interactive Mouse Slide Track + Carousel Controls Bar */}
@@ -613,36 +644,39 @@ export function HeroSection({
             {/* Dedicated Mouse-Draggable / Wheel-Scrollable Slider */}
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-current/25 bg-[#120403] px-3.5 py-2 text-[#fff4d8] shadow-md lg:px-4 lg:py-2.5">
               <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#fcecd3] lg:text-xs">
-                <motion.span
-                  animate={{ x: [-2, 2, -2] }}
-                  transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-                  className="inline-flex"
-                >
+                <span className="inline-flex">
                   <MoveHorizontal className="h-3.5 w-3.5 text-[#ef5530] lg:h-4 lg:w-4" />
-                </motion.span>
+                </span>
                 <span>Drag Cards or Slide Track ({activeIndex + 1}/{total})</span>
               </div>
 
               <input
+                ref={rangeRef}
                 type="range"
                 min={0}
                 max={total - 1}
                 step={0.01}
-                value={((displayPos % total) + total) % total}
+                defaultValue={0}
+                onPointerDown={() => {
+                  sliderDraggingRef.current = true;
+                }}
                 onChange={(e) => {
                   const val = Number.parseFloat(e.target.value);
                   setAutoRotate(false);
                   const curMod = ((targetPosRef.current % total) + total) % total;
                   const cycleBase = targetPosRef.current - curMod;
-                  const next = cycleBase + val;
-                  targetPosRef.current = next;
+                  targetPosRef.current = cycleBase + val;
                   wakeSpringRef.current();
-                  setTargetPos(next);
                 }}
                 onPointerUp={() => {
-                  const snapped = Math.round(targetPosRef.current);
-                  targetPosRef.current = snapped;
-                  setTargetPos(snapped);
+                  sliderDraggingRef.current = false;
+                  targetPosRef.current = Math.round(targetPosRef.current);
+                  wakeSpringRef.current();
+                }}
+                onPointerCancel={() => {
+                  sliderDraggingRef.current = false;
+                  targetPosRef.current = Math.round(targetPosRef.current);
+                  wakeSpringRef.current();
                 }}
                 aria-label="Slide 3D project carousel"
                 className="h-2 w-full max-w-sm cursor-ew-resize accent-[#ef5530] sm:w-56 lg:w-64"
@@ -651,24 +685,22 @@ export function HeroSection({
 
             <div className="flex flex-wrap items-center justify-between gap-2.5 md:flex-nowrap md:gap-2 lg:gap-4">
               <div className="flex flex-wrap items-center gap-1.5 lg:gap-2">
-                <motion.button
+                <button
                   type="button"
-                  whileTap={{ scale: 0.92 }}
                   onClick={() => stepBy(-1)}
                   aria-label="Previous project card"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-current/25 bg-[#120403] text-[#fff4d8] transition hover:bg-[#ef5530] lg:h-9 lg:w-9 cursor-pointer"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-current/25 bg-[#120403] text-[#fff4d8] transition-all duration-150 hover:bg-[#ef5530] active:scale-90 lg:h-9 lg:w-9 cursor-pointer"
                 >
                   <ChevronLeft className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
-                </motion.button>
-                <motion.button
+                </button>
+                <button
                   type="button"
-                  whileTap={{ scale: 0.92 }}
                   onClick={() => stepBy(1)}
                   aria-label="Next project card"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-current/25 bg-[#120403] text-[#fff4d8] transition hover:bg-[#ef5530] lg:h-9 lg:w-9 cursor-pointer"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-current/25 bg-[#120403] text-[#fff4d8] transition-all duration-150 hover:bg-[#ef5530] active:scale-90 lg:h-9 lg:w-9 cursor-pointer"
                 >
                   <ChevronRight className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
-                </motion.button>
+                </button>
 
                 <button
                   type="button"
@@ -707,61 +739,53 @@ export function HeroSection({
                 className="flex flex-nowrap items-center justify-between gap-1.5 md:justify-end lg:gap-2.5"
               >
                 <Magnetic className="shrink-0">
-                  <motion.a
-                    whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.97 }}
+                  <a
                     href={IDENTITY.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition hover:border-[#ef5530] md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
+                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#ef5530] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
                   >
                     <GitHubIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
                     <span>GitHub</span>
-                  </motion.a>
+                  </a>
                 </Magnetic>
 
                 <Magnetic className="shrink-0">
-                  <motion.a
-                    whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.97 }}
+                  <a
                     href={IDENTITY.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition hover:border-[#ef5530] md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
+                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#ef5530] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
                   >
                     <LinkedInIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
                     <span>LinkedIn</span>
-                  </motion.a>
+                  </a>
                 </Magnetic>
 
                 <Magnetic className="shrink-0">
-                  <motion.a
-                    whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.97 }}
+                  <a
                     href={IDENTITY.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition hover:border-[#ef5530] md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
+                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#ef5530] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
                   >
                     <InstagramIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
                     <span className="sm:hidden">Insta</span>
                     <span className="hidden sm:inline">Instagram</span>
-                  </motion.a>
+                  </a>
                 </Magnetic>
 
                 {onOpenResume ? (
                   <Magnetic className="shrink-0">
-                    <motion.button
+                    <button
                       type="button"
-                      whileHover={{ y: -2 }}
-                      whileTap={{ scale: 0.97 }}
                       onClick={onOpenResume}
-                      className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-[#160504]/25 bg-[#fff4d8] px-2.5 font-[family-name:var(--font-display)] text-[10px] font-bold text-[#160504] shadow-sm transition hover:bg-[#ef5530] hover:text-[#fff4d8] md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs cursor-pointer"
+                      className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-[#160504]/25 bg-[#fff4d8] px-2.5 font-[family-name:var(--font-display)] text-[10px] font-bold text-[#160504] shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#ef5530] hover:text-[#fff4d8] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs cursor-pointer"
                     >
                       <FileText className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
                       <span className="sm:hidden">Resume</span>
                       <span className="hidden sm:inline">Resume / CV</span>
-                    </motion.button>
+                    </button>
                   </Magnetic>
                 ) : null}
 

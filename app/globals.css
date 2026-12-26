@@ -91,7 +91,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  /* clip avoids double-scroll containers & sticky header jitter on mobile WebKit/Chrome */
+  overflow-x: clip;
   transition: background-color 280ms ease, color 280ms ease;
 }
 
@@ -109,6 +110,7 @@ body {
   clip-path: polygon(0 28px, 100% 0, 100% 100%, 0 100%);
   margin-top: -28px;
   contain: layout style;
+  isolation: isolate;
 }
 
 @media (min-width: 768px) {
@@ -122,6 +124,7 @@ body {
   clip-path: polygon(0 0, 100% 28px, 100% 100%, 0 100%);
   margin-top: -28px;
   contain: layout style;
+  isolation: isolate;
 }
 
 @media (min-width: 768px) {
@@ -206,10 +209,39 @@ html.theme-cream #contact {
 
 @keyframes logo-marquee {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes ui-rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -223,11 +255,9 @@ html.theme-cream #contact {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.72;
   }
   50% {
-    transform: translate3d(0, -14px, 0) scale(1.08);
-    opacity: 1;
+    transform: translate3d(0, -12px, 0) scale(1.05);
   }
 }
 
@@ -273,8 +303,40 @@ html.theme-cream #contact {
   will-change: transform;
 }
 
+.skeleton-shimmer {
+  background: linear-gradient(
+    110deg,
+    rgba(255, 244, 216, 0.04) 22%,
+    rgba(239, 85, 48, 0.14) 48%,
+    rgba(229, 169, 124, 0.09) 56%,
+    rgba(255, 244, 216, 0.04) 78%
+  );
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+.animate-ui-rise {
+  animation: ui-rise-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ui-fade {
+  animation: ui-fade-in 0.2s ease-out both;
+}
+
 .animate-logo-marquee:hover {
   animation-play-state: paused;
+}
+
+@media (hover: none) {
+  .star-portal-pill:hover {
+    transform: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .animate-orb-float {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -285,7 +347,10 @@ html.theme-cream #contact {
   .animate-spin-slow,
   .animate-orb-float,
   .animate-road-dash,
-  .animate-badge-float {
+  .animate-badge-float,
+  .skeleton-shimmer,
+  .animate-ui-rise,
+  .animate-ui-fade {
     animation: none;
   }
 }

@@ -19,9 +19,8 @@ export function SmoothScrollAndGsap({
     if (reduced) return undefined;
 
     // Use hardware native inertial touch scrolling on phones/tablets; keep silky Lenis wheel smoothing on desktop
-    const isCoarsePointer =
-      window.matchMedia("(pointer: coarse)").matches ||
-      (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024);
+    const hasFinePointer = window.matchMedia("(any-pointer: fine)").matches;
+    const isCoarsePointer = !hasFinePointer || window.matchMedia("(pointer: coarse)").matches;
     const lenis = isCoarsePointer
       ? null
       : new Lenis({
@@ -117,7 +116,7 @@ export function SmoothScrollAndGsap({
         );
       }
 
-      // Scroll-velocity-reactive + pointer-draggable horizontal Tech Logo Marquee
+      // Scroll-velocity-reactive + axis-locked pointer-draggable horizontal Tech Logo Marquee
       const marqueeTrack = document.querySelector<HTMLElement>(
         "[data-gsap-marquee]",
       );
@@ -125,12 +124,16 @@ export function SmoothScrollAndGsap({
       let marqueeTween: gsap.core.Tween | null = null;
       let marqueeHovered = false;
       let marqueeDragging = false;
+      let marqueeAxis: "pending" | "x" | "y" | null = null;
+      let marqueePointerType = "mouse";
       let marqueeInView = true;
       let dragStartX = 0;
+      let dragStartY = 0;
       let dragStartProgress = 0;
       let dragMoved = false;
 
       const onMarqueeEnter = () => {
+        if (marqueePointerType !== "mouse") return;
         marqueeHovered = true;
         marqueeTween?.pause();
       };
@@ -148,15 +151,31 @@ export function SmoothScrollAndGsap({
         if (!marqueeTrack || !marqueeTween) return;
         if (e.button !== 0 && e.pointerType === "mouse") return;
         marqueeDragging = true;
+        marqueeAxis = "pending";
+        marqueePointerType = e.pointerType;
         dragMoved = false;
         dragStartX = e.clientX;
+        dragStartY = e.clientY;
         dragStartProgress = marqueeTween.progress();
-        marqueeTween.pause();
+        if (e.pointerType === "mouse") marqueeTween.pause();
       };
 
       const onWindowPointerMove = (e: PointerEvent) => {
         if (!marqueeDragging || !marqueeTrack || !marqueeTween) return;
         const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (marqueeAxis === "pending") {
+          if (Math.hypot(dx, dy) < 8) return;
+          if (marqueePointerType !== "mouse" && Math.abs(dy) > Math.abs(dx) * 1.1) {
+            marqueeDragging = false;
+            marqueeAxis = "y";
+            if (!marqueeHovered && marqueeInView) marqueeTween.resume();
+            return;
+          }
+          marqueeAxis = "x";
+          marqueeTween.pause();
+        }
+        if (marqueeAxis !== "x") return;
         if (Math.abs(dx) > 6) dragMoved = true;
         const halfWidth = Math.max(240, marqueeTrack.scrollWidth / 2);
         marqueeTween.progress(
@@ -167,6 +186,7 @@ export function SmoothScrollAndGsap({
       const onWindowPointerUp = () => {
         if (!marqueeDragging) return;
         marqueeDragging = false;
+        marqueeAxis = null;
         if (dragMoved && marqueeViewport) {
           marqueeViewport.addEventListener("click", stopClickOnce, {
             capture: true,
@@ -212,31 +232,33 @@ export function SmoothScrollAndGsap({
         window.addEventListener("pointerup", onWindowPointerUp);
         window.addEventListener("pointercancel", onWindowPointerUp);
 
-        const velocityClamp = gsap.utils.clamp(-4.5, 4.5);
-        ScrollTrigger.create({
-          trigger: marqueeViewport ?? document.body,
-          start: "top bottom",
-          end: "bottom top",
-          onUpdate: (self) => {
-            if (!marqueeInView || marqueeHovered || marqueeDragging || !marqueeTween) return;
-            const boost = velocityClamp(self.getVelocity() / 420);
-            const targetScale = boost >= 0 ? 1 + boost : -1 + boost;
-            gsap.to(marqueeTween, {
-              timeScale: targetScale,
-              duration: 0.3,
-              overwrite: true,
-              onComplete: () => {
-                if (marqueeInView && !marqueeHovered && !marqueeDragging && marqueeTween) {
-                  gsap.to(marqueeTween, {
-                    timeScale: 1,
-                    duration: 0.85,
-                    ease: "power2.out",
-                  });
-                }
-              },
-            });
-          },
-        });
+        if (!isCoarsePointer) {
+          const velocityClamp = gsap.utils.clamp(-4.5, 4.5);
+          ScrollTrigger.create({
+            trigger: marqueeViewport ?? document.body,
+            start: "top bottom",
+            end: "bottom top",
+            onUpdate: (self) => {
+              if (!marqueeInView || marqueeHovered || marqueeDragging || !marqueeTween) return;
+              const boost = velocityClamp(self.getVelocity() / 420);
+              const targetScale = boost >= 0 ? 1 + boost : -1 + boost;
+              gsap.to(marqueeTween, {
+                timeScale: targetScale,
+                duration: 0.3,
+                overwrite: true,
+                onComplete: () => {
+                  if (marqueeInView && !marqueeHovered && !marqueeDragging && marqueeTween) {
+                    gsap.to(marqueeTween, {
+                      timeScale: 1,
+                      duration: 0.85,
+                      ease: "power2.out",
+                    });
+                  }
+                },
+              });
+            },
+          });
+        }
 
         removeMarqueeListeners = () => {
           marqueeObserver?.disconnect();
@@ -275,7 +297,7 @@ export function SmoothScrollAndGsap({
 
       // Kinetic ScrollTrigger choreography across cards, section headings & pill clusters
       const isBelowViewport = (el: HTMLElement) =>
-        el.getBoundingClientRect().top > window.innerHeight * 0.94;
+        el.getBoundingClientRect().top > window.innerHeight * 0.96;
 
       const batchTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-pop]");
       const headingTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-heading]");
@@ -285,10 +307,10 @@ export function SmoothScrollAndGsap({
         const belowFold = batchTargets.filter(isBelowViewport);
         if (belowFold.length > 0) {
           gsap.set(belowFold, {
-            y: 42,
-            scale: 0.91,
-            rotate: (i) => (i % 2 === 0 ? -1.4 : 1.4),
-            opacity: 0.2,
+            y: isCoarsePointer ? 18 : 30,
+            scale: isCoarsePointer ? 0.96 : 0.93,
+            rotate: isCoarsePointer ? 0 : (i) => (i % 2 === 0 ? -1.1 : 1.1),
+            opacity: 0.72,
           });
         }
         const revealBatch = (batch: Element[]) => {
@@ -297,14 +319,14 @@ export function SmoothScrollAndGsap({
             scale: 1,
             rotate: 0,
             opacity: 1,
-            duration: 0.56,
-            stagger: 0.06,
-            ease: "back.out(1.25)",
+            duration: isCoarsePointer ? 0.36 : 0.52,
+            stagger: isCoarsePointer ? 0.03 : 0.05,
+            ease: "power3.out",
             clearProps: "transform,opacity",
           });
         };
         ScrollTrigger.batch(batchTargets, {
-          start: "top 95%",
+          start: "top 102%",
           once: true,
           onEnter: revealBatch,
           onEnterBack: revealBatch,
@@ -314,21 +336,25 @@ export function SmoothScrollAndGsap({
       if (headingTargets.length > 0) {
         const belowHeadings = headingTargets.filter(isBelowViewport);
         if (belowHeadings.length > 0) {
-          gsap.set(belowHeadings, { x: -34, skewX: 3, opacity: 0.25 });
+          gsap.set(belowHeadings, {
+            x: isCoarsePointer ? -14 : -26,
+            skewX: isCoarsePointer ? 0 : 2.5,
+            opacity: 0.75,
+          });
         }
         const revealHeadings = (batch: Element[]) => {
           gsap.to(batch, {
             x: 0,
             skewX: 0,
             opacity: 1,
-            duration: 0.56,
-            stagger: 0.05,
+            duration: isCoarsePointer ? 0.36 : 0.52,
+            stagger: 0.04,
             ease: "power3.out",
             clearProps: "transform,opacity",
           });
         };
         ScrollTrigger.batch(headingTargets, {
-          start: "top 95%",
+          start: "top 102%",
           once: true,
           onEnter: revealHeadings,
           onEnterBack: revealHeadings,
@@ -338,55 +364,62 @@ export function SmoothScrollAndGsap({
       if (pillTargets.length > 0) {
         const belowPills = pillTargets.filter(isBelowViewport);
         if (belowPills.length > 0) {
-          gsap.set(belowPills, { y: 18, scale: 0.88, opacity: 0.3 });
+          gsap.set(belowPills, { y: 12, scale: 0.94, opacity: 0.78 });
         }
         const revealPills = (batch: Element[]) => {
           gsap.to(batch, {
             y: 0,
             scale: 1,
             opacity: 1,
-            duration: 0.44,
-            stagger: 0.035,
-            ease: "back.out(1.4)",
+            duration: 0.35,
+            stagger: 0.025,
+            ease: "power2.out",
             clearProps: "transform,opacity",
           });
         };
         ScrollTrigger.batch(pillTargets, {
-          start: "top 96%",
+          start: "top 102%",
           once: true,
           onEnter: revealPills,
           onEnterBack: revealPills,
         });
       }
 
-      // Safety fallback: ensure all remaining items settle cleanly if jumped directly to bottom
+      // Guarantee every element entering or above the viewport settles to opacity 1 with zero stuck items
       const allRevealEls = [...batchTargets, ...headingTargets, ...pillTargets];
-      const revealIfNearBottom = () => {
-        const atBottom =
-          window.innerHeight + window.scrollY >=
-          document.documentElement.scrollHeight - 40;
-        if (!atBottom) return;
-        const hiddenTail = allRevealEls.filter(
-          (el) => Number.parseFloat(getComputedStyle(el).opacity || "1") < 0.99,
-        );
-        if (hiddenTail.length > 0) {
-          gsap.to(hiddenTail, {
+      let revealSweepRaf = 0;
+      const sweepVisibleReveals = () => {
+        revealSweepRaf = 0;
+        const limitY = window.innerHeight * 1.08;
+        const toReveal = allRevealEls.filter((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top > limitY && window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 80) {
+            return false;
+          }
+          return Number.parseFloat(getComputedStyle(el).opacity || "1") < 0.99;
+        });
+        if (toReveal.length > 0) {
+          gsap.to(toReveal, {
             x: 0,
             y: 0,
             scale: 1,
             rotate: 0,
             skewX: 0,
             opacity: 1,
-            duration: 0.4,
-            stagger: 0.03,
+            duration: 0.32,
+            stagger: 0.02,
             ease: "power2.out",
             clearProps: "transform,opacity",
           });
         }
       };
-      window.addEventListener("scroll", revealIfNearBottom, { passive: true });
+      const onSafetyScroll = () => {
+        if (!revealSweepRaf) revealSweepRaf = window.requestAnimationFrame(sweepVisibleReveals);
+      };
+      window.addEventListener("scroll", onSafetyScroll, { passive: true });
       removeSafetyScrollListener = () => {
-        window.removeEventListener("scroll", revealIfNearBottom);
+        if (revealSweepRaf) window.cancelAnimationFrame(revealSweepRaf);
+        window.removeEventListener("scroll", onSafetyScroll);
       };
     });
 

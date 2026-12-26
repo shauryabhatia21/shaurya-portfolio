@@ -54,12 +54,12 @@ export function ProjectDeepDiveModal({
           aria-labelledby="deep-dive-title"
         >
           <motion.div
-            initial={{ opacity: 0, y: 28, scale: 0.97 }}
+            initial={{ opacity: 0.7, y: 16, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.97 }}
-            transition={{ type: "spring", damping: 28, stiffness: 320 }}
+            exit={{ opacity: 0, y: 10, scale: 0.985 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border-2 border-[#ef5530]/60 bg-[#120403] p-6 text-[#fff4d8] shadow-2xl sm:rounded-3xl sm:p-8"
+            className="overscroll-contain max-h-[90svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border-2 border-[#ef5530]/60 bg-[#120403] p-6 text-[#fff4d8] shadow-2xl sm:rounded-3xl sm:p-8"
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#fff4d8]/15 pb-5">
               <div>

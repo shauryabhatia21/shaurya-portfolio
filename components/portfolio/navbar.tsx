@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
 import { Check, Copy, FileText, Menu, Palette, X } from "lucide-react";
 import "@/src/shaders/threeui.css";
 import { ANIMATED_TOP_DOCK_DEFAULTS } from "@/src/shaders/animated-top-dock/AnimatedTopDock";
@@ -114,16 +113,33 @@ export function Navbar({
   const [copied, setCopied] = React.useState(false);
 
   const dockRef = React.useRef<HTMLElement>(null);
+  const ctaRef = React.useRef<HTMLButtonElement>(null);
+  const itemRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
   const optionsRef = React.useRef(COMMAND_BAR_CONFIG);
+  const activeIdRef = React.useRef<string>("about");
   const manualNavUntilRef = React.useRef(0);
+
+  const applyActiveDom = React.useCallback((nextId: string) => {
+    activeIdRef.current = nextId;
+    for (const item of NAV_DOCK_ITEMS) {
+      const btn = itemRefs.current[item.id];
+      if (btn) btn.setAttribute("aria-pressed", String(item.id === nextId));
+    }
+    if (ctaRef.current) {
+      ctaRef.current.dataset.activeCta = nextId === "contact" ? "true" : "false";
+    }
+  }, []);
 
   React.useEffect(() => {
     const root = dockRef.current;
     if (!root) return undefined;
+    // Skip cursor proximity magnification loop on touch-only devices so taps never stick enlarged
+    const hasFinePointer = window.matchMedia("(any-pointer: fine)").matches;
+    if (!hasFinePointer) return undefined;
     return createTopDockController(root, () => optionsRef.current);
   }, []);
 
-  // Scroll-Spy: sync active Command Bar indicator as visitor scrolls sections
+  // Zero-rerender Scroll-Spy via IntersectionObserver (updates active dock attributes directly)
   React.useEffect(() => {
     const sectionOrder = [
       "about",
@@ -131,40 +147,54 @@ export function Navbar({
       "milestones",
       "credentials",
       "directory",
+      "customers",
       "contact",
     ];
-    let raf = 0;
+    if (typeof IntersectionObserver === "undefined") return undefined;
 
-    const updateActive = () => {
-      raf = 0;
-      if (performance.now() < manualNavUntilRef.current) return;
-      if (window.scrollY < 140) {
-        setActive("about");
-        return;
-      }
-      const triggerY = window.innerHeight * 0.36;
-      let current = "about";
-      for (const id of sectionOrder) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        if (el.getBoundingClientRect().top <= triggerY) {
-          current = id;
+    const visibleRatios = new Map<string, number>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (performance.now() < manualNavUntilRef.current) return;
+        for (const entry of entries) {
+          visibleRatios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio + 0.01 : 0);
         }
-      }
-      setActive(current);
-    };
+        if (window.scrollY < 140) {
+          applyActiveDom("about");
+          return;
+        }
+        let bestId = activeIdRef.current;
+        let bestScore = 0;
+        for (const id of sectionOrder) {
+          const score = visibleRatios.get(id) ?? 0;
+          if (score > bestScore) {
+            bestScore = score;
+            bestId = id;
+          }
+        }
+        if (bestId !== activeIdRef.current) {
+          applyActiveDom(bestId);
+        }
+      },
+      { rootMargin: "-26% 0px -54% 0px", threshold: [0, 0.15, 0.4] },
+    );
 
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(updateActive);
-    };
+    for (const id of sectionOrder) {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    }
+    return () => io.disconnect();
+  }, [applyActiveDom]);
 
-    updateActive();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) window.cancelAnimationFrame(raf);
+  React.useEffect(() => {
+    if (!mobileOpen) return undefined;
+    setActive(activeIdRef.current);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
     };
-  }, []);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
 
   const handleCopyEmail = async () => {
     trackClick({
@@ -183,7 +213,9 @@ export function Navbar({
 
   const navigateTo = (id: string, href: string) => {
     manualNavUntilRef.current = performance.now() + 850;
-    setActive(id);
+    const navTarget = id === "hero" ? "about" : id;
+    applyActiveDom(navTarget);
+    setActive(navTarget);
     setMobileOpen(false);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduced) {
@@ -238,6 +270,9 @@ export function Navbar({
               {NAV_DOCK_ITEMS.map((item) => (
                 <button
                   key={item.id}
+                  ref={(el) => {
+                    itemRefs.current[item.id] = el;
+                  }}
                   className="atd-modern__item portfolio-command-bar__item"
                   data-dock-item
                   type="button"
@@ -308,6 +343,7 @@ export function Navbar({
               </button>
 
               <button
+                ref={ctaRef}
                 className="atd-modern__cta portfolio-command-bar__cta"
                 type="button"
                 data-active-cta={active === "contact" ? "true" : "false"}
@@ -338,11 +374,7 @@ export function Navbar({
 
         {/* Responsive Mobile Drawer */}
         {mobileOpen ? (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mx-auto mt-2.5 max-w-[1460px] rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] shadow-2xl md:hidden"
-          >
+          <div className="animate-ui-rise mx-auto mt-2.5 max-w-[1460px] rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] shadow-2xl md:hidden">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {NAV_DOCK_ITEMS.map((item) => (
                 <a
@@ -406,7 +438,7 @@ export function Navbar({
                 <span>{copied ? "Copied Email!" : IDENTITY.email}</span>
               </button>
             </div>
-          </motion.div>
+          </div>
         ) : null}
       </div>
     </>

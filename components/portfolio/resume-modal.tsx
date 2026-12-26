@@ -27,7 +27,12 @@ export function ResumeModal({
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [open, onClose]);
 
   const handlePrint = () => {
@@ -58,10 +63,10 @@ export function ResumeModal({
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.97 }}
+            initial={{ opacity: 0.7, y: 14, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 250, damping: 26 }}
+            exit={{ opacity: 0, y: 10, scale: 0.985 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
             data-track-section="ResumeModal"
             className="resume-dialog-shell flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-2 border-[#ef5530] bg-[#160504] text-[#fff4d8] shadow-2xl"
@@ -104,7 +109,7 @@ export function ResumeModal({
             </div>
 
             {/* Clean Printable ATS Sheet */}
-            <div className="resume-sheet-scroll overflow-y-auto bg-[#faf7f2] p-5 text-[#111111] sm:p-8">
+            <div className="resume-sheet-scroll overscroll-contain overflow-y-auto bg-[#faf7f2] p-5 text-[#111111] sm:p-8">
               <article id="resume-print-sheet" className="mx-auto max-w-[780px] space-y-4 font-[family-name:var(--font-sans)]">
                 <header className="border-b-2 border-[#160504] pb-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">

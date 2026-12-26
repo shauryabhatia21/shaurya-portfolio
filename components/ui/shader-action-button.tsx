@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { isScrollBusy, onScrollSettled } from "@/lib/scroll-activity";
 import { cn } from "@/lib/utils";
 
 const VERTEX_SHADER = `
@@ -118,7 +119,7 @@ export function ShaderActionButton(props: ShaderActionButtonProps) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const hostRef = React.useRef<HTMLElement>(null);
   const hoverTargetRef = React.useRef(0);
-  const [webglReady, setWebglReady] = React.useState(false);
+  const wakeRef = React.useRef<() => void>(() => {});
 
   React.useEffect(() => {
     if (!useWebGL) return undefined;
@@ -126,129 +127,161 @@ export function ShaderActionButton(props: ShaderActionButtonProps) {
     const host = hostRef.current;
     if (!canvas || !host) return undefined;
 
-    const gl = canvas.getContext("webgl", {
-      alpha: true,
-      antialias: true,
-      depth: false,
-      premultipliedAlpha: true,
-    });
-    if (!gl) return undefined;
-
-    const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
-    const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-    if (!vs || !fs) return undefined;
-
-    const program = gl.createProgram();
-    if (!program) return undefined;
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return undefined;
-
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
-      gl.STATIC_DRAW,
-    );
-
-    const position = gl.getAttribLocation(program, "aPosition");
-    const uTime = gl.getUniformLocation(program, "uTime");
-    const uHover = gl.getUniformLocation(program, "uHover");
-    const uLight = gl.getUniformLocation(program, "uLight");
-    const uSize = gl.getUniformLocation(program, "uSize");
-
-    gl.useProgram(program);
-    gl.enableVertexAttribArray(position);
-    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-
-    let width = 1;
-    let height = 1;
-    const resize = () => {
-      const r = canvas.getBoundingClientRect();
-      // Cap DPR at 1.5 so mobile GPUs avoid 3x fragment fill-rate overhead
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = Math.max(1, r.width);
-      height = Math.max(1, r.height);
-      canvas.width = Math.max(1, Math.round(width * dpr));
-      canvas.height = Math.max(1, Math.round(height * dpr));
-      gl.viewport(0, 0, canvas.width, canvas.height);
-    };
-    resize();
-
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(canvas);
-
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = true;
+    let visible = false;
     let disposed = false;
-    const startedAt = performance.now();
-    let hover = 0;
-    let raf = 0;
-    let markedReady = false;
+    let cleanupWebGL: (() => void) | null = null;
+    let cancelIdle: (() => void) | null = null;
 
-    const scheduleFrame = () => {
-      if (disposed || raf !== 0 || !visible || document.hidden) return;
-      raf = requestAnimationFrame(render);
+    const initWebGL = () => {
+      if (disposed || cleanupWebGL) return;
+      const gl = canvas.getContext("webgl", {
+        alpha: true,
+        antialias: true,
+        depth: false,
+        premultipliedAlpha: true,
+        preserveDrawingBuffer: true,
+      });
+      if (!gl) return;
+
+      const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
+      const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+      if (!vs || !fs) return;
+
+      const program = gl.createProgram();
+      if (!program) return;
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+        gl.STATIC_DRAW,
+      );
+
+      const position = gl.getAttribLocation(program, "aPosition");
+      const uTime = gl.getUniformLocation(program, "uTime");
+      const uHover = gl.getUniformLocation(program, "uHover");
+      const uLight = gl.getUniformLocation(program, "uLight");
+      const uSize = gl.getUniformLocation(program, "uSize");
+
+      gl.useProgram(program);
+      gl.enableVertexAttribArray(position);
+      gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+      let width = 1;
+      let height = 1;
+      const isCoarse = window.matchMedia("(pointer: coarse)").matches;
+      const resize = () => {
+        const r = canvas.getBoundingClientRect();
+        const dpr = isCoarse ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+        width = Math.max(1, r.width);
+        height = Math.max(1, r.height);
+        canvas.width = Math.max(1, Math.round(width * dpr));
+        canvas.height = Math.max(1, Math.round(height * dpr));
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        scheduleFrame();
+      };
+
+      const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const startedAt = performance.now();
+      let hover = 0;
+      let raf = 0;
+
+      const scheduleFrame = () => {
+        if (disposed || raf !== 0 || !visible || document.hidden) return;
+        raf = requestAnimationFrame(render);
+      };
+
+      const render = (now: number) => {
+        raf = 0;
+        if (disposed || !visible || document.hidden) return;
+
+        if (!isScrollBusy()) {
+          hover += (hoverTargetRef.current - hover) * 0.12;
+          if (Math.abs(hoverTargetRef.current - hover) < 0.005) {
+            hover = hoverTargetRef.current;
+          }
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.useProgram(program);
+          gl.uniform1f(
+            uTime,
+            motionQuery.matches ? 2.4 : (now - startedAt) / 1000,
+          );
+          gl.uniform1f(uHover, hover);
+          gl.uniform1f(uLight, variant === "cream" ? 1 : 0);
+          gl.uniform2f(uSize, width, height);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+
+        // Keep rendering continuously while hovering/focusing/settling; stop RAF completely at rest on mobile
+        if (hoverTargetRef.current > 0 || hover > 0.005) {
+          scheduleFrame();
+        }
+      };
+
+      resize();
+      const resizeObserver = new ResizeObserver(resize);
+      resizeObserver.observe(canvas);
+
+      wakeRef.current = scheduleFrame;
+      scheduleFrame();
+
+      cleanupWebGL = () => {
+        if (raf) cancelAnimationFrame(raf);
+        resizeObserver.disconnect();
+        gl.deleteBuffer(buffer);
+        gl.deleteProgram(program);
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
+      };
     };
 
-    const render = (now: number) => {
-      raf = 0;
-      if (disposed || !visible || document.hidden) return;
-
-      hover += (hoverTargetRef.current - hover) * 0.09;
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.useProgram(program);
-      gl.uniform1f(
-        uTime,
-        motionQuery.matches ? 2.4 : (now - startedAt) / 1000,
-      );
-      gl.uniform1f(uHover, hover);
-      gl.uniform1f(uLight, variant === "cream" ? 1 : 0);
-      gl.uniform2f(uSize, width, height);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (!markedReady) {
-        markedReady = true;
-        setWebglReady(true);
-      }
-
-      scheduleFrame();
+    const scheduleInit = () => {
+      cancelIdle?.();
+      cancelIdle = onScrollSettled(initWebGL, 260);
     };
 
     const io = new IntersectionObserver(
       ([entry]) => {
-        visible = entry?.isIntersecting ?? true;
+        visible = entry?.isIntersecting ?? false;
         if (visible) {
-          scheduleFrame();
+          if (cleanupWebGL) wakeRef.current();
+          else scheduleInit();
         }
       },
-      { rootMargin: "80px" },
+      { rootMargin: "100px" },
     );
     io.observe(host);
 
     const onVisibility = () => {
-      if (!document.hidden && visible) {
-        scheduleFrame();
+      if (!document.hidden && visible && cleanupWebGL) {
+        wakeRef.current();
       }
     };
+    const onWake = () => {
+      visible = true;
+      if (!cleanupWebGL) initWebGL();
+      else wakeRef.current();
+    };
+    host.addEventListener("pointerenter", onWake, { passive: true });
+    host.addEventListener("focus", onWake, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
-
-    scheduleFrame();
 
     return () => {
       disposed = true;
-      if (raf) cancelAnimationFrame(raf);
-      document.removeEventListener("visibilitychange", onVisibility);
+      cancelIdle?.();
       io.disconnect();
-      resizeObserver.disconnect();
-      gl.deleteBuffer(buffer);
-      gl.deleteProgram(program);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
+      host.removeEventListener("pointerenter", onWake);
+      host.removeEventListener("focus", onWake);
+      document.removeEventListener("visibilitychange", onVisibility);
+      cleanupWebGL?.();
     };
   }, [useWebGL, variant]);
 
@@ -257,7 +290,6 @@ export function ShaderActionButton(props: ShaderActionButtonProps) {
     variant === "cream"
       ? "star-portal-pill--cream border-[#fff4d8]/80 text-[#160504]"
       : "star-portal-pill--dark border-[#fff4d8]/30 text-[#fff4d8]",
-    webglReady ? "bg-transparent" : "",
     className,
   );
 
@@ -294,12 +326,14 @@ export function ShaderActionButton(props: ShaderActionButtonProps) {
         className={baseClasses}
         onPointerEnter={() => {
           hoverTargetRef.current = 1;
+          wakeRef.current();
         }}
         onPointerLeave={() => {
           hoverTargetRef.current = 0;
         }}
         onFocus={() => {
           hoverTargetRef.current = 1;
+          wakeRef.current();
         }}
         onBlur={() => {
           hoverTargetRef.current = 0;
@@ -327,12 +361,14 @@ export function ShaderActionButton(props: ShaderActionButtonProps) {
       className={baseClasses}
       onPointerEnter={() => {
         hoverTargetRef.current = 1;
+        wakeRef.current();
       }}
       onPointerLeave={() => {
         hoverTargetRef.current = 0;
       }}
       onFocus={() => {
         hoverTargetRef.current = 1;
+        wakeRef.current();
       }}
       onBlur={() => {
         hoverTargetRef.current = 0;

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import {
   AlertCircle,
   ArrowRight,
@@ -51,12 +50,14 @@ export function ContactFooterSection({
   >({ kind: "idle" });
   const [noteCopied, setNoteCopied] = React.useState(false);
   const [hideFloatingCta, setHideFloatingCta] = React.useState(false);
+  const [avatarLoaded, setAvatarLoaded] = React.useState(false);
   const footerRef = React.useRef<HTMLElement>(null);
-  const { scrollYProgress: footerProgress } = useScroll({
-    target: footerRef,
-    offset: ["start end", "end end"],
-  });
-  const wordmarkScale = useTransform(footerProgress, [0, 1], [0.92, 1]);
+  const avatarImgRef = React.useRef<HTMLImageElement>(null);
+
+  React.useEffect(() => {
+    const img = avatarImgRef.current;
+    if (img?.complete && img.naturalWidth > 0) setAvatarLoaded(true);
+  }, []);
 
   React.useEffect(() => {
     const el = footerRef.current;
@@ -206,7 +207,7 @@ export function ContactFooterSection({
     <footer
       ref={footerRef}
       id="contact"
-      className="slant-band-reverse tech-surface relative overflow-hidden bg-[var(--band-footer-bg)] text-[var(--band-footer-fg)] pt-14 pb-10 sm:pt-20 lg:pt-24 lg:pb-12"
+      className="slant-band-reverse tech-surface relative overflow-hidden bg-[var(--band-footer-bg)] text-[var(--band-footer-fg)] pt-14 pb-28 sm:pt-20 lg:pt-24 lg:pb-12"
     >
       <TechBandBackdrop variant="contact" />
       <div className="relative z-10 mx-auto max-w-[1640px] px-4 sm:px-5 lg:px-10">
@@ -214,11 +215,11 @@ export function ContactFooterSection({
         <div className="grid gap-6 md:grid-cols-12 md:items-center md:gap-6 lg:gap-10">
           <div className="relative md:col-span-6">
             <div className="flex flex-wrap items-center justify-between gap-4 md:block">
-              <div data-gsap-heading className="relative inline-block">
+              <div data-gsap-heading className="relative inline-block pr-10 md:pr-12">
                 <h2 className="font-condensed text-[clamp(3.8rem,10.5vw,10.5rem)] uppercase tracking-tight leading-[0.82] text-[#fff4d8]">
                   CONNECT
                 </h2>
-                <span className="animate-badge-float font-script-accent absolute top-1 right-3 -rotate-3 text-3xl font-bold text-[#ef5530] md:top-1.5 md:right-3 md:text-4xl lg:top-2 lg:right-4 lg:text-6xl">
+                <span className="animate-badge-float font-script-accent pointer-events-none absolute -top-2 right-0 -rotate-6 text-3xl font-bold text-[#ef5530] md:-top-2.5 md:text-4xl lg:-top-3 lg:text-6xl">
                   Now
                 </span>
               </div>
@@ -228,13 +229,25 @@ export function ContactFooterSection({
                 data-gsap-pop
                 className="mt-2 inline-flex items-center gap-3 rounded-full border border-[#fff4d8]/25 bg-[#120403]/90 py-1.5 pr-4 pl-1.5 shadow-xl md:mt-4 md:gap-3 lg:mt-5 lg:gap-3.5 lg:pr-5"
               >
-                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-[#ef5530] md:h-11 md:w-11 lg:h-12 lg:w-12">
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[#1e0806] ring-2 ring-[#ef5530] md:h-11 md:w-11 lg:h-12 lg:w-12">
+                  {!avatarLoaded ? (
+                    <div
+                      aria-hidden="true"
+                      className="skeleton-shimmer absolute inset-0 rounded-full"
+                    />
+                  ) : null}
                   <img
+                    ref={avatarImgRef}
                     src="/images/shaurya-avatar.jpg"
                     alt="Shaurya Bhatia"
                     width={96}
                     height={96}
-                    className="h-full w-full rounded-full object-cover object-center"
+                    loading="lazy"
+                    decoding="async"
+                    onLoad={() => setAvatarLoaded(true)}
+                    className={`relative z-10 h-full w-full rounded-full object-cover object-center transition-opacity duration-300 ${
+                      avatarLoaded ? "opacity-100" : "opacity-0"
+                    }`}
                   />
                 </div>
                 <div>
@@ -253,15 +266,13 @@ export function ContactFooterSection({
               {["python", "cpp", "sql", "typescript", "threejs", "verilog"].map(
                 (id, idx) => (
                   <div key={id} data-gsap-pill>
-                    <motion.div
-                      whileHover={{ y: -5, scale: 1.08 }}
-                      whileTap={{ scale: 0.94 }}
-                      style={{ rotate: idx % 2 === 0 ? -1.5 : 1.5 }}
-                      transition={{ type: "spring", stiffness: 260, damping: 18 }}
-                      className="flex h-12 w-full items-center justify-center rounded-xl border border-[#fff4d8]/25 bg-[#120403] p-2 shadow-lg md:h-12 md:w-12 md:p-2 lg:h-14 lg:w-14 lg:p-2.5"
+                    <div
+                      className={`flex h-12 w-full items-center justify-center rounded-xl border border-[#fff4d8]/25 bg-[#120403] p-2 shadow-lg transition-transform duration-200 hover:-translate-y-1 hover:scale-105 active:scale-95 md:h-12 md:w-12 md:p-2 lg:h-14 lg:w-14 lg:p-2.5 ${
+                        idx % 2 === 0 ? "-rotate-[1.5deg]" : "rotate-[1.5deg]"
+                      }`}
                     >
                       <TechLogoMark id={id} className="h-7 w-7 md:h-8 md:w-8 lg:h-9 lg:w-9" />
-                    </motion.div>
+                    </div>
                   </div>
                 ),
               )}
@@ -465,7 +476,6 @@ export function ContactFooterSection({
                 <ShaderActionButton
                   href={`mailto:${IDENTITY.email}`}
                   variant="cream"
-                  useWebGL
                   className="h-9 w-full whitespace-nowrap px-1.5 text-[9.5px] md:h-10 md:px-2 md:text-[10.5px] lg:h-12 lg:px-3 lg:text-xs"
                 >
                   <Mail className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
@@ -520,12 +530,9 @@ export function ContactFooterSection({
           <p className="font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e5a97c] lg:text-[11px]">
             SOFTWARE SYSTEMS · 3D WEBGL · AI &amp; DATA · VERILOG RTL
           </p>
-          <motion.div
-            style={{ scale: wordmarkScale }}
-            className="mt-2 font-condensed text-[clamp(3.2rem,13.5vw,12rem)] uppercase tracking-[-0.02em] leading-[0.84] text-[#fff4d8] select-none"
-          >
+          <div className="mt-2 font-condensed text-[clamp(3.2rem,13.5vw,12rem)] uppercase tracking-[-0.02em] leading-[0.84] text-[#fff4d8] select-none">
             SHAURYA BHATIA
-          </motion.div>
+          </div>
         </div>
 
         {/* Bottom Architectural Metadata + BACK TO TOP Circle (AURELLO + ARCA Footer) */}
@@ -596,23 +603,19 @@ export function ContactFooterSection({
       </div>
 
       {/* Subtle Floating Quick Action like ARCA's bottom-right "Get a Pass" box on lg+, hides over footer */}
-      <AnimatePresence>
-        {!hideFloatingCta ? (
-          <motion.a
-            key="floating-dir-cta"
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 18 }}
-            whileHover={{ y: -3, scale: 1.03 }}
-            transition={{ type: "spring", stiffness: 260, damping: 22 }}
-            href="#directory"
-            className="fixed right-4 bottom-4 z-30 hidden items-center gap-3 rounded-xl border border-[#fff4d8]/30 bg-[#120403]/95 px-4 py-2.5 font-[family-name:var(--font-display)] text-xs font-semibold text-[#fff4d8] shadow-2xl backdrop-blur-md transition-colors hover:bg-[#ef5530] xl:inline-flex"
-          >
-            <span>Browse Directory</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </motion.a>
-        ) : null}
-      </AnimatePresence>
+      <a
+        href="#directory"
+        aria-hidden={hideFloatingCta}
+        tabIndex={hideFloatingCta ? -1 : 0}
+        className={`fixed right-4 bottom-4 z-30 hidden items-center gap-3 rounded-xl border border-[#fff4d8]/30 bg-[#120403]/95 px-4 py-2.5 font-[family-name:var(--font-display)] text-xs font-semibold text-[#fff4d8] shadow-2xl backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ef5530] xl:inline-flex ${
+          hideFloatingCta
+            ? "pointer-events-none translate-y-4 opacity-0"
+            : "translate-y-0 opacity-100"
+        }`}
+      >
+        <span>Browse Directory</span>
+        <ArrowRight className="h-3.5 w-3.5" />
+      </a>
     </footer>
   );
 }

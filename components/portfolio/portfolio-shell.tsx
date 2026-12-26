@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { MotionConfig } from "motion/react";
+import dynamic from "next/dynamic";
 import { Navbar } from "@/components/portfolio/navbar";
 import { SmoothScrollAndGsap } from "@/components/portfolio/smooth-scroll-gsap";
 import { HeroSection } from "@/components/portfolio/hero-section";
@@ -12,13 +12,23 @@ import {
   ProjectsDirectoryAndSkills,
 } from "@/components/portfolio/projects-section";
 import { ContactFooterSection } from "@/components/portfolio/contact-footer";
-import {
-  ProjectDeepDiveModal,
-  type InspectableProject,
-} from "@/components/portfolio/project-modal";
-import { ResumeModal } from "@/components/portfolio/resume-modal";
+import type { InspectableProject } from "@/components/portfolio/project-modal";
 import { LaptopExperienceNotice } from "@/components/portfolio/laptop-experience-notice";
 import { trackClick } from "@/lib/client-tracker";
+
+const ProjectDeepDiveModal = dynamic(
+  () =>
+    import("@/components/portfolio/project-modal").then(
+      (m) => m.ProjectDeepDiveModal,
+    ),
+  { ssr: false },
+);
+
+const ResumeModal = dynamic(
+  () =>
+    import("@/components/portfolio/resume-modal").then((m) => m.ResumeModal),
+  { ssr: false },
+);
 
 const INSPECT_LABEL_MAP: Record<string, string> = {
   velora: "VELORA",
@@ -33,7 +43,17 @@ export function PortfolioShell() {
   const [inspected, setInspected] = React.useState<InspectableProject | null>(
     null,
   );
+  const [projectModalLoaded, setProjectModalLoaded] = React.useState(false);
   const [resumeOpen, setResumeOpen] = React.useState(false);
+  const [resumeModalLoaded, setResumeModalLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    if (inspected) setProjectModalLoaded(true);
+  }, [inspected]);
+
+  React.useEffect(() => {
+    if (resumeOpen) setResumeModalLoaded(true);
+  }, [resumeOpen]);
 
   React.useEffect(() => {
     try {
@@ -93,42 +113,44 @@ export function PortfolioShell() {
   };
 
   return (
-    <MotionConfig reducedMotion="user">
-      <SmoothScrollAndGsap>
-        <div
-          data-gsap-scroll-progress
-          aria-hidden="true"
-          className="pointer-events-none fixed top-0 right-0 left-0 z-50 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#ef5530] via-[#e5a97c] to-[#fff4d8]"
+    <SmoothScrollAndGsap>
+      <div
+        data-gsap-scroll-progress
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 right-0 left-0 z-50 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#ef5530] via-[#e5a97c] to-[#fff4d8]"
+      />
+      <div className="min-h-screen bg-[var(--band-hero-bg)] text-[var(--band-hero-fg)]">
+        <Navbar
+          isCreamMode={isCreamMode}
+          onToggleTheme={handleToggleTheme}
+          onOpenResume={() => handleOpenResume("Navbar")}
         />
-        <div className="min-h-screen bg-[var(--band-hero-bg)] text-[var(--band-hero-fg)]">
-          <Navbar
-            isCreamMode={isCreamMode}
-            onToggleTheme={handleToggleTheme}
-            onOpenResume={() => handleOpenResume("Navbar")}
+        <main>
+          <HeroSection
+            onInspect={(item) => handleInspect(item, "Hero")}
+            onOpenResume={() => handleOpenResume("Hero")}
           />
-          <main>
-            <HeroSection
-              onInspect={(item) => handleInspect(item, "Hero")}
-              onOpenResume={() => handleOpenResume("Hero")}
-            />
-            <AboutAndStackSections onOpenResume={() => handleOpenResume("About")} />
-            <EventsAndCredentialsSection />
-            <ProjectsDirectoryAndSkills
-              onInspect={(item) => handleInspect(item, "Projects")}
-            />
-            <CustomerWebsitesSection
-              onInspect={(item) => handleInspect(item, "Customers Websites")}
-            />
-          </main>
-          <ContactFooterSection onOpenResume={() => handleOpenResume("Contact")} />
+          <AboutAndStackSections onOpenResume={() => handleOpenResume("About")} />
+          <EventsAndCredentialsSection />
+          <ProjectsDirectoryAndSkills
+            onInspect={(item) => handleInspect(item, "Projects")}
+          />
+          <CustomerWebsitesSection
+            onInspect={(item) => handleInspect(item, "Customers Websites")}
+          />
+        </main>
+        <ContactFooterSection onOpenResume={() => handleOpenResume("Contact")} />
+        {projectModalLoaded || inspected ? (
           <ProjectDeepDiveModal
             item={inspected}
             onClose={() => setInspected(null)}
           />
+        ) : null}
+        {resumeModalLoaded || resumeOpen ? (
           <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
-          <LaptopExperienceNotice />
-        </div>
-      </SmoothScrollAndGsap>
-    </MotionConfig>
+        ) : null}
+        <LaptopExperienceNotice />
+      </div>
+    </SmoothScrollAndGsap>
   );
 }

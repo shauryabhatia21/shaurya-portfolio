@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { isScrollBusy } from "@/lib/scroll-activity";
 
 type TraceSegment = {
   points: ReadonlyArray<readonly [number, number]>;
@@ -136,20 +137,18 @@ export function HeroTechBackdrop() {
     let isCream = document.documentElement.classList.contains("theme-cream");
     let visible = true;
     let raf = 0;
+    let lastDrawMs = 0;
     const pointer = { x: -9999, y: -9999, active: false };
+    const isCoarse = window.matchMedia("(pointer: coarse)").matches;
+    const traceLayer = document.createElement("canvas");
+    const traceCtx = traceLayer.getContext("2d");
 
-    const syncSize = () => {
-      const rect = host.getBoundingClientRect();
-      width = Math.max(320, Math.round(rect.width));
-      height = Math.max(320, Math.round(rect.height));
-      dpr = Math.min(1.5, window.devicePixelRatio || 1);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const drawFrame = (sec: number) => {
-      ctx.clearRect(0, 0, width, height);
+    const drawStaticTraces = () => {
+      if (!traceCtx) return;
+      traceLayer.width = Math.max(1, Math.round(width * dpr));
+      traceLayer.height = Math.max(1, Math.round(height * dpr));
+      traceCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      traceCtx.clearRect(0, 0, width, height);
 
       const traceStroke = isCream
         ? "rgba(115, 30, 23, 0.14)"
@@ -157,6 +156,50 @@ export function HeroTechBackdrop() {
       const ringStroke = isCream
         ? "rgba(115, 30, 23, 0.22)"
         : "rgba(229, 169, 124, 0.26)";
+
+      traceCtx.lineWidth = 1.2;
+      for (const seg of PCB_TRACES) {
+        traceCtx.strokeStyle = traceStroke;
+        traceCtx.beginPath();
+        seg.points.forEach(([px, py], i) => {
+          const x = px * width;
+          const y = py * height;
+          if (i === 0) traceCtx.moveTo(x, y);
+          else traceCtx.lineTo(x, y);
+        });
+        traceCtx.stroke();
+
+        const [sx, sy] = seg.points[0];
+        const [ex, ey] = seg.points[seg.points.length - 1];
+        for (const [tx, ty] of [
+          [sx * width, sy * height],
+          [ex * width, ey * height],
+        ]) {
+          traceCtx.beginPath();
+          traceCtx.arc(tx, ty, 3, 0, Math.PI * 2);
+          traceCtx.strokeStyle = ringStroke;
+          traceCtx.stroke();
+        }
+      }
+    };
+
+    const syncSize = () => {
+      const rect = host.getBoundingClientRect();
+      width = Math.max(320, Math.round(rect.width));
+      height = Math.max(320, Math.round(rect.height));
+      dpr = isCoarse ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawStaticTraces();
+    };
+
+    const drawFrame = (sec: number) => {
+      ctx.clearRect(0, 0, width, height);
+      if (traceLayer.width > 0 && traceLayer.height > 0) {
+        ctx.drawImage(traceLayer, 0, 0, width, height);
+      }
+
       const meshStroke = isCream
         ? "rgba(115, 30, 23, 0.11)"
         : "rgba(255, 244, 216, 0.12)";
@@ -167,33 +210,6 @@ export function HeroTechBackdrop() {
       const pulseHalo = isCream
         ? "rgba(239, 85, 48, 0.22)"
         : "rgba(255, 244, 216, 0.22)";
-
-      // 1. Orthogonal + 45-deg PCB bus traces & terminal pads
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = traceStroke;
-      for (const seg of PCB_TRACES) {
-        ctx.beginPath();
-        seg.points.forEach(([px, py], i) => {
-          const x = px * width;
-          const y = py * height;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-
-        const [sx, sy] = seg.points[0];
-        const [ex, ey] = seg.points[seg.points.length - 1];
-        for (const [tx, ty] of [
-          [sx * width, sy * height],
-          [ex * width, ey * height],
-        ]) {
-          ctx.beginPath();
-          ctx.arc(tx, ty, 3, 0, Math.PI * 2);
-          ctx.strokeStyle = ringStroke;
-          ctx.stroke();
-        }
-        ctx.strokeStyle = traceStroke;
-      }
 
       // 2. Signal telemetry pulses routing along PCB traces
       for (let i = 0; i < PCB_TRACES.length; i++) {
@@ -262,12 +278,16 @@ export function HeroTechBackdrop() {
     };
 
     const startTime = performance.now();
+    const frameIntervalMs = isCoarse ? 52 : 34;
     const loop = (now: number) => {
       if (!visible || document.hidden || reducedMotion) {
         raf = 0;
         return;
       }
-      drawFrame((now - startTime) * 0.001);
+      if (!isScrollBusy() && now - lastDrawMs >= frameIntervalMs) {
+        lastDrawMs = now;
+        drawFrame((now - startTime) * 0.001);
+      }
       raf = window.requestAnimationFrame(loop);
     };
 
@@ -319,6 +339,7 @@ export function HeroTechBackdrop() {
 
     const themeObserver = new MutationObserver(() => {
       isCream = document.documentElement.classList.contains("theme-cream");
+      drawStaticTraces();
       drawFrame((performance.now() - startTime) * 0.001);
     });
     themeObserver.observe(document.documentElement, {
