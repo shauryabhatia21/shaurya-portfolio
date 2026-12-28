@@ -22,6 +22,10 @@ export const metadata: Metadata = {
     "B.Tech CSE",
     "Google STEP",
     "Software Engineering Portfolio",
+    "AttendX",
+    "Firebase",
+    "Gemini Vision AI",
+    "Capacitor Android",
     "VELORA Three.js",
     "LifeOS AI",
     "LoanEMI Pro",
@@ -36,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Shaurya Bhatia — Software Engineer & Builder Portfolio",
     description:
-      "First-year B.Tech CSE Core builder at Bennett University shipping 3D WebGL games, AI productivity workspaces, FinTech calculators, and CS/RTL systems.",
+      "B.Tech CSE Core builder at Bennett University shipping AttendX (Firebase + Gemini AI + Android), 3D WebGL apps, FinTech calculators, and CS/RTL systems.",
     type: "website",
     locale: "en_IN",
     images: [

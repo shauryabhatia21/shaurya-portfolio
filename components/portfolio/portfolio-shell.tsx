@@ -31,6 +31,7 @@ const ResumeModal = dynamic(
 );
 
 const INSPECT_LABEL_MAP: Record<string, string> = {
+  attendx: "AttendX",
   velora: "VELORA",
   "lifeos-ai": "LifeOS AI",
   "loanemi-pro": "LoanEMI Pro",

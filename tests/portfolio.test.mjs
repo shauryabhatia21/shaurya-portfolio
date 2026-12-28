@@ -46,6 +46,7 @@ const requiredFiles = [
   "components/portfolio/laptop-experience-notice.tsx",
   "lib/device-notice.ts",
   "public/images/shaurya-avatar.jpg",
+  "public/images/previews/attendx.jpg",
   "public/images/previews/velora.jpg",
   "public/images/previews/lifeos-ai.jpg",
   "public/images/previews/loanemi-pro.jpg",
@@ -155,7 +156,10 @@ assert.equal(IDENTITY.name, "Shaurya Bhatia");
 assert.equal(IDENTITY.email, "shauryabhatia177@gmail.com");
 assert.equal(HERO_STATS.length, 3);
 assert.equal(EDUCATION.length, 2);
-assert.equal(FEATURED_PROJECTS.length, 4);
+assert.equal(FEATURED_PROJECTS.length, 5);
+assert.equal(FEATURED_PROJECTS[0]?.id, "attendx");
+assert.equal(FEATURED_PROJECTS[0]?.isFlagship, true);
+assert.ok(projectsSrc.includes("FlagshipSpotlightCard"));
 assert.ok(CUSTOMER_WEBSITES.length >= 2);
 assert.ok(
   CUSTOMER_WEBSITES.some(
@@ -177,6 +181,7 @@ assert.equal(SKILL_GROUPS.length, 6);
 assert.ok(LANGUAGE_LOGOS.some((l) => l.id === "python"));
 assert.ok(LANGUAGE_LOGOS.some((l) => l.id === "cpp"));
 assert.ok(LANGUAGE_LOGOS.some((l) => l.id === "sql"));
+assert.ok(LANGUAGE_LOGOS.some((l) => l.id === "firebase"));
 assert.ok(LANGUAGE_LOGOS.some((l) => l.id === "verilog"));
 const languagesGroup = SKILL_GROUPS.find((g) => g.id === "languages");
 assert.ok(languagesGroup?.skills.includes("C++"));
@@ -203,6 +208,7 @@ for (const filter of PROJECT_FILTERS) {
 assert.deepEqual(
   FEATURED_PROJECTS.map((p) => p.liveUrl),
   [
+    "https://attendx-beta-rosy.vercel.app/",
     "https://shauryabhatia21.github.io/velora/",
     "https://shauryabhatia21.github.io/lifeos-ai/",
     "https://loan-approval-prediction-system-pi.vercel.app/",

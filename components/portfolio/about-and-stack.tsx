@@ -396,12 +396,12 @@ export function AboutAndStackSections({
                   LIVE BUILDS
                 </h2>
               </div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#120403] px-3 py-1 font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#fff4d8] lg:px-4 lg:py-1.5 lg:text-xs">
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#120403] px-3 py-1 font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#fff4d8] lg:px-4 lg:py-1.5 lg:text-xs">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ef5530] opacity-80" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-[#ef5530]" />
                 </span>
-                4 Production Web Deployments
+                6 Live Shipped Deployments
               </span>
             </div>
 
@@ -411,20 +411,40 @@ export function AboutAndStackSections({
                   <div
                     key={proj.id}
                     data-gsap-pop
-                    className={cn("h-full", idx % 2 === 1 ? "sm:translate-y-2.5 lg:translate-y-3" : "")}
+                    className={cn(
+                      "h-full",
+                      proj.isFlagship
+                        ? "col-span-2"
+                        : idx % 2 === 0
+                          ? "sm:translate-y-2 lg:translate-y-2.5"
+                          : "",
+                    )}
                   >
                     <a
                       href={proj.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={cn(
-                        "group block h-full rounded-2xl border border-[#160504]/25 bg-[#120403] p-3 text-[#fff4d8] shadow-xl transition-all duration-200 hover:-translate-y-1.5 hover:rotate-0 hover:border-[#ef5530] active:scale-[0.98] lg:p-4",
-                        idx % 2 === 0 ? "-rotate-[0.7deg]" : "rotate-[0.7deg]",
+                        "group block h-full rounded-2xl border p-3 text-[#fff4d8] shadow-xl transition-all duration-200 hover:-translate-y-1.5 hover:rotate-0 hover:border-[#ef5530] active:scale-[0.98] lg:p-4",
+                        proj.isFlagship
+                          ? "border-2 border-[#ef5530] bg-gradient-to-br from-[#1b0504] via-[#120403] to-[#2e0b08]"
+                          : cn(
+                              "border-[#160504]/25 bg-[#120403]",
+                              idx % 2 === 0 ? "-rotate-[0.7deg]" : "rotate-[0.7deg]",
+                            ),
                       )}
                     >
-                      <div className="flex items-center justify-between gap-2 font-[family-name:var(--font-display)] text-[9px] font-semibold tracking-[0.06em] text-[#e5a97c] lg:text-[10px]">
-                        <span>{proj.badge}</span>
-                        <span className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                      <div className="flex items-center justify-between gap-2 font-[family-name:var(--font-display)] text-[9px] font-semibold tracking-[0.06em] lg:text-[10px]">
+                        <span
+                          className={
+                            proj.isFlagship
+                              ? "rounded-full bg-[#ef5530] px-2 py-0.5 font-bold uppercase text-[#fff4d8]"
+                              : "text-[#e5a97c]"
+                          }
+                        >
+                          {proj.badge}
+                        </span>
+                        <span className="text-[#e5a97c] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                           ↗
                         </span>
                       </div>
@@ -442,10 +462,10 @@ export function AboutAndStackSections({
               <div className="grid gap-4 border-t border-current/25 pt-5 sm:grid-cols-2 md:col-span-6 md:border-t-0 md:border-l md:pt-0 md:pl-6 lg:gap-6 lg:pl-8">
                 <div data-gsap-pop>
                   <p className="font-[family-name:var(--font-display)] text-[11px] font-bold uppercase tracking-[0.08em] text-[#731e17] lg:text-xs">
-                    From WebGL to FinTech
+                    Flagship Cloud to 3D WebGL
                   </p>
                   <p className="mt-1.5 text-xs leading-relaxed font-medium md:text-[13px] lg:mt-2 lg:text-base">
-                    Every featured build runs live in production — from a 120 Hz Three.js coastal driving simulator with automated Node verification suites to Gemini Vision productivity tooling and zero-tracking Indian EMI analytics.
+                    Led by AttendX (React 19, Firebase Cloud, Gemini Vision AI &amp; Android Capacitor) alongside a 120 Hz Three.js driving simulator, AI workspace, and FinTech EMI analytics.
                   </p>
                 </div>
                 <div data-gsap-pop>

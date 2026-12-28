@@ -184,6 +184,14 @@ export function TechLogoMark({
           </g>
         </svg>
       );
+    case "firebase":
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M16 46L23 12l10 17-7 13z" fill="#FFA000" />
+          <path d="M16 46l24-31 8 31-16 9z" fill="#F57C00" />
+          <path d="M16 46l18-17 14 17-16 9z" fill="#FFCA28" />
+        </svg>
+      );
     case "threejs":
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
@@ -306,6 +314,7 @@ export function TechLogoMark({
 }
 
 export const LIVE_PROJECT_PREVIEWS: Record<string, string> = {
+  attendx: "/images/previews/attendx.jpg",
   velora: "/images/previews/velora.jpg",
   "lifeos-ai": "/images/previews/lifeos-ai.jpg",
   "loanemi-pro": "/images/previews/loanemi-pro.jpg",
@@ -378,6 +387,36 @@ export function ProjectLivePreview({
 
 export function ProjectCardArt({ id }: { id: string }) {
   const cardH = "h-[78px] sm:h-28 p-2 sm:p-3";
+  if (id === "attendx") {
+    return (
+      <div className={`relative ${cardH} w-full overflow-hidden rounded-xl border border-[#ef5530]/45 bg-[#220709]`}>
+        <img
+          src={LIVE_PROJECT_PREVIEWS.attendx}
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-22 saturate-90"
+        />
+        <div className="relative z-10 flex h-full flex-col justify-between font-mono text-[10px] text-[#fff4d8]">
+          <div className="flex items-center justify-between gap-1">
+            <span className="rounded bg-[#ef5530] px-1.5 py-0.5 text-[9px] font-bold text-[#fff4d8]">
+              ★ FLAGSHIP #1
+            </span>
+            <span className="text-[#e5a97c]">FIREBASE + AI</span>
+          </div>
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-[#fff4d8]/20 bg-[#160504]/88 px-2.5 py-1.5">
+            <div>
+              <div className="text-[8px] text-[#e5a97c]">SAFE BUNK ENGINE</div>
+              <div className="text-xs font-bold text-[#fff4d8]">84.2% SAFE · +14</div>
+            </div>
+            <span className="rounded bg-[#fff4d8] px-1.5 py-0.5 text-[8.5px] font-bold text-[#160504]">
+              92 TESTS
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (id === "velora") {
     return (
       <div className={`relative ${cardH} w-full overflow-hidden rounded-xl border border-[#fff4d8]/15 bg-[#230906]`}>

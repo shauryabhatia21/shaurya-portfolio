@@ -41,6 +41,7 @@ interface ArcCardItem {
   badge: string;
   scope: string;
   metric: string;
+  isFlagship?: boolean;
   liveUrl?: string;
   repoUrl: string;
   inspectable: InspectableProject;
@@ -54,6 +55,7 @@ const ARC_PROJECT_ITEMS: ArcCardItem[] = [
     badge: p.badge,
     scope: p.locationOrScope,
     metric: p.cardMetric,
+    isFlagship: p.isFlagship,
     liveUrl: p.liveUrl,
     repoUrl: p.repoUrl ?? p.liveUrl,
     inspectable: { kind: "featured" as const, data: p },
@@ -590,7 +592,14 @@ export function HeroSection({
                         {item.subtitle}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-[#fff4d8] px-1.5 py-0.5 font-[family-name:var(--font-display)] text-[6.5px] font-bold uppercase tracking-[0.04em] text-[#160504] sm:px-2 sm:text-[8.5px] sm:tracking-[0.05em] lg:px-2.5 lg:text-[10px] lg:tracking-[0.06em]">
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full px-1.5 py-0.5 font-[family-name:var(--font-display)] text-[6.5px] font-bold uppercase tracking-[0.04em] sm:px-2 sm:text-[8.5px] sm:tracking-[0.05em] lg:px-2.5 lg:text-[10px] lg:tracking-[0.06em]",
+                        item.isFlagship
+                          ? "bg-[#ef5530] text-[#fff4d8]"
+                          : "bg-[#fff4d8] text-[#160504]",
+                      )}
+                    >
                       {item.badge}
                     </span>
                   </div>
@@ -796,8 +805,12 @@ export function HeroSection({
                     useWebGL
                     className="h-8 whitespace-nowrap px-2.5 text-[10px] shadow-xl md:h-9 md:px-3.5 md:text-[10.5px] lg:h-11 lg:px-6 lg:text-xs"
                   >
-                    <span className="sm:hidden">12 Builds</span>
-                    <span className="hidden sm:inline">Explore All 12 Builds</span>
+                    <span className="sm:hidden">
+                      {FEATURED_PROJECTS.length + ENGINEERING_REPOS.length} Builds
+                    </span>
+                    <span className="hidden sm:inline">
+                      Explore All {FEATURED_PROJECTS.length + ENGINEERING_REPOS.length} Builds
+                    </span>
                     <ArrowRight className="h-3 w-3 shrink-0 transition-transform group-hover:translate-x-1 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
                   </ShaderActionButton>
                 </Magnetic>

@@ -34,6 +34,7 @@ export const SECTION_DOM_MAP: ReadonlyArray<{
 ];
 
 const FEATURED_LABEL_MAP: Record<string, string> = {
+  attendx: "AttendX",
   velora: "VELORA",
   "lifeos-ai": "LifeOS AI",
   "loanemi-pro": "LoanEMI Pro",

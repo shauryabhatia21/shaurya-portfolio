@@ -18,6 +18,8 @@ export interface FeaturedProject {
   liveUrl: string;
   repoUrl?: string;
   badge: string;
+  priorityLabel?: string;
+  isFlagship?: boolean;
   cardMetric: string;
   locationOrScope: string;
   deepDive: {
@@ -103,8 +105,8 @@ export const IDENTITY = {
 } as const;
 
 export const HERO_STATS = [
-  { value: "5", label: "Live Apps Shipped" },
-  { value: "15", label: "GitHub Repositories" },
+  { value: "6", label: "Live Apps Shipped" },
+  { value: "16", label: "GitHub Repositories" },
   { value: "4", label: "Verified Credentials" },
 ] as const;
 
@@ -171,13 +173,19 @@ export const LANGUAGE_LOGOS: LanguageLogoItem[] = [
     id: "typescript",
     name: "TypeScript",
     category: "Strict Types",
-    projectsNote: "Braj Poshak, LoanEMI Pro & Portfolio",
+    projectsNote: "AttendX, Braj Poshak & Portfolio",
   },
   {
     id: "react",
     name: "React 19",
     category: "Frontend UI",
-    projectsNote: "Braj Poshak & LoanEMI Pro",
+    projectsNote: "AttendX, Braj Poshak & LoanEMI Pro",
+  },
+  {
+    id: "firebase",
+    name: "Firebase",
+    category: "Auth · Firestore · FCM",
+    projectsNote: "AttendX & Braj Poshak Cloud Sync",
   },
   {
     id: "threejs",
@@ -201,7 +209,7 @@ export const LANGUAGE_LOGOS: LanguageLogoItem[] = [
     id: "nodejs",
     name: "Node.js",
     category: "Backend · Tests",
-    projectsNote: "VELORA Checks & Store APIs",
+    projectsNote: "AttendX APIs, VELORA & Store",
   },
   {
     id: "verilog",
@@ -219,11 +227,56 @@ export const LANGUAGE_LOGOS: LanguageLogoItem[] = [
     id: "git",
     name: "Git & Linux",
     category: "Tooling · CLI",
-    projectsNote: "14 Public Repositories",
+    projectsNote: "16 Public Repositories",
   },
 ];
 
 export const FEATURED_PROJECTS: FeaturedProject[] = [
+  {
+    id: "attendx",
+    title: "AttendX — Full-Stack Attendance & Safe-Bunk Ecosystem",
+    shortTitle: "AttendX",
+    subtitle: "Flagship #1 Build · Web PWA, Android App, Firebase Cloud & Gemini Vision AI",
+    category: "Live Web & 3D",
+    tags: ["Live Web & 3D", "AI & Data"],
+    badge: "★ #1 Flagship Build",
+    priorityLabel: "Top Priority System · Full-Stack + AI + Android",
+    isFlagship: true,
+    cardMetric: "Firebase · Gemini AI · 92 Tests",
+    locationOrScope: "React 19 · Firebase · Capacitor · Vercel",
+    summary:
+      "Flagship production attendance intelligence ecosystem spanning a responsive Web PWA, Capacitor 7 Android app, Firebase Auth/Firestore/FCM/Functions backend, and Gemini Vision AI timetable scanner.",
+    highlights: [
+      "Deterministic Attendance & Safe-Bunk Engine using integer-scaled fixed-point arithmetic (1000x precision) for exact 75% safe future absences, recovery class counts, and 730-day multi-day Leave Recovery simulation.",
+      "Multimodal Gemini Vision Timetable Scanner (/api/ai/scan-timetable with automatic multi-model failover) + live Firestore-grounded AI Chatbot Assistant capable of simulating bunks and executing one-tap class actions.",
+      "Production Cloud & Mobile Engineering: 574-line default-deny Firestore Security Rules, HMAC Email OTP password reset, stealth scrypt Admin Console, Capacitor 7 Android local 7-day alarms, and 92 automated unit/UI tests + emulator suites.",
+    ],
+    stack: [
+      "React 19",
+      "TypeScript",
+      "TailwindCSS v4",
+      "Firebase",
+      "Gemini Vision AI",
+      "Capacitor Android",
+      "Vercel Serverless",
+      "Vitest",
+    ],
+    liveUrl: "https://attendx-beta-rosy.vercel.app/",
+    repoUrl: "https://github.com/shauryabhatia21/attendx",
+    deepDive: {
+      role: "Solo System Architect, Full-Stack & Mobile Engineer (Best Project #1)",
+      architecture:
+        "Hybrid client + serverless architecture: Vite 6 / React 19 SPA + offline Service Worker PWA + Capacitor 7 Android wrapper synchronized against Firebase Auth, Cloud Firestore (574-line schema-validated rules), Cloud Functions v2 (Asia/Kolkata cron + write triggers), and 11 Vercel serverless modules handling Gemini Vision failover, HMAC-SHA256 Email OTP, and timing-safe Admin operations.",
+      engineeringMetrics: [
+        "55 frontend TypeScript modules, 11 Vercel API modules & Cloud Functions v2",
+        "Integer-scaled Safe-Bunk & 730-day Leave Recovery math with zero IEEE-754 boundary drift",
+        "Multimodal Gemini Vision timetable extraction + Firestore-backed AI Assistant",
+        "Verified by 14 Vitest unit/UI test suites (92 passing tests) + Firestore Rules emulator tests",
+      ],
+      verification:
+        "Continuously verified via tsc --noEmit, ESLint, 14 Vitest unit/UI suites (92 tests), Firebase Firestore Security Rules & Emulator integration suites, plus live Vercel production endpoint benchmarks.",
+    },
+  },
   {
     id: "velora",
     title: "VELORA — 3D Open-Road Driving Game",
@@ -709,10 +762,10 @@ export const ACHIEVEMENTS = [
   {
     id: "shipped-4-live",
     num: "1",
-    metric: "4 Live + 14 Repos",
-    title: "First-Semester Shipping Velocity",
+    metric: "6 Live + 16 Repos",
+    title: "AttendX Flagship & Shipping Velocity",
     description:
-      "Shipped 4 live deployed web applications (VELORA, LifeOS AI, LoanEMI Pro, Braj Poshak) alongside 14 public GitHub repositories in the very first semester of B.Tech CSE.",
+      "Built AttendX (Web PWA, Android Capacitor, Firebase Cloud & Gemini Vision AI) alongside 5 more live apps (VELORA, LifeOS AI, LoanEMI Pro, Braj Poshak, thelittlemadee) and 16 public repositories.",
   },
   {
     id: "verified-creds",
@@ -733,10 +786,10 @@ export const ACHIEVEMENTS = [
   {
     id: "velora-tests",
     num: "4",
-    metric: "2,924 Samples",
-    title: "Automated 3D Engine Verification",
+    metric: "92 + 2,924 Checks",
+    title: "Production Test & Simulation Rigor",
     description:
-      "Engineered an automated Node verification suite (physics, steering, upgrade, and 85 UI element checks) for a custom 3D WebGL browser driving engine (VELORA).",
+      "Verified AttendX with 92 Vitest unit/UI tests + Firestore Rules suites, alongside VELORA's 2,924 road geometry samples & 85 automated UI/physics assertions.",
   },
 ] as const;
 
@@ -759,30 +812,30 @@ export const SKILL_GROUPS: SkillGroup[] = [
   },
   {
     id: "frontend-3d",
-    title: "Frontend & 3D / Interactive Web",
+    title: "Frontend, Mobile & 3D Web",
     tag: "02",
     skills: [
       "React 19",
+      "Next.js 16",
+      "Capacitor 7 (Android)",
       "TailwindCSS",
+      "PWA Service Workers",
       "Three.js / WebGL",
       "Chart.js",
-      "Web Audio API",
-      "Gamepad API",
-      "Web Speech API",
+      "Web Audio & Gamepad APIs",
     ],
   },
   {
     id: "backend-db",
-    title: "Backend, Databases & Deployment",
+    title: "Backend, Cloud & Security",
     tag: "03",
     skills: [
+      "Firebase (Auth, Firestore, FCM, Functions)",
       "Node.js",
+      "Vercel Serverless",
       "MySQL Schema Design & Normalization",
-      "Relational Databases",
-      "localStorage",
-      "Vercel",
-      "GitHub Pages",
-      "Cloud & DevOps fundamentals",
+      "Firestore Security Rules",
+      "HMAC / Scrypt Auth & OTP",
     ],
   },
   {
@@ -808,7 +861,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
       "OOP",
       "Pygame",
       "Tkinter GUI",
-      "Automated Testing & Verification Scripts",
+      "Vitest & Automated Testing",
       "Digital Logic & FSMs / RISC-V Architecture",
     ],
   },
@@ -816,7 +869,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
     id: "tools",
     title: "Tools",
     tag: "06",
-    skills: ["Git", "GitHub", "VS Code", "Linux", "Bash"],
+    skills: ["Git", "GitHub", "VS Code", "Linux", "Bash", "Android Studio"],
   },
 ];
 

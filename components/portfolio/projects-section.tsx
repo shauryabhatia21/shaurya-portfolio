@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   ArrowUpRight,
   Code2,
+  Crown,
   ExternalLink,
   FolderGit2,
   Gamepad2,
@@ -50,6 +51,8 @@ export function ProjectsDirectoryAndSkills({
 
   const majorRepos = visibleRepos.filter((r) => !r.isCompact);
   const foundationRepos = visibleRepos.filter((r) => r.isCompact);
+  const flagshipProject = visibleFeatured.find((p) => p.isFlagship) ?? null;
+  const standardFeatured = visibleFeatured.filter((p) => !p.isFlagship);
 
   return (
     <section
@@ -74,7 +77,7 @@ export function ProjectsDirectoryAndSkills({
 
           <div className="mt-5 grid gap-4 border-t border-current/20 pt-5 md:grid-cols-12 md:items-center md:gap-4 lg:mt-6 lg:gap-6 lg:pt-6">
             <p className="text-sm leading-relaxed opacity-90 md:col-span-5 md:text-[14px] lg:text-lg">
-              Filter across Shaurya’s 4 live deployed applications, AI &amp; data tools, Python/SQL enterprise suites, and core CS repositories. Click any card to inspect architecture and verification tests.
+              Led by <strong className="font-bold text-[#fff4d8]">AttendX</strong> (#1 Flagship Ecosystem), filter across Shaurya’s 6 live deployed applications, AI &amp; data tools, Python/SQL enterprise suites, and core CS repositories.
             </p>
 
             {/* Filter Tab Bar */}
@@ -133,16 +136,34 @@ export function ProjectsDirectoryAndSkills({
           </div>
         ) : null}
 
+        {/* #1 Priority Flagship Build Spotlight (AttendX) */}
+        {flagshipProject ? (
+          <div className="mt-9 lg:mt-12">
+            <h3 className="mb-4 flex items-center gap-2 font-[family-name:var(--font-display)] text-[11px] font-bold uppercase tracking-[0.12em] text-[#ef5530] lg:mb-5 lg:text-xs">
+              <Crown className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
+              <span>Priority Spotlight · Best Engineering Project (#1)</span>
+            </h3>
+            <FlagshipSpotlightCard
+              project={flagshipProject}
+              onInspect={() => onInspect({ kind: "featured", data: flagshipProject })}
+            />
+          </div>
+        ) : null}
+
         {/* Featured Live Applications Grid */}
-        {visibleFeatured.length > 0 ? (
+        {standardFeatured.length > 0 ? (
           <div className="mt-9 lg:mt-12">
             <h3 className="mb-4 flex items-center gap-2 font-[family-name:var(--font-display)] text-[11px] font-bold uppercase tracking-[0.12em] opacity-85 lg:mb-5 lg:text-xs">
               <Sparkles className="h-3.5 w-3.5 text-[#ef5530] lg:h-4 lg:w-4" />
-              <span>Featured Live Deployed Projects ({visibleFeatured.length})</span>
+              <span>
+                {flagshipProject
+                  ? `More Live Deployed Applications (${standardFeatured.length})`
+                  : `Featured Live Deployed Projects (${standardFeatured.length})`}
+              </span>
             </h3>
 
             <div className="grid gap-4 md:grid-cols-2 lg:gap-6">
-              {visibleFeatured.map((project, index) => (
+              {standardFeatured.map((project, index) => (
                 <FeaturedProjectCard
                   key={`${selectedCategory}-${project.id}`}
                   project={project}
@@ -385,6 +406,126 @@ export function CustomerWebsitesSection({
         </div>
       </div>
     </section>
+  );
+}
+
+function FlagshipSpotlightCard({
+  project,
+  onInspect,
+}: {
+  project: FeaturedProject;
+  onInspect: () => void;
+}) {
+  return (
+    <article className="animate-ui-rise overflow-hidden rounded-3xl border-2 border-[#ef5530] bg-gradient-to-br from-[#190504] via-[#120403] to-[#260908] text-[#fff4d8] shadow-[0_28px_70px_rgba(239,85,48,0.18)]">
+      <div className="grid gap-5 p-4 md:grid-cols-12 md:items-center md:gap-6 md:p-6 lg:gap-8 lg:p-7">
+        {/* Left: Oversized Live Snapshot & Engineering Metrics */}
+        <div className="space-y-3 md:col-span-6">
+          <ProjectLivePreview
+            id={project.id}
+            title={project.title}
+            heightClass="h-44 md:h-56 lg:h-64"
+          />
+
+          <div className="grid grid-cols-3 gap-2 font-mono text-[10px] lg:gap-2.5 lg:text-[11px]">
+            <div className="rounded-xl border border-[#fff4d8]/15 bg-[#1b0706] px-2.5 py-2">
+              <span className="block text-[9px] uppercase text-[#e5a97c]">Platforms</span>
+              <span className="font-bold text-[#fff4d8]">Web PWA + Android</span>
+            </div>
+            <div className="rounded-xl border border-[#fff4d8]/15 bg-[#1b0706] px-2.5 py-2">
+              <span className="block text-[9px] uppercase text-[#e5a97c]">Backend</span>
+              <span className="font-bold text-[#fff4d8]">Firebase + 11 APIs</span>
+            </div>
+            <div className="rounded-xl border border-[#ef5530]/40 bg-[#731e17]/40 px-2.5 py-2">
+              <span className="block text-[9px] uppercase text-[#fcecd3]">Quality</span>
+              <span className="font-bold text-[#fff4d8]">92 Unit + Rules</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Flagship Architecture Narrative & Actions */}
+        <div className="flex h-full flex-col justify-between gap-4 md:col-span-6">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef5530] px-3 py-1 font-[family-name:var(--font-display)] text-[10px] font-bold uppercase tracking-[0.08em] text-[#fff4d8] shadow-sm">
+                <Crown className="h-3 w-3" />
+                <span>{project.badge}</span>
+              </span>
+              <span className="font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#e5a97c]">
+                {project.priorityLabel ?? project.locationOrScope}
+              </span>
+            </div>
+
+            <h4 className="mt-3 font-[family-name:var(--font-display)] text-xl leading-tight font-extrabold tracking-tight md:text-2xl lg:text-3xl">
+              {project.title}
+            </h4>
+            <p className="mt-1 text-xs font-medium text-[#e5a97c] lg:text-sm">
+              {project.subtitle}
+            </p>
+            <p className="mt-2.5 text-xs leading-relaxed text-[#fcecd3]/90 lg:text-sm">
+              {project.summary}
+            </p>
+
+            <ul className="mt-3 space-y-1.5 text-[11px] leading-relaxed text-[#fcecd3]/85 lg:text-xs">
+              {project.highlights.map((point) => (
+                <li key={point} className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ef5530]" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="space-y-3 border-t border-[#fff4d8]/15 pt-3.5">
+            <div className="flex flex-wrap gap-1.5">
+              {project.stack.map((tech) => (
+                <span
+                  key={tech}
+                  className="rounded-md border border-[#ef5530]/35 bg-[#731e17]/45 px-2.5 py-0.5 font-mono text-[10px] text-[#fff4d8] lg:text-[11px]"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 lg:gap-3">
+              <ShaderActionButton
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="cream"
+                className="h-9 px-4 text-xs"
+              >
+                <span>Open Live App</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </ShaderActionButton>
+
+              {project.repoUrl ? (
+                <ShaderActionButton
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="dark"
+                  className="h-9 px-4 text-xs"
+                >
+                  <GitHubIcon className="h-3.5 w-3.5" />
+                  <span>Source Code</span>
+                </ShaderActionButton>
+              ) : null}
+
+              <ShaderActionButton
+                variant="dark"
+                onClick={onInspect}
+                className="ml-auto h-9 border border-[#ef5530]/60 px-4 text-xs"
+              >
+                <Layers className="h-3.5 w-3.5" />
+                <span>Architecture Deep-Dive</span>
+              </ShaderActionButton>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
   );
 }
 
