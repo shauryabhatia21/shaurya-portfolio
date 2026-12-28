@@ -173,7 +173,9 @@ export function ProjectDeepDiveModal({
                     className="inline-flex h-10 items-center gap-2 rounded-full bg-[#fff4d8] px-5 text-xs font-bold uppercase tracking-wider text-[#160504] transition hover:bg-[#ef5530] hover:text-[#fff4d8]"
                   >
                     <span>
-                      {item.data.repoUrl ? "Open Live App" : "Visit Website"}
+                      {item.data.repoUrl || (item.kind === "featured" && item.data.isFlagship)
+                        ? "Open Live App"
+                        : "Visit Website"}
                     </span>
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>

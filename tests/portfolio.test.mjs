@@ -215,6 +215,8 @@ assert.deepEqual(
     "https://braj-poshak-studio.vercel.app/",
   ],
 );
+const attendxFeatured = FEATURED_PROJECTS.find((p) => p.id === "attendx");
+assert.equal(attendxFeatured?.repoUrl, undefined);
 const brajFeatured = FEATURED_PROJECTS.find((p) => p.id === "braj-poshak");
 const brajCustomer = CUSTOMER_WEBSITES.find((p) => p.id === "braj-poshak");
 assert.equal(brajFeatured?.repoUrl, undefined);

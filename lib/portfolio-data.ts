@@ -106,7 +106,7 @@ export const IDENTITY = {
 
 export const HERO_STATS = [
   { value: "6", label: "Live Apps Shipped" },
-  { value: "16", label: "GitHub Repositories" },
+  { value: "15", label: "GitHub Repositories" },
   { value: "4", label: "Verified Credentials" },
 ] as const;
 
@@ -227,7 +227,7 @@ export const LANGUAGE_LOGOS: LanguageLogoItem[] = [
     id: "git",
     name: "Git & Linux",
     category: "Tooling · CLI",
-    projectsNote: "16 Public Repositories",
+    projectsNote: "15 Public Repositories",
   },
 ];
 
@@ -262,7 +262,6 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       "Vitest",
     ],
     liveUrl: "https://attendx-beta-rosy.vercel.app/",
-    repoUrl: "https://github.com/shauryabhatia21/attendx",
     deepDive: {
       role: "Solo System Architect, Full-Stack & Mobile Engineer (Best Project #1)",
       architecture:
@@ -762,10 +761,10 @@ export const ACHIEVEMENTS = [
   {
     id: "shipped-4-live",
     num: "1",
-    metric: "6 Live + 16 Repos",
+    metric: "6 Live + 15 Repos",
     title: "AttendX Flagship & Shipping Velocity",
     description:
-      "Built AttendX (Web PWA, Android Capacitor, Firebase Cloud & Gemini Vision AI) alongside 5 more live apps (VELORA, LifeOS AI, LoanEMI Pro, Braj Poshak, thelittlemadee) and 16 public repositories.",
+      "Built AttendX (Web PWA, Android Capacitor, Firebase Cloud & Gemini Vision AI) alongside 5 more live apps (VELORA, LifeOS AI, LoanEMI Pro, Braj Poshak, thelittlemadee) and 15 open repositories.",
   },
   {
     id: "verified-creds",
