@@ -16,9 +16,15 @@ import {
   GitHubIcon,
   ProjectLivePreview,
 } from "@/components/portfolio/brand-icons";
+import {
+  ElasticFilterTabs,
+  ExpandableDirectorySearch,
+} from "@/components/portfolio/directory-controls";
 import { TechBandBackdrop } from "@/components/portfolio/tech-backdrop";
+import { LiquidHeartButton } from "@/components/ui/liquid-heart-button";
 import { ShaderActionButton } from "@/components/ui/shader-action-button";
 import type { InspectableProject } from "@/components/portfolio/project-modal";
+import { type ClickOrigin, getClickOrigin } from "@/lib/interaction-utils";
 import {
   CUSTOMER_WEBSITES,
   ENGINEERING_REPOS,
@@ -32,22 +38,66 @@ import {
 } from "@/lib/portfolio-data";
 import { cn } from "@/lib/utils";
 
+function matchesSearchQuery(
+  query: string,
+  parts: readonly (string | undefined)[],
+): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return parts.some((p) => p?.toLowerCase().includes(q));
+}
+
 export function ProjectsDirectoryAndSkills({
   onInspect,
 }: {
-  onInspect: (item: InspectableProject) => void;
+  onInspect: (item: InspectableProject, origin?: ClickOrigin) => void;
 }) {
   const [selectedCategory, setSelectedCategory] =
     React.useState<ProjectCategory>("All");
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const isFirstFilterRender = React.useRef(true);
+
+  React.useEffect(() => {
+    if (isFirstFilterRender.current) {
+      isFirstFilterRender.current = false;
+      return;
+    }
+    window.requestAnimationFrame(() => {
+      window.dispatchEvent(new Event("sb-refresh-scroll"));
+    });
+  }, [selectedCategory, searchQuery]);
 
   const visibleFeatured = React.useMemo(
-    () => filterFeaturedProjects(FEATURED_PROJECTS, selectedCategory),
-    [selectedCategory],
+    () =>
+      filterFeaturedProjects(FEATURED_PROJECTS, selectedCategory).filter((p) =>
+        matchesSearchQuery(searchQuery, [
+          p.title,
+          p.shortTitle,
+          p.subtitle,
+          p.summary,
+          p.category,
+          ...p.stack,
+          ...p.highlights,
+        ]),
+      ),
+    [selectedCategory, searchQuery],
   );
   const visibleRepos = React.useMemo(
-    () => filterEngineeringRepos(ENGINEERING_REPOS, selectedCategory),
-    [selectedCategory],
+    () =>
+      filterEngineeringRepos(ENGINEERING_REPOS, selectedCategory).filter((r) =>
+        matchesSearchQuery(searchQuery, [
+          r.title,
+          r.summary,
+          r.category,
+          ...r.stack,
+          ...r.highlights,
+        ]),
+      ),
+    [selectedCategory, searchQuery],
   );
+
+  const isFiltered =
+    selectedCategory !== "All" || searchQuery.trim().length > 0;
 
   const majorRepos = visibleRepos.filter((r) => !r.isCompact);
   const foundationRepos = visibleRepos.filter((r) => r.isCompact);
@@ -75,44 +125,27 @@ export function ProjectsDirectoryAndSkills({
             </h2>
           </div>
 
-          <div className="mt-5 grid gap-4 border-t border-current/20 pt-5 md:grid-cols-12 md:items-center md:gap-4 lg:mt-6 lg:gap-6 lg:pt-6">
-            <p className="text-sm leading-relaxed opacity-90 md:col-span-5 md:text-[14px] lg:text-lg">
-              Led by <strong className="font-bold text-[#fff4d8]">AttendX</strong> (#1 Flagship Ecosystem), filter across Shaurya’s 6 live deployed applications, AI &amp; data tools, Python/SQL enterprise suites, and core CS repositories.
+          <div className="mt-5 flex flex-col gap-4 border-t border-current/20 pt-5 xl:flex-row xl:items-center xl:justify-between lg:mt-6 lg:gap-6 lg:pt-6">
+            <p className="min-w-0 flex-1 max-w-2xl text-sm leading-relaxed opacity-90 md:text-[14px] lg:text-base">
+              Led by <strong className="font-bold text-[#ef5530]">AttendX</strong> (#1 Flagship Ecosystem), filter or search across Shaurya’s 6 live deployed apps, AI/data tools, and CS repos.
             </p>
 
-            {/* Filter Tab Bar */}
-            <div className="md:col-span-7 md:flex md:justify-end">
-              <div
-                role="tablist"
-                aria-label="Filter projects by category"
-                className="flex flex-wrap gap-1 rounded-2xl border border-current/20 bg-[#120403] p-1 text-[#fff4d8] md:flex-nowrap lg:gap-1.5 lg:p-1.5"
-              >
-                {PROJECT_FILTERS.map((cat) => {
-                  const active = selectedCategory === cat;
-                  return (
-                    <button
-                      key={cat}
-                      role="tab"
-                      type="button"
-                      aria-selected={active}
-                      onClick={() => setSelectedCategory(cat)}
-                      className={cn(
-                        "relative whitespace-nowrap rounded-xl px-2.5 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.05em] transition-all duration-200 active:scale-95 lg:px-3.5 lg:py-2 lg:text-xs lg:tracking-[0.06em] cursor-pointer",
-                        active
-                          ? "bg-[#fff4d8] font-bold text-[#160504] shadow-sm"
-                          : "text-[#fff4d8]/80 hover:bg-[#731e17]/50 hover:text-[#fff4d8]",
-                      )}
-                    >
-                      <span className="relative z-10">{cat}</span>
-                    </button>
-                  );
-                })}
-              </div>
+            {/* Elastic Filter Tab Pill Bar + Expandable Search */}
+            <div className="flex max-w-full shrink-0 flex-wrap items-center justify-start gap-2 xl:justify-end">
+              <ElasticFilterTabs
+                categories={PROJECT_FILTERS}
+                selected={selectedCategory}
+                onSelect={setSelectedCategory}
+              />
+              <ExpandableDirectorySearch
+                query={searchQuery}
+                onQueryChange={setSearchQuery}
+              />
             </div>
           </div>
         </div>
 
-        {/* Empty State Fallback if no items match active filter */}
+        {/* Empty State Fallback if no items match active filter/search */}
         {visibleFeatured.length === 0 && visibleRepos.length === 0 ? (
           <div
             role="status"
@@ -120,14 +153,19 @@ export function ProjectsDirectoryAndSkills({
           >
             <FolderGit2 className="h-9 w-9 text-[#ef5530]" />
             <h3 className="mt-3 font-[family-name:var(--font-display)] text-lg font-bold">
-              No projects match “{selectedCategory}”
+              {searchQuery.trim()
+                ? `No builds match “${searchQuery.trim()}” in ${selectedCategory}`
+                : `No projects match “${selectedCategory}”`}
             </h3>
             <p className="mt-1 max-w-md text-xs text-[#fcecd3]/80 sm:text-sm">
-              Reset the filter to explore all live web/3D apps, AI tools, and CS repositories.
+              Reset the filter or search to explore all live web/3D apps, AI tools, and CS repositories.
             </p>
             <button
               type="button"
-              onClick={() => setSelectedCategory("All")}
+              onClick={() => {
+                setSelectedCategory("All");
+                setSearchQuery("");
+              }}
               className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#ef5530] px-5 py-2 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.06em] text-[#fff4d8] transition hover:bg-[#ff6944] active:scale-95 cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -145,7 +183,10 @@ export function ProjectsDirectoryAndSkills({
             </h3>
             <FlagshipSpotlightCard
               project={flagshipProject}
-              onInspect={() => onInspect({ kind: "featured", data: flagshipProject })}
+              isFiltered={isFiltered}
+              onInspect={(origin) =>
+                onInspect({ kind: "featured", data: flagshipProject }, origin)
+              }
             />
           </div>
         ) : null}
@@ -168,7 +209,10 @@ export function ProjectsDirectoryAndSkills({
                   key={`${selectedCategory}-${project.id}`}
                   project={project}
                   index={index}
-                  onInspect={() => onInspect({ kind: "featured", data: project })}
+                  isFiltered={isFiltered}
+                  onInspect={(origin) =>
+                    onInspect({ kind: "featured", data: project }, origin)
+                  }
                 />
               ))}
             </div>
@@ -190,8 +234,16 @@ export function ProjectsDirectoryAndSkills({
                 {majorRepos.map((repo, idx) => (
                   <article
                     key={`${selectedCategory}-${repo.id}`}
-                    style={{ animationDelay: `${Math.min(idx, 5) * 40}ms` }}
-                    className="animate-ui-rise group flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] shadow-xl transition-all duration-200 hover:-translate-y-1 hover:border-[#ef5530] active:scale-[0.985] lg:p-5"
+                    data-gsap-pop={!isFiltered ? "" : undefined}
+                    style={
+                      isFiltered
+                        ? { animationDelay: `${Math.min(idx, 5) * 40}ms` }
+                        : undefined
+                    }
+                    className={cn(
+                      "group flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] shadow-xl transition-all duration-200 hover:-translate-y-1 hover:border-[#ef5530] active:scale-[0.985] lg:p-5",
+                      isFiltered ? "animate-ui-rise" : "",
+                    )}
                   >
                       <div>
                         <div className="flex items-center justify-between gap-2">
@@ -248,7 +300,12 @@ export function ProjectsDirectoryAndSkills({
 
                           <ShaderActionButton
                             variant="cream"
-                            onClick={() => onInspect({ kind: "repo", data: repo })}
+                            onClick={(e) =>
+                              onInspect(
+                                { kind: "repo", data: repo },
+                                getClickOrigin(e),
+                              )
+                            }
                             className="h-7 px-2.5 text-[10px] lg:h-8 lg:px-3.5 lg:text-[11px]"
                           >
                             Deep-Dive
@@ -269,8 +326,16 @@ export function ProjectsDirectoryAndSkills({
                   {foundationRepos.map((repo, idx) => (
                     <div
                       key={`${selectedCategory}-${repo.id}`}
-                      style={{ animationDelay: `${Math.min(idx, 4) * 35}ms` }}
-                      className="animate-ui-rise flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3 text-[#fff4d8] transition-all duration-200 hover:-translate-y-1 hover:border-[#ef5530] active:scale-[0.98] lg:p-4"
+                      data-gsap-pop={!isFiltered ? "" : undefined}
+                      style={
+                        isFiltered
+                          ? { animationDelay: `${Math.min(idx, 4) * 35}ms` }
+                          : undefined
+                      }
+                      className={cn(
+                        "flex flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3 text-[#fff4d8] transition-all duration-200 hover:-translate-y-1 hover:border-[#ef5530] active:scale-[0.98] lg:p-4",
+                        isFiltered ? "animate-ui-rise" : "",
+                      )}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-1.5">
@@ -298,7 +363,12 @@ export function ProjectsDirectoryAndSkills({
                         </span>
                         <button
                           type="button"
-                          onClick={() => onInspect({ kind: "repo", data: repo })}
+                          onClick={(e) =>
+                            onInspect(
+                              { kind: "repo", data: repo },
+                              getClickOrigin(e),
+                            )
+                          }
                           className="shrink-0 font-[family-name:var(--font-display)] text-[10px] font-bold uppercase tracking-[0.06em] text-[#ef5530] hover:underline lg:text-[11px] cursor-pointer"
                         >
                           Inspect
@@ -366,7 +436,7 @@ export function ProjectsDirectoryAndSkills({
 export function CustomerWebsitesSection({
   onInspect,
 }: {
-  onInspect: (item: InspectableProject) => void;
+  onInspect: (item: InspectableProject, origin?: ClickOrigin) => void;
 }) {
   return (
     <section
@@ -400,7 +470,10 @@ export function CustomerWebsitesSection({
               key={project.id}
               project={project}
               index={index}
-              onInspect={() => onInspect({ kind: "featured", data: project })}
+              section="Customers Websites"
+              onInspect={(origin) =>
+                onInspect({ kind: "featured", data: project }, origin)
+              }
             />
           ))}
         </div>
@@ -411,13 +484,21 @@ export function CustomerWebsitesSection({
 
 function FlagshipSpotlightCard({
   project,
+  isFiltered = false,
   onInspect,
 }: {
   project: FeaturedProject;
-  onInspect: () => void;
+  isFiltered?: boolean;
+  onInspect: (origin?: ClickOrigin) => void;
 }) {
   return (
-    <article className="animate-ui-rise overflow-hidden rounded-3xl border-2 border-[#ef5530] bg-gradient-to-br from-[#190504] via-[#120403] to-[#260908] text-[#fff4d8] shadow-[0_28px_70px_rgba(239,85,48,0.18)]">
+    <article
+      data-gsap-pop={!isFiltered ? "" : undefined}
+      className={cn(
+        "overflow-hidden rounded-3xl border-2 border-[#ef5530] bg-gradient-to-br from-[#190504] via-[#120403] to-[#260908] text-[#fff4d8] shadow-[0_28px_70px_rgba(239,85,48,0.18)]",
+        isFiltered ? "animate-ui-rise" : "",
+      )}
+    >
       <div className="grid gap-5 p-4 md:grid-cols-12 md:items-center md:gap-6 md:p-6 lg:gap-8 lg:p-7">
         {/* Left: Oversized Live Snapshot & Engineering Metrics */}
         <div className="space-y-3 md:col-span-6">
@@ -451,9 +532,16 @@ function FlagshipSpotlightCard({
                 <Crown className="h-3 w-3" />
                 <span>{project.badge}</span>
               </span>
-              <span className="font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#e5a97c]">
-                {project.priorityLabel ?? project.locationOrScope}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#e5a97c]">
+                  {project.priorityLabel ?? project.locationOrScope}
+                </span>
+                <LiquidHeartButton
+                  projectId={project.id}
+                  title={project.shortTitle}
+                  section="Projects"
+                />
+              </div>
             </div>
 
             <h4 className="mt-3 font-[family-name:var(--font-display)] text-xl leading-tight font-extrabold tracking-tight md:text-2xl lg:text-3xl">
@@ -515,7 +603,7 @@ function FlagshipSpotlightCard({
 
               <ShaderActionButton
                 variant="dark"
-                onClick={onInspect}
+                onClick={(e) => onInspect(getClickOrigin(e))}
                 className="ml-auto h-9 border border-[#ef5530]/60 px-4 text-xs"
               >
                 <Layers className="h-3.5 w-3.5" />
@@ -531,17 +619,27 @@ function FlagshipSpotlightCard({
 
 function FeaturedProjectCard({
   project,
-  index,
+  index = 0,
+  isFiltered = false,
+  section = "Projects",
   onInspect,
 }: {
   project: FeaturedProject;
-  index: number;
-  onInspect: () => void;
+  index?: number;
+  isFiltered?: boolean;
+  section?: string;
+  onInspect: (origin?: ClickOrigin) => void;
 }) {
   return (
     <article
-      style={{ animationDelay: `${Math.min(index, 5) * 45}ms` }}
-      className="animate-ui-rise flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#fff4d8]/20 bg-[#120403] text-[#fff4d8] shadow-2xl transition-all duration-200 hover:-translate-y-1.5 hover:border-[#ef5530] active:scale-[0.99]"
+      data-gsap-pop={!isFiltered ? "" : undefined}
+      style={
+        isFiltered ? { animationDelay: `${Math.min(index, 5) * 45}ms` } : undefined
+      }
+      className={cn(
+        "flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#fff4d8]/20 bg-[#120403] text-[#fff4d8] shadow-2xl transition-all duration-200 hover:-translate-y-1.5 hover:border-[#ef5530] active:scale-[0.99]",
+        isFiltered ? "animate-ui-rise" : "",
+      )}
     >
       <div className="p-3.5 pb-2.5 md:p-4 md:pb-3 lg:p-5 lg:pb-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -549,9 +647,16 @@ function FeaturedProjectCard({
             <span className="h-1.5 w-1.5 rounded-full bg-[#fff4d8]" />
             {project.badge}
           </span>
-          <span className="font-[family-name:var(--font-display)] text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#e5a97c] lg:text-[11px]">
-            {project.category}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="font-[family-name:var(--font-display)] text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#e5a97c] lg:text-[11px]">
+              {project.category}
+            </span>
+            <LiquidHeartButton
+              projectId={project.id}
+              title={project.shortTitle}
+              section={section}
+            />
+          </div>
         </div>
 
         <h4 className="mt-2 font-[family-name:var(--font-display)] text-base leading-tight font-bold tracking-tight md:text-[17px] lg:mt-2.5 lg:text-xl">
@@ -616,7 +721,7 @@ function FeaturedProjectCard({
 
           <ShaderActionButton
             variant="dark"
-            onClick={onInspect}
+            onClick={(e) => onInspect(getClickOrigin(e))}
             className="ml-auto h-8 whitespace-nowrap px-2.5 text-[10px] md:px-3 md:text-[10.5px] lg:h-9 lg:px-4 lg:text-[11px]"
           >
             <Layers className="h-3 w-3 sm:h-3.5 sm:w-3.5" />

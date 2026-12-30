@@ -350,21 +350,22 @@ export function ProjectLivePreview({
     <div
       className={`group/img relative w-full overflow-hidden rounded-xl border border-[#fff4d8]/20 bg-[#120403] ${heightClass}`}
     >
-      {status === "loading" ? (
-        <div
-          aria-hidden="true"
-          className="skeleton-shimmer pointer-events-none absolute inset-0 z-0 flex flex-col justify-between p-3"
-        >
-          <div className="flex items-center justify-between">
-            <span className="h-3 w-20 rounded-full bg-[#fff4d8]/12" />
-            <span className="h-3 w-12 rounded-full bg-[#ef5530]/20" />
-          </div>
-          <div className="space-y-1.5">
-            <span className="block h-3 w-3/4 rounded bg-[#fff4d8]/10" />
-            <span className="block h-2.5 w-1/2 rounded bg-[#fff4d8]/10" />
-          </div>
+      {/* Persistent skeleton layer that fades smoothly once the real screenshot paints */}
+      <div
+        aria-hidden="true"
+        className={`skeleton-shimmer pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-3 transition-opacity duration-500 ease-out ${
+          status === "loaded" ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        <div className="flex items-center justify-between">
+          <span className="h-3 w-20 rounded-full bg-[#fff4d8]/12" />
+          <span className="h-3 w-12 rounded-full bg-[#ef5530]/20" />
         </div>
-      ) : null}
+        <div className="space-y-1.5">
+          <span className="block h-3 w-3/4 rounded bg-[#fff4d8]/10" />
+          <span className="block h-2.5 w-1/2 rounded bg-[#fff4d8]/10" />
+        </div>
+      </div>
       <img
         ref={imgRef}
         src={src}
@@ -373,8 +374,10 @@ export function ProjectLivePreview({
         decoding="async"
         onLoad={() => setStatus("loaded")}
         onError={() => setStatus("error")}
-        className={`relative z-10 h-full w-full object-cover object-top transition-all duration-500 ease-out group-hover/img:scale-105 ${
-          status === "loaded" ? "opacity-100" : "opacity-0"
+        className={`relative z-0 h-full w-full object-cover object-top transition-all duration-500 ease-out group-hover/img:scale-105 ${
+          status === "loaded"
+            ? "scale-100 opacity-100"
+            : "scale-[1.015] opacity-0"
         }`}
       />
       <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#120403]/70 via-transparent to-transparent" />

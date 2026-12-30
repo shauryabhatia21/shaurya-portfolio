@@ -12,15 +12,24 @@ import {
   IDENTITY,
   SKILL_GROUPS,
 } from "@/lib/portfolio-data";
+import {
+  type ClickOrigin,
+  computeModalOriginOffset,
+  usePrefersReducedMotion,
+} from "@/lib/interaction-utils";
 import { trackClick } from "@/lib/client-tracker";
 
 export function ResumeModal({
   open,
+  origin,
   onClose,
 }: {
   open: boolean;
+  origin?: ClickOrigin;
   onClose: () => void;
 }) {
+  const reducedMotion = usePrefersReducedMotion();
+  const offset = React.useMemo(() => computeModalOriginOffset(origin), [origin]);
   React.useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -63,13 +72,35 @@ export function ResumeModal({
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0.7, y: 14, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.985 }}
-            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            initial={
+              reducedMotion
+                ? { opacity: 0 }
+                : { opacity: 1, x: offset.x, y: offset.y, scale: 0.36 }
+            }
+            animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+            exit={
+              reducedMotion
+                ? { opacity: 0 }
+                : {
+                    opacity: 0,
+                    x: offset.x * 0.55,
+                    y: offset.y * 0.55,
+                    scale: 0.5,
+                  }
+            }
+            transition={
+              reducedMotion
+                ? { duration: 0.12 }
+                : {
+                    type: "spring",
+                    stiffness: 410,
+                    damping: 30,
+                    mass: 0.8,
+                  }
+            }
             onClick={(e) => e.stopPropagation()}
             data-track-section="ResumeModal"
-            className="resume-dialog-shell flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-2 border-[#ef5530] bg-[#160504] text-[#fff4d8] shadow-2xl"
+            className="resume-dialog-shell flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-2 border-[#ef5530] bg-[#160504] text-[#fff4d8] shadow-2xl will-change-transform"
           >
             {/* Action Header (hidden when printing) */}
             <div className="print-hide flex flex-wrap items-center justify-between gap-3 border-b border-[#fff4d8]/15 bg-[#120403] px-5 py-3.5 sm:px-7">

@@ -11,7 +11,13 @@ import {
   X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { LiquidHeartButton } from "@/components/ui/liquid-heart-button";
 import { GitHubIcon, ProjectLivePreview } from "@/components/portfolio/brand-icons";
+import {
+  type ClickOrigin,
+  computeModalOriginOffset,
+  usePrefersReducedMotion,
+} from "@/lib/interaction-utils";
 import type { EngineeringRepo, FeaturedProject } from "@/lib/portfolio-data";
 
 export type InspectableProject =
@@ -20,11 +26,15 @@ export type InspectableProject =
 
 export function ProjectDeepDiveModal({
   item,
+  origin,
   onClose,
 }: {
   item: InspectableProject | null;
+  origin?: ClickOrigin;
   onClose: () => void;
 }) {
+  const reducedMotion = usePrefersReducedMotion();
+  const offset = React.useMemo(() => computeModalOriginOffset(origin), [origin]);
   React.useEffect(() => {
     if (!item) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -54,12 +64,34 @@ export function ProjectDeepDiveModal({
           aria-labelledby="deep-dive-title"
         >
           <motion.div
-            initial={{ opacity: 0.7, y: 16, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.985 }}
-            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            initial={
+              reducedMotion
+                ? { opacity: 0 }
+                : { opacity: 1, x: offset.x, y: offset.y, scale: 0.36 }
+            }
+            animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+            exit={
+              reducedMotion
+                ? { opacity: 0 }
+                : {
+                    opacity: 0,
+                    x: offset.x * 0.55,
+                    y: offset.y * 0.55,
+                    scale: 0.5,
+                  }
+            }
+            transition={
+              reducedMotion
+                ? { duration: 0.12 }
+                : {
+                    type: "spring",
+                    stiffness: 410,
+                    damping: 30,
+                    mass: 0.8,
+                  }
+            }
             onClick={(e) => e.stopPropagation()}
-            className="overscroll-contain max-h-[90svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border-2 border-[#ef5530]/60 bg-[#120403] p-6 text-[#fff4d8] shadow-2xl sm:rounded-3xl sm:p-8"
+            className="overscroll-contain max-h-[90svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border-2 border-[#ef5530]/60 bg-[#120403] p-6 text-[#fff4d8] shadow-2xl will-change-transform sm:rounded-3xl sm:p-8"
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#fff4d8]/15 pb-5">
               <div>
@@ -194,13 +226,22 @@ export function ProjectDeepDiveModal({
                 ) : null}
               </div>
 
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.08em] text-[#e5a97c] hover:text-[#fff4d8] cursor-pointer"
-              >
-                Close [Esc]
-              </button>
+              <div className="flex items-center gap-2">
+                <LiquidHeartButton
+                  projectId={item.data.id}
+                  title={item.data.title}
+                  section="Projects"
+                  showLabel
+                  className="h-9 px-3 text-[11px]"
+                />
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.08em] text-[#e5a97c] hover:text-[#fff4d8] cursor-pointer"
+                >
+                  Close [Esc]
+                </button>
+              </div>
             </div>
           </motion.div>
         </motion.div>

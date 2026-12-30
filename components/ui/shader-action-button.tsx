@@ -304,7 +304,10 @@ export function ShaderActionButton(props: ShaderActionButtonProps) {
       ) : (
         <span className="star-portal-pill__sheen" aria-hidden="true" />
       )}
-      <span className="relative z-10 inline-flex items-center gap-2">
+      <span
+        data-magnetic-text
+        className="relative z-10 inline-flex items-center gap-2 will-change-transform"
+      >
         {children}
       </span>
     </>

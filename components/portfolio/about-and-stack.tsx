@@ -19,6 +19,7 @@ import {
   TechLogoMark,
 } from "@/components/portfolio/brand-icons";
 import { TechBandBackdrop } from "@/components/portfolio/tech-backdrop";
+import { type ClickOrigin, getClickOrigin } from "@/lib/interaction-utils";
 import {
   ACHIEVEMENTS,
   EDUCATION,
@@ -32,7 +33,7 @@ import { cn } from "@/lib/utils";
 export function AboutAndStackSections({
   onOpenResume,
 }: {
-  onOpenResume?: () => void;
+  onOpenResume?: (origin?: ClickOrigin) => void;
 }) {
   const [copiedEmail, setCopiedEmail] = React.useState(false);
   const [selectedLogoId, setSelectedLogoId] = React.useState(
@@ -88,7 +89,7 @@ export function AboutAndStackSections({
   };
 
   const handlePassPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse") return;
+    if (passDragRef.current.active || e.pointerType !== "mouse") return;
     const r = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - r.left) / Math.max(1, r.width);
     const py = (e.clientY - r.top) / Math.max(1, r.height);
@@ -101,8 +102,136 @@ export function AboutAndStackSections({
   };
 
   const handlePassPointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (passDragRef.current.active) return;
     e.currentTarget.style.transform = "perspective(900px) rotate(-1.5deg)";
     e.currentTarget.dataset.glare = "0";
+  };
+
+  // Axis-locked Velocity-Based Drag Tilt on Developer Pass ('30):
+  // dragging horizontally/angulary swings the card proportionally to pointer speed and settles elastically.
+  const passDragRef = React.useRef({
+    active: false,
+    axis: "pending" as "pending" | "drag" | "scroll",
+    pointerType: "mouse",
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    lastTime: 0,
+    vx: 0,
+    x: 0,
+    y: 0,
+    rotZ: -1.5,
+    rotY: 0,
+    raf: 0,
+  });
+
+  React.useEffect(() => {
+    const startPassSpring = () => {
+      const s = passDragRef.current;
+      if (s.raf) return;
+      const step = () => {
+        const card = passCardRef.current;
+        if (!card) {
+          s.raf = 0;
+          return;
+        }
+        const targetRotZ = s.active ? -1.5 + Math.max(-13, Math.min(13, s.vx * 14)) : -1.5;
+        const targetRotY = s.active ? Math.max(-16, Math.min(16, s.x * 0.14)) : 0;
+        const targetX = s.active ? Math.max(-56, Math.min(56, s.x * 0.55)) : 0;
+        const targetY = s.active ? Math.max(-18, Math.min(18, s.y * 0.25)) : 0;
+
+        const k = s.active ? 0.34 : 0.14;
+        const prevX = parseFloat(card.dataset.px || "0");
+        const prevY = parseFloat(card.dataset.py || "0");
+        const nx = prevX + (targetX - prevX) * k;
+        const ny = prevY + (targetY - prevY) * k;
+        s.rotZ += (targetRotZ - s.rotZ) * (s.active ? 0.36 : 0.15);
+        s.rotY += (targetRotY - s.rotY) * (s.active ? 0.32 : 0.15);
+        s.vx *= 0.86;
+
+        card.dataset.px = String(nx);
+        card.dataset.py = String(ny);
+        card.style.transition = s.active ? "none" : "";
+        card.style.transform = `perspective(900px) translate3d(${nx.toFixed(1)}px, ${ny.toFixed(1)}px, 0) rotate(${s.rotZ.toFixed(2)}deg) rotateY(${s.rotY.toFixed(2)}deg)`;
+
+        if (
+          s.active ||
+          Math.abs(nx) > 0.2 ||
+          Math.abs(ny) > 0.2 ||
+          Math.abs(s.rotZ + 1.5) > 0.08 ||
+          Math.abs(s.rotY) > 0.08
+        ) {
+          s.raf = requestAnimationFrame(step);
+        } else {
+          s.raf = 0;
+          card.dataset.px = "0";
+          card.dataset.py = "0";
+          card.style.transform = "perspective(900px) rotate(-1.5deg)";
+        }
+      };
+      s.raf = requestAnimationFrame(step);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      const s = passDragRef.current;
+      if (!s.active) return;
+      const dx = e.clientX - s.startX;
+      const dy = e.clientY - s.startY;
+      if (s.axis === "pending") {
+        if (Math.hypot(dx, dy) < 7) return;
+        if (s.pointerType !== "mouse" && Math.abs(dy) > Math.abs(dx) * 1.1) {
+          s.active = false;
+          s.axis = "scroll";
+          return;
+        }
+        s.axis = "drag";
+      }
+      if (s.axis !== "drag") return;
+      const now = performance.now();
+      const dt = Math.max(1, now - s.lastTime);
+      const stepDx = e.clientX - s.lastX;
+      s.vx = s.vx * 0.45 + (stepDx / dt) * 16.67 * 0.55;
+      s.lastX = e.clientX;
+      s.lastTime = now;
+      s.x = dx;
+      s.y = dy;
+      startPassSpring();
+    };
+
+    const onEnd = () => {
+      const s = passDragRef.current;
+      if (!s.active) return;
+      s.active = false;
+      s.axis = "pending";
+      s.x = 0;
+      s.y = 0;
+      startPassSpring();
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onEnd);
+    window.addEventListener("pointercancel", onEnd);
+    return () => {
+      if (passDragRef.current.raf) cancelAnimationFrame(passDragRef.current.raf);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onEnd);
+      window.removeEventListener("pointercancel", onEnd);
+    };
+  }, []);
+
+  const handlePassPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("a, button")) return;
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const s = passDragRef.current;
+    s.active = true;
+    s.axis = "pending";
+    s.pointerType = e.pointerType;
+    s.startX = e.clientX;
+    s.startY = e.clientY;
+    s.lastX = e.clientX;
+    s.lastTime = performance.now();
+    s.vx = 0;
   };
 
   return (
@@ -122,8 +251,9 @@ export function AboutAndStackSections({
               style={{ perspective: "1100px" }}
             >
               <svg
+                data-gsap-scrub-spin
                 viewBox="0 0 360 360"
-                className="pointer-events-none absolute top-1/2 left-1/2 h-[290px] w-[290px] -translate-x-1/2 -translate-y-1/2 opacity-80 md:h-[320px] md:w-[320px] lg:h-[430px] lg:w-[430px]"
+                className="pointer-events-none absolute top-1/2 left-1/2 h-[290px] w-[290px] -translate-x-1/2 -translate-y-1/2 opacity-80 will-change-transform md:h-[320px] md:w-[320px] lg:h-[430px] lg:w-[430px]"
                 aria-hidden="true"
               >
                 <circle
@@ -159,12 +289,12 @@ export function AboutAndStackSections({
                     />
                     <div className="relative rounded-full bg-[#120403] p-1 lg:p-1.5">
                       <div className="relative h-36 w-36 overflow-hidden rounded-full bg-[#1e0806] ring-2 ring-[#fff4d8]/25 md:h-40 md:w-40 lg:h-52 lg:w-52">
-                        {!avatarLoaded ? (
-                          <div
-                            aria-hidden="true"
-                            className="skeleton-shimmer absolute inset-0 rounded-full"
-                          />
-                        ) : null}
+                        <div
+                          aria-hidden="true"
+                          className={`skeleton-shimmer pointer-events-none absolute inset-0 z-10 rounded-full transition-opacity duration-350 ease-out ${
+                            avatarLoaded ? "opacity-0" : "opacity-100"
+                          }`}
+                        />
                         <img
                           ref={avatarImgRef}
                           src="/images/shaurya-avatar.jpg"
@@ -173,7 +303,7 @@ export function AboutAndStackSections({
                           height={384}
                           decoding="async"
                           onLoad={() => setAvatarLoaded(true)}
-                          className={`relative z-10 h-full w-full rounded-full object-cover object-center transition-opacity duration-300 select-none ${
+                          className={`relative z-0 h-full w-full rounded-full object-cover object-center transition-opacity duration-350 ease-out select-none ${
                             avatarLoaded ? "opacity-100" : "opacity-0"
                           }`}
                         />
@@ -194,9 +324,10 @@ export function AboutAndStackSections({
                     transform: "perspective(900px) rotate(-1.5deg)",
                     transformStyle: "preserve-3d",
                   }}
+                  onPointerDown={handlePassPointerDown}
                   onPointerMove={handlePassPointerMove}
                   onPointerLeave={handlePassPointerLeave}
-                  className="w-full overflow-hidden rounded-3xl border-2 border-[#160504] bg-[#120403] p-4 text-[#fff4d8] shadow-[10px_12px_0px_#731e17] transition-transform duration-200 ease-out active:scale-[0.985] lg:p-6 lg:shadow-[14px_16px_0px_#731e17]"
+                  className="w-full touch-pan-y select-none overflow-hidden rounded-3xl border-2 border-[#160504] bg-[#120403] p-4 text-[#fff4d8] shadow-[10px_12px_0px_#731e17] transition-transform duration-200 ease-out active:cursor-grabbing active:scale-[0.985] cursor-grab lg:p-6 lg:shadow-[14px_16px_0px_#731e17]"
                 >
                   <div className="holo-card-glare" aria-hidden="true" />
                   <div className="flex items-center justify-between border-b border-[#fff4d8]/15 pb-2.5 lg:pb-3">
@@ -280,7 +411,7 @@ export function AboutAndStackSections({
                 {onOpenResume ? (
                   <button
                     type="button"
-                    onClick={onOpenResume}
+                    onClick={(e) => onOpenResume(getClickOrigin(e))}
                     data-track-managed="true"
                     data-track-label="Resume/CV"
                     data-track-event="resume_open"
@@ -508,7 +639,10 @@ export function AboutAndStackSections({
         </div>
 
         {/* Photo 3 Exact Replacement: GSAP Scroll-Velocity & Draggable Tech Logo Strip */}
-        <div className="relative z-10 border-t border-current/25 bg-[#731e17] pt-6 pb-12 sm:pt-7 sm:pb-14 lg:pb-20">
+        <div
+          data-gsap-pop
+          className="relative z-10 border-t border-current/25 bg-[#731e17] pt-6 pb-12 sm:pt-7 sm:pb-14 lg:pb-20"
+        >
           <div className="touch-pan-y select-none overflow-hidden cursor-grab active:cursor-grabbing">
             <div
               data-gsap-marquee
@@ -578,8 +712,9 @@ export function AboutAndStackSections({
 
             <div className="relative md:col-span-7 md:border-l md:border-current/20 md:pl-6 lg:pl-10">
               <svg
+                data-gsap-scrub-spin
                 viewBox="0 0 400 400"
-                className="pointer-events-none absolute top-1/2 left-1/2 h-[290px] w-[290px] -translate-x-1/2 -translate-y-1/2 opacity-75 md:h-[340px] md:w-[340px] lg:h-[420px] lg:w-[420px]"
+                className="pointer-events-none absolute top-1/2 left-1/2 h-[290px] w-[290px] -translate-x-1/2 -translate-y-1/2 opacity-75 will-change-transform md:h-[340px] md:w-[340px] lg:h-[420px] lg:w-[420px]"
                 aria-hidden="true"
               >
                 <path

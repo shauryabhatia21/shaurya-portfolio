@@ -25,6 +25,7 @@ import { HeroTechBackdrop } from "@/components/portfolio/tech-backdrop";
 import { Magnetic } from "@/components/ui/magnetic";
 import { ShaderActionButton } from "@/components/ui/shader-action-button";
 import type { InspectableProject } from "@/components/portfolio/project-modal";
+import { type ClickOrigin, getClickOrigin } from "@/lib/interaction-utils";
 import {
   CUSTOMER_WEBSITES,
   ENGINEERING_REPOS,
@@ -113,8 +114,8 @@ export function HeroSection({
   onInspect,
   onOpenResume,
 }: {
-  onInspect: (item: InspectableProject) => void;
-  onOpenResume?: () => void;
+  onInspect: (item: InspectableProject, origin?: ClickOrigin) => void;
+  onOpenResume?: (origin?: ClickOrigin) => void;
 }) {
   const total = ARC_PROJECT_ITEMS.length;
   const heroSectionRef = React.useRef<HTMLElement>(null);
@@ -140,6 +141,7 @@ export function HeroSection({
   const lastMoveClientX = React.useRef(0);
   const lastMoveTime = React.useRef(0);
   const velocityRef = React.useRef(0);
+  const smoothedTiltVelRef = React.useRef(0);
   const didDragRef = React.useRef(false);
   const stepXRef = React.useRef(260);
   const isMobileVpRef = React.useRef(false);
@@ -154,7 +156,17 @@ export function HeroSection({
       const mobile = isMobileVpRef.current;
       const stepX = stepXRef.current;
       const maxAbs = mobile ? 2.3 : 2.45;
-      const clampedVelRot = Math.max(-3.6, Math.min(3.6, vel * 16));
+      // Exponential-smoothed drag/fling angular tilt: fast swings tilt markedly, slow drags lean subtly
+      const instantTilt = isDraggingRef.current
+        ? velocityRef.current * 14
+        : vel * 48;
+      smoothedTiltVelRef.current +=
+        (instantTilt - smoothedTiltVelRef.current) * 0.24;
+      const clampedVelRot = Math.max(
+        -9.5,
+        Math.min(9.5, smoothedTiltVelRef.current),
+      );
+      const clampedVelPitch = Math.max(-3.5, Math.min(3.5, clampedVelRot * 0.35));
 
       for (let idx = 0; idx < total; idx++) {
         const el = cardRefs.current[idx];
@@ -167,15 +179,18 @@ export function HeroSection({
         const isVisible = absOffset <= maxAbs;
         const isCenter = absOffset < 0.45;
 
-        const rotateY = mobile ? offset * 18 : offset * 24;
+        const rotateY =
+          (mobile ? offset * 18 : offset * 24) +
+          (isVisible ? -clampedVelRot * 0.7 : 0);
         const translateX = offset * stepX;
         const translateZ = mobile ? 120 - absOffset * 195 : 90 - absOffset * 175;
         const translateY = absOffset * (mobile ? 8 : 12);
         const opacity = !isVisible ? 0 : Math.max(0.25, 1 - absOffset * 0.22);
         const scale = Math.max(0.72, 1 - absOffset * 0.11);
-        const rotateZ = isVisible ? clampedVelRot : 0;
+        const rotateZ = isVisible ? clampedVelRot * (1 - absOffset * 0.2) : 0;
+        const rotateX = isVisible ? clampedVelPitch : 0;
 
-        el.style.transform = `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) rotateZ(${rotateZ.toFixed(2)}deg) scale(${scale})`;
+        el.style.transform = `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) rotateZ(${rotateZ.toFixed(2)}deg) scale(${scale})`;
         el.style.opacity = String(opacity);
         el.style.visibility = isVisible ? "visible" : "hidden";
         el.style.zIndex = String(Math.round(30 - absOffset * 5));
@@ -220,7 +235,10 @@ export function HeroSection({
         return;
       }
       const diff = targetPosRef.current - posRef.current;
-      if (Math.abs(diff) > 0.0005) {
+      if (
+        Math.abs(diff) > 0.0005 ||
+        Math.abs(smoothedTiltVelRef.current) > 0.02
+      ) {
         const factor = isDraggingRef.current ? 0.42 : 0.14;
         const delta = diff * factor;
         posRef.current += delta;
@@ -228,6 +246,7 @@ export function HeroSection({
         rafRef.current = requestAnimationFrame(tick);
       } else {
         rafRef.current = 0;
+        smoothedTiltVelRef.current = 0;
         posRef.current = targetPosRef.current;
         applyCarouselDom(posRef.current, 0);
       }
@@ -567,12 +586,12 @@ export function HeroSection({
                   onPointerLeave={(e) => {
                     e.currentTarget.dataset.glare = "0";
                   }}
-                  onClick={() => {
+                  onClick={(e) => {
                     if (didDragRef.current) return;
                     if (cardRefs.current[idx]?.dataset.center !== "1") {
                       selectIndex(idx);
                     } else {
-                      onInspect(item.inspectable);
+                      onInspect(item.inspectable, getClickOrigin(e));
                     }
                   }}
                   style={{ backfaceVisibility: "hidden" }}
@@ -618,7 +637,7 @@ export function HeroSection({
                       onClick={(e) => {
                         e.stopPropagation();
                         if (didDragRef.current) return;
-                        onInspect(item.inspectable);
+                        onInspect(item.inspectable, getClickOrigin(e));
                       }}
                       className="h-7 flex-1 px-2 text-[9px] sm:h-8 sm:px-2.5 sm:text-[10px] lg:h-9 lg:px-3 lg:text-[11px]"
                     >
@@ -754,8 +773,10 @@ export function HeroSection({
                     rel="noopener noreferrer"
                     className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#ef5530] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
                   >
-                    <GitHubIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
-                    <span>GitHub</span>
+                    <span data-magnetic-text className="inline-flex items-center gap-1 md:gap-1.5 lg:gap-2 will-change-transform">
+                      <GitHubIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
+                      <span>GitHub</span>
+                    </span>
                   </a>
                 </Magnetic>
 
@@ -766,8 +787,10 @@ export function HeroSection({
                     rel="noopener noreferrer"
                     className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#ef5530] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
                   >
-                    <LinkedInIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
-                    <span>LinkedIn</span>
+                    <span data-magnetic-text className="inline-flex items-center gap-1 md:gap-1.5 lg:gap-2 will-change-transform">
+                      <LinkedInIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
+                      <span>LinkedIn</span>
+                    </span>
                   </a>
                 </Magnetic>
 
@@ -778,9 +801,11 @@ export function HeroSection({
                     rel="noopener noreferrer"
                     className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#ef5530] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
                   >
-                    <InstagramIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
-                    <span className="sm:hidden">Insta</span>
-                    <span className="hidden sm:inline">Instagram</span>
+                    <span data-magnetic-text className="inline-flex items-center gap-1 md:gap-1.5 lg:gap-2 will-change-transform">
+                      <InstagramIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
+                      <span className="sm:hidden">Insta</span>
+                      <span className="hidden sm:inline">Instagram</span>
+                    </span>
                   </a>
                 </Magnetic>
 
@@ -788,12 +813,14 @@ export function HeroSection({
                   <Magnetic className="shrink-0">
                     <button
                       type="button"
-                      onClick={onOpenResume}
+                      onClick={(e) => onOpenResume(getClickOrigin(e))}
                       className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-[#160504]/25 bg-[#fff4d8] px-2.5 font-[family-name:var(--font-display)] text-[10px] font-bold text-[#160504] shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#ef5530] hover:text-[#fff4d8] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs cursor-pointer"
                     >
-                      <FileText className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
-                      <span className="sm:hidden">Resume</span>
-                      <span className="hidden sm:inline">Resume / CV</span>
+                      <span data-magnetic-text className="inline-flex items-center gap-1 md:gap-1.5 lg:gap-2 will-change-transform">
+                        <FileText className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
+                        <span className="sm:hidden">Resume</span>
+                        <span className="hidden sm:inline">Resume / CV</span>
+                      </span>
                     </button>
                   </Magnetic>
                 ) : null}

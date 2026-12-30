@@ -1,10 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { Check, Copy, FileText, Menu, Palette, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { Check, Copy, FileText, Menu, Palette, Sun, X } from "lucide-react";
 import "@/src/shaders/threeui.css";
 import { ANIMATED_TOP_DOCK_DEFAULTS } from "@/src/shaders/animated-top-dock/AnimatedTopDock";
 import { createTopDockController } from "@/src/shaders/animated-top-dock/topDockController";
+import {
+  type ClickOrigin,
+  getClickOrigin,
+  usePrefersReducedMotion,
+} from "@/lib/interaction-utils";
 import { IDENTITY } from "@/lib/portfolio-data";
 import { trackClick } from "@/lib/client-tracker";
 import { cn } from "@/lib/utils";
@@ -106,11 +112,16 @@ export function Navbar({
 }: {
   isCreamMode: boolean;
   onToggleTheme: () => void;
-  onOpenResume?: () => void;
+  onOpenResume?: (origin?: ClickOrigin) => void;
 }) {
   const [active, setActive] = React.useState<string>("about");
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
+  const [squashDirection, setSquashDirection] = React.useState<
+    "idle" | "right" | "left"
+  >("idle");
+  const [squashTick, setSquashTick] = React.useState(0);
+  const reducedMotion = usePrefersReducedMotion();
 
   const dockRef = React.useRef<HTMLElement>(null);
   const ctaRef = React.useRef<HTMLButtonElement>(null);
@@ -295,7 +306,7 @@ export function Navbar({
                 <button
                   className="atd-modern__ghost portfolio-command-bar__ghost hidden sm:inline-flex items-center gap-1.5"
                   type="button"
-                  onClick={onOpenResume}
+                  onClick={(e) => onOpenResume(getClickOrigin(e))}
                   data-track-managed="true"
                   data-track-label="Resume/CV"
                   data-track-event="resume_open"
@@ -328,18 +339,59 @@ export function Navbar({
                 )}
               </button>
 
+              {/* Cream / Burgundy Palette Switch with rubber Toggle Squash knob */}
               <button
                 type="button"
-                onClick={onToggleTheme}
+                role="switch"
+                aria-checked={!isCreamMode}
+                onClick={() => {
+                  const nextDark = isCreamMode;
+                  setSquashDirection(nextDark ? "right" : "left");
+                  setSquashTick((t) => t + 1);
+                  onToggleTheme();
+                }}
                 aria-label={
                   isCreamMode
                     ? "Switch to Burgundy AURELLO theme"
                     : "Switch to Cream AURELLO theme"
                 }
                 title="Swap Burgundy / Cream Palette"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#e5a97c] transition hover:bg-[#731e17] hover:text-[#fff4d8] cursor-pointer"
+                className={cn(
+                  "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border p-[2px] transition-colors duration-200 sm:h-6 sm:w-11 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef5530]",
+                  isCreamMode
+                    ? "border-[#fff4d8]/45 bg-[#fcecd3]/20 hover:border-[#ef5530]"
+                    : "border-[#ef5530]/75 bg-[#731e17]/90 hover:border-[#fff4d8]/65",
+                )}
               >
-                <Palette className="h-3.5 w-3.5" />
+                <span
+                  key={squashTick}
+                  style={
+                    squashDirection === "idle" || reducedMotion
+                      ? {
+                          transform: isCreamMode
+                            ? "translate3d(0, 0, 0)"
+                            : "translate3d(100%, 0, 0)",
+                        }
+                      : undefined
+                  }
+                  className={cn(
+                    "inline-flex h-4 w-4 items-center justify-center rounded-full shadow-sm transition-colors duration-200 sm:h-5 sm:w-5",
+                    isCreamMode
+                      ? "bg-[#fff4d8] text-[#731e17]"
+                      : "bg-[#ef5530] text-[#fff4d8]",
+                    !reducedMotion && squashDirection === "right"
+                      ? "toggle-knob-squash-right"
+                      : !reducedMotion && squashDirection === "left"
+                        ? "toggle-knob-squash-left"
+                        : "",
+                  )}
+                >
+                  {isCreamMode ? (
+                    <Sun className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                  ) : (
+                    <Palette className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                  )}
+                </span>
               </button>
 
               <button
@@ -372,74 +424,97 @@ export function Navbar({
           </header>
         </div>
 
-        {/* Responsive Mobile Drawer */}
-        {mobileOpen ? (
-          <div className="animate-ui-rise mx-auto mt-2.5 max-w-[1460px] rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] shadow-2xl md:hidden">
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {NAV_DOCK_ITEMS.map((item) => (
+        {/* Origin-Aware Responsive Mobile Drawer expanding directly from top-right menu button */}
+        <AnimatePresence>
+          {mobileOpen ? (
+            <motion.div
+              key="mobile-nav-drawer"
+              initial={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.78, y: -10 }
+              }
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.82, y: -8 }
+              }
+              transition={
+                reducedMotion
+                  ? { duration: 0.12 }
+                  : { type: "spring", stiffness: 420, damping: 28, mass: 0.75 }
+              }
+              style={{ transformOrigin: "top right" }}
+              className="mx-auto mt-2.5 max-w-[1460px] rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] shadow-2xl will-change-transform md:hidden"
+            >
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {NAV_DOCK_ITEMS.map((item) => (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateTo(item.id, item.href);
+                    }}
+                    className={cn(
+                      "rounded-xl border border-[#fff4d8]/15 px-3 py-2 text-center font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.06em] transition",
+                      active === item.id
+                        ? "bg-[#fff4d8] font-bold text-[#120403]"
+                        : "bg-[#731e17]/50 text-[#fff4d8] hover:bg-[#ef5530]",
+                    )}
+                  >
+                    {item.label}
+                  </a>
+                ))}
                 <a
-                  key={item.id}
-                  href={item.href}
+                  href="#contact"
                   onClick={(e) => {
                     e.preventDefault();
-                    navigateTo(item.id, item.href);
+                    navigateTo("contact", "#contact");
                   }}
-                  className={cn(
-                    "rounded-xl border border-[#fff4d8]/15 px-3 py-2 text-center font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.06em] transition",
-                    active === item.id
-                      ? "bg-[#fff4d8] font-bold text-[#120403]"
-                      : "bg-[#731e17]/50 text-[#fff4d8] hover:bg-[#ef5530]",
-                  )}
+                  className="rounded-xl bg-[#ef5530] px-3 py-2 text-center font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.06em] text-[#fff4d8]"
                 >
-                  {item.label}
+                  Contact
                 </a>
-              ))}
-              <a
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo("contact", "#contact");
-                }}
-                className="rounded-xl bg-[#ef5530] px-3 py-2 text-center font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.06em] text-[#fff4d8]"
-              >
-                Contact
-              </a>
-            </div>
-            <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-              {onOpenResume ? (
+              </div>
+              <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                {onOpenResume ? (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      const origin = getClickOrigin(e);
+                      setMobileOpen(false);
+                      onOpenResume(origin);
+                    }}
+                    data-track-managed="true"
+                    data-track-label="Resume/CV"
+                    data-track-event="resume_open"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#fff4d8] px-3 py-2 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.06em] text-[#160504]"
+                  >
+                    <FileText className="h-3.5 w-3.5 text-[#ef5530]" />
+                    <span>Resume / CV</span>
+                  </button>
+                ) : null}
                 <button
                   type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    onOpenResume();
-                  }}
+                  onClick={handleCopyEmail}
                   data-track-managed="true"
-                  data-track-label="Resume/CV"
-                  data-track-event="resume_open"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#fff4d8] px-3 py-2 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.06em] text-[#160504]"
+                  data-track-label="Email Copy"
+                  data-track-event="email_copy"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#fff4d8]/20 bg-[#1e0705] px-3 py-2 font-mono text-xs text-[#fff4d8]"
                 >
-                  <FileText className="h-3.5 w-3.5 text-[#ef5530]" />
-                  <span>Resume / CV</span>
+                  {copied ? (
+                    <Check className="h-3.5 w-3.5 text-[#ef5530]" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5 text-[#e5a97c]" />
+                  )}
+                  <span>{copied ? "Copied Email!" : IDENTITY.email}</span>
                 </button>
-              ) : null}
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                data-track-managed="true"
-                data-track-label="Email Copy"
-                data-track-event="email_copy"
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#fff4d8]/20 bg-[#1e0705] px-3 py-2 font-mono text-xs text-[#fff4d8]"
-              >
-                {copied ? (
-                  <Check className="h-3.5 w-3.5 text-[#ef5530]" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5 text-[#e5a97c]" />
-                )}
-                <span>{copied ? "Copied Email!" : IDENTITY.email}</span>
-              </button>
-            </div>
-          </div>
-        ) : null}
+              </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </div>
     </>
   );

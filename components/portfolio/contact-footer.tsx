@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Copy,
   FileText,
-  Loader2,
   Mail,
   MapPin,
   Send,
@@ -24,17 +23,19 @@ import { TechBandBackdrop } from "@/components/portfolio/tech-backdrop";
 import { StarPortalFrame } from "@/components/portfolio/star-portal-frame";
 import { Magnetic } from "@/components/ui/magnetic";
 import { ShaderActionButton } from "@/components/ui/shader-action-button";
+import { type ClickOrigin, getClickOrigin } from "@/lib/interaction-utils";
 import {
   getOrCreateSessionId,
   getStoredAttribution,
   trackClick,
 } from "@/lib/client-tracker";
 import { IDENTITY } from "@/lib/portfolio-data";
+import { cn } from "@/lib/utils";
 
 export function ContactFooterSection({
   onOpenResume,
 }: {
-  onOpenResume?: () => void;
+  onOpenResume?: (origin?: ClickOrigin) => void;
 }) {
   const [copied, setCopied] = React.useState(false);
   const [senderName, setSenderName] = React.useState("");
@@ -42,7 +43,8 @@ export function ContactFooterSection({
   const [companyInfo, setCompanyInfo] = React.useState("");
   const [noteText, setNoteText] = React.useState("");
   const [honeypotWebsite, setHoneypotWebsite] = React.useState("");
-  const [submitting, setSubmitting] = React.useState(false);
+  const [submitPhase, setSubmitPhase] = React.useState<"idle" | "loading" | "done">("idle");
+  const [submitProgress, setSubmitProgress] = React.useState(0);
   const [submitStatus, setSubmitStatus] = React.useState<
     | { kind: "idle" }
     | { kind: "success"; message: string }
@@ -53,10 +55,16 @@ export function ContactFooterSection({
   const [avatarLoaded, setAvatarLoaded] = React.useState(false);
   const footerRef = React.useRef<HTMLElement>(null);
   const avatarImgRef = React.useRef<HTMLImageElement>(null);
+  const progressRafRef = React.useRef(0);
+  const resetTimerRef = React.useRef(0);
 
   React.useEffect(() => {
     const img = avatarImgRef.current;
     if (img?.complete && img.naturalWidth > 0) setAvatarLoaded(true);
+    return () => {
+      if (progressRafRef.current) cancelAnimationFrame(progressRafRef.current);
+      if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current);
+    };
   }, []);
 
   React.useEffect(() => {
@@ -110,7 +118,7 @@ export function ContactFooterSection({
 
   const handleSubmitLead = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitPhase === "loading") return;
 
     const name = senderName.trim();
     const contact = contactInfo.trim();
@@ -126,8 +134,26 @@ export function ContactFooterSection({
       return;
     }
 
-    setSubmitting(true);
+    if (progressRafRef.current) cancelAnimationFrame(progressRafRef.current);
+    if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current);
+
+    setSubmitPhase("loading");
+    setSubmitProgress(8);
     setSubmitStatus({ kind: "idle" });
+
+    // Drive smooth asymptotic button-to-progress fill while request runs
+    const startMs = performance.now();
+    const advanceProgress = () => {
+      const elapsed = performance.now() - startMs;
+      const pct = Math.min(88, Math.round(8 + 80 * (1 - Math.exp(-elapsed / 420))));
+      setSubmitProgress(pct);
+      if (pct < 88) {
+        progressRafRef.current = requestAnimationFrame(advanceProgress);
+      } else {
+        progressRafRef.current = 0;
+      }
+    };
+    progressRafRef.current = requestAnimationFrame(advanceProgress);
 
     try {
       const attr = getStoredAttribution();
@@ -149,12 +175,19 @@ export function ContactFooterSection({
         }),
       });
 
+      if (progressRafRef.current) {
+        cancelAnimationFrame(progressRafRef.current);
+        progressRafRef.current = 0;
+      }
+
       const data = (await response.json().catch(() => null)) as {
         ok?: boolean;
         error?: string;
       } | null;
 
       if (!response.ok || !data?.ok) {
+        setSubmitPhase("idle");
+        setSubmitProgress(0);
         setSubmitStatus({
           kind: "error",
           message:
@@ -164,6 +197,8 @@ export function ContactFooterSection({
         return;
       }
 
+      setSubmitProgress(100);
+      setSubmitPhase("done");
       setSubmitStatus({
         kind: "success",
         message:
@@ -173,14 +208,23 @@ export function ContactFooterSection({
       setContactInfo("");
       setCompanyInfo("");
       setNoteText("");
+
+      resetTimerRef.current = window.setTimeout(() => {
+        setSubmitPhase("idle");
+        setSubmitProgress(0);
+      }, 950);
     } catch {
+      if (progressRafRef.current) {
+        cancelAnimationFrame(progressRafRef.current);
+        progressRafRef.current = 0;
+      }
+      setSubmitPhase("idle");
+      setSubmitProgress(0);
       setSubmitStatus({
         kind: "error",
         message:
           "Network error while sending note. Please use Compose Email or Copy Formatted Note below.",
       });
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -230,12 +274,12 @@ export function ContactFooterSection({
                 className="mt-2 inline-flex items-center gap-3 rounded-full border border-[#fff4d8]/25 bg-[#120403]/90 py-1.5 pr-4 pl-1.5 shadow-xl md:mt-4 md:gap-3 lg:mt-5 lg:gap-3.5 lg:pr-5"
               >
                 <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[#1e0806] ring-2 ring-[#ef5530] md:h-11 md:w-11 lg:h-12 lg:w-12">
-                  {!avatarLoaded ? (
-                    <div
-                      aria-hidden="true"
-                      className="skeleton-shimmer absolute inset-0 rounded-full"
-                    />
-                  ) : null}
+                  <div
+                    aria-hidden="true"
+                    className={`skeleton-shimmer pointer-events-none absolute inset-0 z-10 rounded-full transition-opacity duration-350 ease-out ${
+                      avatarLoaded ? "opacity-0" : "opacity-100"
+                    }`}
+                  />
                   <img
                     ref={avatarImgRef}
                     src="/images/shaurya-avatar.jpg"
@@ -245,7 +289,7 @@ export function ContactFooterSection({
                     loading="lazy"
                     decoding="async"
                     onLoad={() => setAvatarLoaded(true)}
-                    className={`relative z-10 h-full w-full rounded-full object-cover object-center transition-opacity duration-300 ${
+                    className={`relative z-0 h-full w-full rounded-full object-cover object-center transition-opacity duration-350 ease-out ${
                       avatarLoaded ? "opacity-100" : "opacity-0"
                     }`}
                   />
@@ -278,12 +322,15 @@ export function ContactFooterSection({
               )}
             </div>
 
-            <div className="mt-5 w-full space-y-2.5 md:max-w-sm lg:mt-6 lg:max-w-md lg:space-y-3">
+            <div
+              data-gsap-pop
+              className="mt-5 w-full space-y-2.5 md:max-w-sm lg:mt-6 lg:max-w-md lg:space-y-3"
+            >
               <StarPortalFrame />
               {onOpenResume ? (
                 <button
                   type="button"
-                  onClick={onOpenResume}
+                  onClick={(e) => onOpenResume(getClickOrigin(e))}
                   data-track-managed="true"
                   data-track-label="Resume/CV"
                   data-track-event="resume_open"
@@ -424,20 +471,46 @@ export function ContactFooterSection({
               <div className="flex flex-wrap items-center gap-1.5 lg:gap-2">
                 <button
                   type="submit"
-                  disabled={submitting}
-                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#ef5530] px-2.5 font-[family-name:var(--font-display)] text-[10px] font-bold text-[#fff4d8] transition hover:bg-[#ff6944] disabled:cursor-not-allowed disabled:opacity-60 lg:h-9 lg:flex-none lg:gap-1.5 lg:px-4 lg:text-xs cursor-pointer"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-3 w-3 shrink-0 animate-spin lg:h-3.5 lg:w-3.5" />
-                      <span>Sending...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="h-3 w-3 shrink-0 lg:h-3.5 lg:w-3.5" />
-                      <span>Send Note</span>
-                    </>
+                  disabled={submitPhase !== "idle"}
+                  aria-live="polite"
+                  className={cn(
+                    "relative inline-flex h-8 min-w-[132px] flex-1 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border px-3 font-[family-name:var(--font-display)] text-[10px] font-bold transition-colors duration-300 disabled:cursor-default lg:h-9 lg:min-w-[144px] lg:flex-none lg:gap-1.5 lg:px-4 lg:text-xs cursor-pointer",
+                    submitPhase === "idle"
+                      ? "border-[#ef5530] bg-[#ef5530] text-[#fff4d8] hover:bg-[#ff6944]"
+                      : submitPhase === "loading"
+                        ? "border-[#ef5530]/75 bg-[#1e0806] text-[#fff4d8]"
+                        : "border-emerald-400/75 bg-[#1e0806] text-[#fff4d8]",
                   )}
+                >
+                  {/* In-button animated progress sweep */}
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      transform: `scaleX(${(submitProgress / 100).toFixed(3)})`,
+                      opacity: submitPhase === "idle" ? 0 : 1,
+                    }}
+                    className={cn(
+                      "pointer-events-none absolute inset-0 origin-left transition-transform duration-150 ease-out",
+                      submitPhase === "done"
+                        ? "bg-gradient-to-r from-emerald-600/85 to-emerald-500/90"
+                        : "bg-gradient-to-r from-[#731e17] via-[#ef5530] to-[#ff6944]",
+                    )}
+                  />
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    {submitPhase === "loading" ? (
+                      <span className="font-mono">Sending · {submitProgress}%</span>
+                    ) : submitPhase === "done" ? (
+                      <>
+                        <Check className="h-3 w-3 shrink-0 lg:h-3.5 lg:w-3.5" />
+                        <span>Sent · 100%</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="h-3 w-3 shrink-0 lg:h-3.5 lg:w-3.5" />
+                        <span>Send Note</span>
+                      </>
+                    )}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -471,7 +544,7 @@ export function ContactFooterSection({
             </form>
 
             {/* Primary Contact CTA Row: ALWAYS single row on phone, tablet & desktop */}
-            <div className="grid grid-cols-4 gap-1.5 lg:gap-2.5">
+            <div data-gsap-pop className="grid grid-cols-4 gap-1.5 lg:gap-2.5">
               <Magnetic className="w-full" strength={0.2}>
                 <ShaderActionButton
                   href={`mailto:${IDENTITY.email}`}
@@ -526,7 +599,10 @@ export function ContactFooterSection({
         </div>
 
         {/* Giant AURELLO-Style Full-Width Cream Wordmark */}
-        <div data-gsap-heading className="mt-10 border-t border-[#fff4d8]/20 pt-6 text-center lg:mt-14 lg:pt-8">
+        <div
+          data-gsap-scrub-y
+          className="mt-10 overflow-hidden border-t border-[#fff4d8]/20 pt-6 text-center will-change-transform lg:mt-14 lg:pt-8"
+        >
           <p className="font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e5a97c] lg:text-[11px]">
             SOFTWARE SYSTEMS · 3D WEBGL · AI &amp; DATA · VERILOG RTL
           </p>
@@ -592,7 +668,9 @@ export function ContactFooterSection({
                 href="#hero"
                 className="group inline-flex items-center gap-2 pl-2 font-semibold text-[#fff4d8] hover:text-[#ef5530]"
               >
-                <span>BACK TO TOP</span>
+                <span data-magnetic-text className="inline-block will-change-transform">
+                  BACK TO TOP
+                </span>
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#fff4d8]/40 transition-transform duration-300 group-hover:-translate-y-1 group-hover:border-[#ef5530]">
                   <ArrowUp className="h-4 w-4" />
                 </span>

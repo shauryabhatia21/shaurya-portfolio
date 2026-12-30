@@ -14,6 +14,7 @@ import {
 import { ContactFooterSection } from "@/components/portfolio/contact-footer";
 import type { InspectableProject } from "@/components/portfolio/project-modal";
 import { LaptopExperienceNotice } from "@/components/portfolio/laptop-experience-notice";
+import type { ClickOrigin } from "@/lib/interaction-utils";
 import { trackClick } from "@/lib/client-tracker";
 
 const ProjectDeepDiveModal = dynamic(
@@ -41,11 +42,15 @@ const INSPECT_LABEL_MAP: Record<string, string> = {
 
 export function PortfolioShell() {
   const [isCreamMode, setIsCreamMode] = React.useState(true);
-  const [inspected, setInspected] = React.useState<InspectableProject | null>(
-    null,
-  );
+  const [inspected, setInspected] = React.useState<{
+    item: InspectableProject;
+    origin?: ClickOrigin;
+  } | null>(null);
   const [projectModalLoaded, setProjectModalLoaded] = React.useState(false);
-  const [resumeOpen, setResumeOpen] = React.useState(false);
+  const [resumeState, setResumeState] = React.useState<{
+    open: boolean;
+    origin?: ClickOrigin;
+  }>({ open: false });
   const [resumeModalLoaded, setResumeModalLoaded] = React.useState(false);
 
   React.useEffect(() => {
@@ -53,8 +58,8 @@ export function PortfolioShell() {
   }, [inspected]);
 
   React.useEffect(() => {
-    if (resumeOpen) setResumeModalLoaded(true);
-  }, [resumeOpen]);
+    if (resumeState.open) setResumeModalLoaded(true);
+  }, [resumeState.open]);
 
   React.useEffect(() => {
     try {
@@ -87,8 +92,12 @@ export function PortfolioShell() {
     });
   };
 
-  const handleInspect = (item: InspectableProject, section = "Projects") => {
-    setInspected(item);
+  const handleInspect = (
+    item: InspectableProject,
+    section = "Projects",
+    origin?: ClickOrigin,
+  ) => {
+    setInspected({ item, origin });
     const label =
       item.kind === "featured"
         ? (INSPECT_LABEL_MAP[item.data.id] ?? item.data.shortTitle)
@@ -104,8 +113,8 @@ export function PortfolioShell() {
     });
   };
 
-  const handleOpenResume = (section: string) => {
-    setResumeOpen(true);
+  const handleOpenResume = (section: string, origin?: ClickOrigin) => {
+    setResumeState({ open: true, origin });
     trackClick({
       eventName: "resume_open",
       targetLabel: "Resume/CV",
@@ -124,31 +133,46 @@ export function PortfolioShell() {
         <Navbar
           isCreamMode={isCreamMode}
           onToggleTheme={handleToggleTheme}
-          onOpenResume={() => handleOpenResume("Navbar")}
+          onOpenResume={(origin) => handleOpenResume("Navbar", origin)}
         />
         <main>
           <HeroSection
-            onInspect={(item) => handleInspect(item, "Hero")}
-            onOpenResume={() => handleOpenResume("Hero")}
+            onInspect={(item, origin) => handleInspect(item, "Hero", origin)}
+            onOpenResume={(origin) => handleOpenResume("Hero", origin)}
           />
-          <AboutAndStackSections onOpenResume={() => handleOpenResume("About")} />
+          <AboutAndStackSections
+            onOpenResume={(origin) => handleOpenResume("About", origin)}
+          />
           <EventsAndCredentialsSection />
           <ProjectsDirectoryAndSkills
-            onInspect={(item) => handleInspect(item, "Projects")}
+            onInspect={(item, origin) =>
+              handleInspect(item, "Projects", origin)
+            }
           />
           <CustomerWebsitesSection
-            onInspect={(item) => handleInspect(item, "Customers Websites")}
+            onInspect={(item, origin) =>
+              handleInspect(item, "Customers Websites", origin)
+            }
           />
         </main>
-        <ContactFooterSection onOpenResume={() => handleOpenResume("Contact")} />
+        <ContactFooterSection
+          onOpenResume={(origin) => handleOpenResume("Contact", origin)}
+        />
         {projectModalLoaded || inspected ? (
           <ProjectDeepDiveModal
-            item={inspected}
+            item={inspected?.item ?? null}
+            origin={inspected?.origin}
             onClose={() => setInspected(null)}
           />
         ) : null}
-        {resumeModalLoaded || resumeOpen ? (
-          <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
+        {resumeModalLoaded || resumeState.open ? (
+          <ResumeModal
+            open={resumeState.open}
+            origin={resumeState.origin}
+            onClose={() =>
+              setResumeState((prev) => ({ ...prev, open: false }))
+            }
+          />
         ) : null}
         <LaptopExperienceNotice />
       </div>

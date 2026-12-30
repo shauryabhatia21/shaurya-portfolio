@@ -1,3 +1,5 @@
+import "./register-ts.mjs";
+
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -20,6 +22,8 @@ import {
 } from "../lib/portfolio-data.ts";
 import { shouldShowLaptopNotice } from "../lib/device-notice.ts";
 
+const { computeModalOriginOffset } = await import("../lib/interaction-utils.ts");
+
 const root = process.cwd();
 
 function read(relPath) {
@@ -32,7 +36,10 @@ const requiredFiles = [
   "lib/portfolio-data.ts",
   "components/ui/badge.tsx",
   "components/ui/button.tsx",
+  "components/ui/liquid-heart-button.tsx",
+  "components/portfolio/directory-controls.tsx",
   "components/portfolio/portfolio-shell.tsx",
+  "lib/interaction-utils.ts",
   "components/portfolio/navbar.tsx",
   "components/portfolio/brand-icons.tsx",
   "components/portfolio/hero-section.tsx",
@@ -151,6 +158,21 @@ assert.ok(gsapLenisSrc.includes("data-gsap-marquee"));
 
 const magneticSrc = read("components/ui/magnetic.tsx");
 assert.ok(magneticSrc.includes("gsap.quickTo"));
+assert.ok(magneticSrc.includes("data-magnetic-text"));
+
+const controlsSrc = read("components/portfolio/directory-controls.tsx");
+assert.ok(controlsSrc.includes("ElasticFilterTabs"));
+assert.ok(controlsSrc.includes("ExpandableDirectorySearch"));
+
+const heartSrc = read("components/ui/liquid-heart-button.tsx");
+assert.ok(heartSrc.includes("liquid-heart-level"));
+assert.ok(heartSrc.includes("liquid-heart-droplet"));
+
+assert.ok(globalsCss.includes("toggle-knob-squash-right"));
+assert.ok(globalsCss.includes("liquid-wave-shift"));
+assert.ok(stackSrc.includes("handlePassPointerDown"));
+assert.ok(contactSrc.includes("submitProgress"));
+assert.deepEqual(computeModalOriginOffset(undefined), { x: 0, y: 18 });
 
 assert.equal(IDENTITY.name, "Shaurya Bhatia");
 assert.equal(IDENTITY.email, "shauryabhatia177@gmail.com");

@@ -218,10 +218,79 @@ html.theme-cream #contact {
 
 @keyframes skeleton-shimmer {
   0% {
-    background-position: -200% 0;
+    transform: translate3d(-115%, 0, 0);
   }
   100% {
-    background-position: 200% 0;
+    transform: translate3d(115%, 0, 0);
+  }
+}
+
+@keyframes toggle-squash-right {
+  0% {
+    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1);
+  }
+  38% {
+    transform: translate3d(52%, 0, 0) scaleX(1.42) scaleY(0.74);
+  }
+  72% {
+    transform: translate3d(104%, 0, 0) scaleX(0.92) scaleY(1.06);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0) scaleX(1) scaleY(1);
+  }
+}
+
+@keyframes toggle-squash-left {
+  0% {
+    transform: translate3d(100%, 0, 0) scaleX(1) scaleY(1);
+  }
+  38% {
+    transform: translate3d(48%, 0, 0) scaleX(1.42) scaleY(0.74);
+  }
+  72% {
+    transform: translate3d(-4%, 0, 0) scaleX(0.92) scaleY(1.06);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1);
+  }
+}
+
+@keyframes liquid-wave-shift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-28px, 0, 0);
+  }
+}
+
+@keyframes heart-splash-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.22);
+  }
+  68% {
+    transform: scale(0.93);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes liquid-droplet-burst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 2px, 0) scale(0.3);
+  }
+  30% {
+    opacity: 0.95;
+    transform: translate3d(calc(var(--splash-x) * 0.55), calc(var(--splash-y) * 0.6), 0) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--splash-x), var(--splash-y), 0) scale(0.2);
   }
 }
 
@@ -304,15 +373,58 @@ html.theme-cream #contact {
 }
 
 .skeleton-shimmer {
+  overflow: hidden;
+  background-color: rgba(255, 244, 216, 0.045);
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-115%, 0, 0);
   background: linear-gradient(
     110deg,
-    rgba(255, 244, 216, 0.04) 22%,
-    rgba(239, 85, 48, 0.14) 48%,
-    rgba(229, 169, 124, 0.09) 56%,
-    rgba(255, 244, 216, 0.04) 78%
+    transparent 15%,
+    rgba(239, 85, 48, 0.16) 45%,
+    rgba(229, 169, 124, 0.12) 54%,
+    transparent 82%
   );
-  background-size: 220% 100%;
-  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  animation: skeleton-shimmer 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+.toggle-knob-squash-right {
+  animation: toggle-squash-right 0.42s cubic-bezier(0.34, 1.45, 0.64, 1) forwards;
+  will-change: transform;
+}
+
+.toggle-knob-squash-left {
+  animation: toggle-squash-left 0.42s cubic-bezier(0.34, 1.45, 0.64, 1) forwards;
+  will-change: transform;
+}
+
+.liquid-heart-level {
+  transform: translate3d(0, 32px, 0);
+  transition: transform 0.68s cubic-bezier(0.22, 1.22, 0.36, 1);
+  will-change: transform;
+}
+
+.liquid-heart-level.is-filled {
+  transform: translate3d(0, -1px, 0);
+}
+
+.liquid-heart-wave {
+  animation: liquid-wave-shift 1.25s linear infinite;
+  will-change: transform;
+}
+
+.animate-heart-pop {
+  animation: heart-splash-pop 0.54s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.liquid-heart-droplet {
+  animation: liquid-droplet-burst 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
 }
 
 .animate-ui-rise {
@@ -348,10 +460,18 @@ html.theme-cream #contact {
   .animate-orb-float,
   .animate-road-dash,
   .animate-badge-float,
-  .skeleton-shimmer,
+  .skeleton-shimmer::after,
+  .toggle-knob-squash-right,
+  .toggle-knob-squash-left,
+  .liquid-heart-wave,
+  .animate-heart-pop,
+  .liquid-heart-droplet,
   .animate-ui-rise,
   .animate-ui-fade {
     animation: none;
+  }
+  .liquid-heart-level {
+    transition: none;
   }
 }
 
