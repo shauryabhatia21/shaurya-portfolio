@@ -231,7 +231,7 @@ assert.deepEqual(
   FEATURED_PROJECTS.map((p) => p.liveUrl),
   [
     "https://attendx-beta-rosy.vercel.app/",
-    "https://shauryabhatia21.github.io/velora/",
+    "https://velora-liard-zeta.vercel.app/",
     "https://shauryabhatia21.github.io/lifeos-ai/",
     "https://loan-approval-prediction-system-pi.vercel.app/",
     "https://braj-poshak-studio.vercel.app/",

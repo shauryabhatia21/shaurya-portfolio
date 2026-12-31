@@ -302,7 +302,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       "HTML5 / CSS3",
       "Node.js Checks",
     ],
-    liveUrl: "https://shauryabhatia21.github.io/velora/",
+    liveUrl: "https://velora-liard-zeta.vercel.app/",
     repoUrl: "https://github.com/shauryabhatia21/velora",
     deepDive: {
       role: "Solo Creator & Physics/Verification Engineer",
