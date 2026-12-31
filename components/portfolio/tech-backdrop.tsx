@@ -397,8 +397,9 @@ export function TechBandBackdrop({ variant }: { variant: BandVariant }) {
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.14]"
       >
         <svg
+          data-gsap-backdrop
           viewBox="0 0 1200 600"
-          className="h-full w-full"
+          className="h-full w-full will-change-transform"
           preserveAspectRatio="xMidYMid slice"
           fill="none"
         >
@@ -407,7 +408,7 @@ export function TechBandBackdrop({ variant }: { variant: BandVariant }) {
             stroke="currentColor"
             strokeWidth="1.5"
           />
-          <circle cx="770" cy="140" r="4" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="770" cy="140" r="4" stroke="currentColor" strokeWidth="1.5" className="animate-pulse motion-reduce:animate-none" />
           <circle cx="830" cy="190" r="4" stroke="currentColor" strokeWidth="1.5" />
           <path
             d="M1060 470 H920 L875 515 H720"
@@ -429,8 +430,9 @@ export function TechBandBackdrop({ variant }: { variant: BandVariant }) {
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.14]"
       >
         <svg
+          data-gsap-backdrop
           viewBox="0 0 1200 500"
-          className="h-full w-full"
+          className="h-full w-full will-change-transform"
           preserveAspectRatio="xMidYMid slice"
           fill="none"
         >
@@ -445,7 +447,7 @@ export function TechBandBackdrop({ variant }: { variant: BandVariant }) {
             strokeWidth="1.5"
             strokeDasharray="5 5"
           />
-          <circle cx="420" cy="60" r="4" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="420" cy="60" r="4" stroke="currentColor" strokeWidth="1.5" className="animate-pulse motion-reduce:animate-none" />
           <circle cx="740" cy="260" r="4.5" stroke="currentColor" strokeWidth="1.5" />
         </svg>
       </div>
@@ -459,8 +461,9 @@ export function TechBandBackdrop({ variant }: { variant: BandVariant }) {
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.15]"
       >
         <svg
+          data-gsap-backdrop
           viewBox="0 0 1200 520"
-          className="h-full w-full"
+          className="h-full w-full will-change-transform"
           preserveAspectRatio="xMidYMid slice"
           fill="none"
         >
@@ -476,7 +479,7 @@ export function TechBandBackdrop({ variant }: { variant: BandVariant }) {
             stroke="currentColor"
             strokeWidth="1.4"
           />
-          <circle cx="410" cy="116" r="4" stroke="#ef5530" strokeWidth="1.6" />
+          <circle cx="410" cy="116" r="4" stroke="#ef5530" strokeWidth="1.6" className="animate-pulse motion-reduce:animate-none" />
         </svg>
       </div>
     );
@@ -489,8 +492,9 @@ export function TechBandBackdrop({ variant }: { variant: BandVariant }) {
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.13]"
       >
         <svg
+          data-gsap-backdrop
           viewBox="0 0 1200 620"
-          className="h-full w-full"
+          className="h-full w-full will-change-transform"
           preserveAspectRatio="xMidYMid slice"
           fill="none"
         >
@@ -501,7 +505,7 @@ export function TechBandBackdrop({ variant }: { variant: BandVariant }) {
             stroke="currentColor"
             strokeWidth="1.4"
           />
-          <circle cx="360" cy="440" r="4" stroke="#ef5530" strokeWidth="1.5" />
+          <circle cx="360" cy="440" r="4" stroke="#ef5530" strokeWidth="1.5" className="animate-pulse motion-reduce:animate-none" />
         </svg>
       </div>
     );
@@ -514,8 +518,9 @@ export function TechBandBackdrop({ variant }: { variant: BandVariant }) {
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.13]"
       >
         <svg
+          data-gsap-backdrop
           viewBox="0 0 1200 900"
-          className="h-full w-full"
+          className="h-full w-full will-change-transform"
           preserveAspectRatio="xMidYMid slice"
           fill="none"
         >
@@ -542,8 +547,9 @@ export function TechBandBackdrop({ variant }: { variant: BandVariant }) {
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.15]"
     >
       <svg
+        data-gsap-backdrop
         viewBox="0 0 1200 700"
-        className="h-full w-full"
+        className="h-full w-full will-change-transform"
         preserveAspectRatio="xMidYMid slice"
         fill="none"
       >
@@ -552,7 +558,7 @@ export function TechBandBackdrop({ variant }: { variant: BandVariant }) {
           stroke="currentColor"
           strokeWidth="1.4"
         />
-        <circle cx="410" cy="190" r="4.5" stroke="#ef5530" strokeWidth="1.6" />
+        <circle cx="410" cy="190" r="4.5" stroke="#ef5530" strokeWidth="1.6" className="animate-pulse motion-reduce:animate-none" />
         <circle cx="780" cy="170" r="4.5" stroke="#ef5530" strokeWidth="1.6" />
         <circle cx="120" cy="590" r="110" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 8" />
         <circle cx="1090" cy="560" r="95" stroke="#ef5530" strokeWidth="1.2" strokeDasharray="4 8" />

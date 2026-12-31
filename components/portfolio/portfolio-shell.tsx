@@ -127,7 +127,7 @@ export function PortfolioShell() {
       <div
         data-gsap-scroll-progress
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 right-0 left-0 z-50 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#ef5530] via-[#e5a97c] to-[#fff4d8]"
+        className="progress-bar-glow pointer-events-none fixed top-0 right-0 left-0 z-50 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#ef5530] via-[#e5a97c] to-[#fff4d8]"
       />
       <div className="min-h-screen bg-[var(--band-hero-bg)] text-[var(--band-hero-fg)]">
         <Navbar

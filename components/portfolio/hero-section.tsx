@@ -25,7 +25,12 @@ import { HeroTechBackdrop } from "@/components/portfolio/tech-backdrop";
 import { Magnetic } from "@/components/ui/magnetic";
 import { ShaderActionButton } from "@/components/ui/shader-action-button";
 import type { InspectableProject } from "@/components/portfolio/project-modal";
-import { type ClickOrigin, getClickOrigin } from "@/lib/interaction-utils";
+import {
+  type ClickOrigin,
+  getClickOrigin,
+  handleSpotlightLeave,
+  handleSpotlightMove,
+} from "@/lib/interaction-utils";
 import {
   CUSTOMER_WEBSITES,
   ENGINEERING_REPOS,
@@ -43,6 +48,7 @@ interface ArcCardItem {
   scope: string;
   metric: string;
   isFlagship?: boolean;
+  isTopProject?: boolean;
   liveUrl?: string;
   repoUrl: string;
   inspectable: InspectableProject;
@@ -57,6 +63,7 @@ const ARC_PROJECT_ITEMS: ArcCardItem[] = [
     scope: p.locationOrScope,
     metric: p.cardMetric,
     isFlagship: p.isFlagship,
+    isTopProject: p.isTopProject,
     liveUrl: p.liveUrl,
     repoUrl: p.repoUrl ?? p.liveUrl,
     inspectable: { kind: "featured" as const, data: p },
@@ -99,14 +106,20 @@ function AnimatedStatNumber({ target }: { target: string }) {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
       el.textContent = String(Math.round(startVal + eased * (numeric - startVal)));
-      if (t < 1) raf = requestAnimationFrame(tick);
+      if (t < 1) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        el.classList.add("animate-pop-check");
+      }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [numeric]);
 
   return (
-    <span ref={spanRef}>{Number.isNaN(numeric) ? target : numeric}</span>
+    <span ref={spanRef} className="inline-block tabular-nums">
+      {Number.isNaN(numeric) ? target : numeric}
+    </span>
   );
 }
 
@@ -458,52 +471,107 @@ export function HeroSection({
               data-gsap-hero-pop
               className="flex flex-wrap items-center gap-1.5 sm:gap-2"
             >
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-2 py-1 font-[family-name:var(--font-display)] text-[9px] font-semibold uppercase leading-none tracking-[0.05em] text-[#fff4d8] sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[10.5px] sm:tracking-[0.06em] lg:px-3.5 lg:text-xs">
-                <span className="animate-badge-float inline-flex">
+              <span className="badge-glint inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-2 py-1 font-[family-name:var(--font-display)] text-[9px] font-semibold uppercase leading-none tracking-[0.05em] text-[#fff4d8] sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[10.5px] sm:tracking-[0.06em] lg:px-3.5 lg:text-xs">
+                <span className="animate-sparkle-twinkle inline-flex">
                   <Sparkles className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3 lg:h-3.5 lg:w-3.5" />
                 </span>
                 <span className="sm:hidden">Google STEP Track</span>
                 <span className="hidden sm:inline">Google STEP &amp; SWE Internships Track</span>
               </span>
-              <span className="hidden items-center gap-1.5 rounded-full border border-current/25 bg-black/15 px-3 py-1.5 font-[family-name:var(--font-display)] text-[10.5px] font-medium uppercase leading-none tracking-[0.06em] sm:inline-flex lg:px-3.5 lg:text-xs">
-                <MapPin className="h-3 w-3 shrink-0 text-[#ef5530] lg:h-3.5 lg:w-3.5" />
-                Noida / Greater Noida · Hybrid &amp; On-site
+              <span className="group/loc hidden items-center gap-1.5 rounded-full border border-current/25 bg-black/15 px-3 py-1.5 font-[family-name:var(--font-display)] text-[10.5px] font-medium uppercase leading-none tracking-[0.06em] transition-colors duration-200 hover:border-[#ef5530]/60 sm:inline-flex lg:px-3.5 lg:text-xs">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
+                <MapPin className="h-3 w-3 shrink-0 text-[#ef5530] transition-transform duration-200 group-hover/loc:-translate-y-0.5 lg:h-3.5 lg:w-3.5" />
+                <span className="transition-transform duration-200 group-hover/loc:translate-x-0.5">
+                  Noida / Greater Noida · Hybrid &amp; On-site
+                </span>
               </span>
             </div>
 
-            {/* Green Circle Text Replacement: GSAP Split-Char Kinetic Wave Reveal */}
+            {/* Green Circle Text Replacement: LoanEMI Calculator Shimmer + Wave Style in Portfolio Colors */}
             <div className="mt-2.5 select-none sm:mt-3.5 lg:mt-4">
-              <div className="overflow-hidden">
+              <div className="overflow-hidden pt-0.5 pb-3.5 sm:pb-4 lg:pb-5">
                 <h1
                   aria-label="SHAURYA BHATIA"
                   className="font-condensed text-[clamp(2.05rem,8.4vw,8.4rem)] uppercase tracking-[-0.025em] leading-[0.86]"
                 >
-                  {"SHAURYA BHATIA".split(" ").map((word, wIdx) => (
-                    <React.Fragment key={word}>
-                      {wIdx > 0 ? " " : null}
-                      <span className="inline-block whitespace-nowrap">
-                        {word.split("").map((ch, cIdx) => (
-                          <span
-                            key={`${word}-${cIdx}`}
-                            data-gsap-char
-                            className="inline-block"
-                          >
-                            {ch}
-                          </span>
-                        ))}
+                  <span
+                    data-hero-word="first"
+                    className="hero-word-primary inline-block whitespace-nowrap"
+                  >
+                    {"SHAURYA".split("").map((ch, cIdx) => (
+                      <span
+                        key={`shaurya-${cIdx}`}
+                        data-gsap-char
+                        className="group/char inline-block"
+                      >
+                        <span
+                          style={{ animationDelay: `${cIdx * 70}ms` }}
+                          className="hero-char-wave inline-block group-hover/char:-translate-y-1.5 group-hover/char:scale-110"
+                        >
+                          {ch}
+                        </span>
                       </span>
-                    </React.Fragment>
-                  ))}
+                    ))}
+                  </span>{" "}
+                  <span
+                    data-hero-word="second"
+                    data-gsap-char
+                    className="relative inline-block whitespace-nowrap"
+                  >
+                    <span className="portfolio-text-shimmer inline-block transition-transform duration-200 hover:-translate-y-0.5 hover:scale-[1.03]">
+                      BHATIA
+                    </span>
+                    <span
+                      data-hero-wave
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-0 -bottom-3.5 left-0 h-4 overflow-hidden sm:-bottom-4 sm:h-[18px] lg:-bottom-[18px] lg:h-[20px]"
+                    >
+                      <svg className="hero-wave-svg h-full w-full" fill="none">
+                        <defs>
+                          <pattern
+                            id="hero-wave-pattern"
+                            width="34"
+                            height="18"
+                            patternUnits="userSpaceOnUse"
+                          >
+                            <path
+                              d="M0 9 Q8.5 2 17 9 T34 9"
+                              stroke="currentColor"
+                              strokeWidth="3.8"
+                              strokeLinecap="round"
+                            />
+                          </pattern>
+                        </defs>
+                        <rect
+                          x="0"
+                          y="0"
+                          width="125%"
+                          height="100%"
+                          fill="url(#hero-wave-pattern)"
+                          className="hero-wave-path"
+                        />
+                      </svg>
+                    </span>
+                  </span>
                 </h1>
               </div>
               <div className="mt-1.5 flex flex-col gap-1.5 overflow-hidden sm:mt-2 md:flex-row md:flex-nowrap md:items-center md:gap-2.5 lg:gap-3">
                 <span
                   data-gsap-char
-                  className="inline-block shrink-0 font-condensed text-[clamp(1.4rem,5.2vw,5.2rem)] uppercase tracking-tight leading-[0.88] text-[#ef5530]"
+                  className="group/port relative inline-block shrink-0 font-condensed text-[clamp(1.4rem,5.2vw,5.2rem)] uppercase tracking-tight leading-[0.88] text-[#ef5530] transition-transform duration-200 hover:-translate-y-0.5 hover:translate-x-1"
                 >
                   PORTFOLIO
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-0 bottom-0 left-0 h-[2.5px] origin-left scale-x-0 rounded-full bg-current transition-transform duration-300 group-hover/port:scale-x-100"
+                  />
                 </span>
-                <span className="min-w-0 flex-1 max-w-md border-l-2 border-[#ef5530] pl-2 text-[10px] leading-snug opacity-90 md:pl-2.5 md:text-[11.5px] lg:pl-3 lg:text-sm">
+                <span className="relative min-w-0 flex-1 max-w-md pl-2 text-[10px] leading-snug opacity-90 md:pl-2.5 md:text-[11.5px] lg:pl-3 lg:text-sm">
+                  <span
+                    data-gsap-hero-vline
+                    aria-hidden="true"
+                    className="absolute top-0 bottom-0 left-0 w-[2px] origin-top bg-[#ef5530]"
+                  />
                   {IDENTITY.headline}
                 </span>
               </div>
@@ -515,23 +583,35 @@ export function HeroSection({
             data-gsap-hero-pop
             className="col-span-5 pt-0.5 sm:col-span-4 lg:pt-2"
           >
-            <div className="rounded-xl border border-[var(--hero-stats-border)] bg-[var(--hero-stats-bg)] p-2.5 text-[var(--hero-stats-fg)] shadow-xl sm:rounded-2xl sm:p-4 lg:p-5">
+            <div
+              onPointerMove={handleSpotlightMove}
+              onPointerLeave={handleSpotlightLeave}
+              className="relative overflow-hidden rounded-xl border border-[var(--hero-stats-border)] bg-[var(--hero-stats-bg)] p-2.5 text-[var(--hero-stats-fg)] shadow-xl sm:rounded-2xl sm:p-4 lg:p-5"
+            >
+              <div className="holo-card-glare" aria-hidden="true" />
               {HERO_STATS.map((stat, idx) => (
                 <div
                   key={stat.label}
-                  className="relative flex items-baseline justify-between gap-1.5 py-1.5 sm:gap-3 sm:py-2 lg:gap-4 lg:py-2.5"
+                  className="group/stat relative -mx-1.5 flex items-baseline justify-between gap-1.5 rounded-lg px-1.5 py-1.5 transition-colors duration-200 hover:bg-[#fff4d8]/5 sm:gap-3 sm:py-2 lg:gap-4 lg:py-2.5"
                 >
-                  <span className="font-condensed text-xl tracking-tight text-[#ef5530] sm:text-3xl lg:text-4xl">
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-2 bottom-2 left-0 w-[2.5px] origin-center scale-y-0 rounded-full bg-[#ef5530] transition-transform duration-200 group-hover/stat:scale-y-100"
+                  />
+                  <span className="font-condensed text-xl tracking-tight text-[#ef5530] tabular-nums transition-transform duration-200 group-hover/stat:scale-110 group-hover/stat:translate-x-0.5 sm:text-3xl lg:text-4xl">
                     <AnimatedStatNumber target={stat.value} />
                   </span>
-                  <span className="text-right font-[family-name:var(--font-display)] text-[8px] font-medium uppercase leading-tight tracking-[0.04em] opacity-90 sm:text-[11.5px] sm:tracking-[0.06em] lg:text-sm">
+                  <span className="text-right font-[family-name:var(--font-display)] text-[8px] font-medium uppercase leading-tight tracking-[0.04em] opacity-90 transition-transform duration-200 group-hover/stat:-translate-x-0.5 sm:text-[11.5px] sm:tracking-[0.06em] lg:text-sm">
                     {stat.label}
                   </span>
                   {idx !== HERO_STATS.length - 1 ? (
                     <span
+                      data-gsap-hero-line
                       className="absolute right-0 bottom-0 left-0 h-px origin-left bg-current/20"
                       aria-hidden="true"
-                    />
+                    >
+                      <span className="absolute -top-[1.5px] right-0 h-1 w-1 rounded-full bg-[#ef5530]/75 transition-transform duration-200 group-hover/stat:scale-150" />
+                    </span>
                   ) : null}
                 </div>
               ))}
@@ -562,6 +642,13 @@ export function HeroSection({
             )}
             style={{ perspective: "1350px" }}
           >
+            <div
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute bottom-1 left-1/2 h-5 w-44 -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(239,85,48,0.28)_0%,transparent_72%)] transition-transform duration-300 sm:h-6 sm:w-64",
+                isDragging ? "scale-x-110 opacity-90" : "scale-x-100 opacity-75",
+              )}
+            />
             <div
               ref={stageInnerRef}
               style={{ transformStyle: "preserve-3d" }}
@@ -596,9 +683,9 @@ export function HeroSection({
                   }}
                   style={{ backfaceVisibility: "hidden" }}
                   className={cn(
-                    "absolute w-[178px] cursor-pointer overflow-hidden rounded-2xl border p-3 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-colors duration-200 sm:w-[258px] sm:p-4 lg:w-[295px] lg:p-5",
+                    "group/card absolute w-[178px] cursor-pointer overflow-hidden rounded-2xl border p-3 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-colors duration-200 sm:w-[258px] sm:p-4 lg:w-[295px] lg:p-5",
                     "bg-[#120403] text-[#fff4d8] border-[#fff4d8]/20 hover:border-[#e5a97c]/70",
-                    "data-[center=1]:border-[#ef5530] data-[center=1]:ring-1 data-[center=1]:ring-[#ef5530]/60",
+                    "data-[center=1]:border-[#ef5530] data-[center=1]:ring-1 data-[center=1]:ring-[#ef5530]/60 data-[center=1]:shadow-[0_26px_64px_rgba(239,85,48,0.28)]",
                   )}
                 >
                   <div className="holo-card-glare" aria-hidden="true" />
@@ -614,8 +701,8 @@ export function HeroSection({
                     <span
                       className={cn(
                         "shrink-0 rounded-full px-1.5 py-0.5 font-[family-name:var(--font-display)] text-[6.5px] font-bold uppercase tracking-[0.04em] sm:px-2 sm:text-[8.5px] sm:tracking-[0.05em] lg:px-2.5 lg:text-[10px] lg:tracking-[0.06em]",
-                        item.isFlagship
-                          ? "bg-[#ef5530] text-[#fff4d8]"
+                        item.isFlagship || item.isTopProject
+                          ? "badge-glint bg-[#ef5530] text-[#fff4d8]"
                           : "bg-[#fff4d8] text-[#160504]",
                       )}
                     >
@@ -639,9 +726,9 @@ export function HeroSection({
                         if (didDragRef.current) return;
                         onInspect(item.inspectable, getClickOrigin(e));
                       }}
-                      className="h-7 flex-1 px-2 text-[9px] sm:h-8 sm:px-2.5 sm:text-[10px] lg:h-9 lg:px-3 lg:text-[11px]"
+                      className="group/insp h-7 flex-1 px-2 text-[9px] sm:h-8 sm:px-2.5 sm:text-[10px] lg:h-9 lg:px-3 lg:text-[11px]"
                     >
-                      <Layers className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
+                      <Layers className="h-3 w-3 transition-transform duration-200 group-hover/insp:scale-110 group-hover/insp:rotate-12 lg:h-3.5 lg:w-3.5" />
                       <span>Inspect Build</span>
                     </ShaderActionButton>
 
@@ -654,9 +741,9 @@ export function HeroSection({
                         e.stopPropagation();
                       }}
                       aria-label={`Open ${item.title}`}
-                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fff4d8] text-[#160504] transition-all duration-150 hover:scale-110 hover:bg-[#ef5530] hover:text-[#fff4d8] active:scale-95 sm:h-8 sm:w-8 lg:h-9 lg:w-9"
+                      className="group/launch inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fff4d8] text-[#160504] transition-all duration-150 hover:scale-110 hover:bg-[#ef5530] hover:text-[#fff4d8] active:scale-95 sm:h-8 sm:w-8 lg:h-9 lg:w-9"
                     >
-                      <ExternalLink className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
+                      <ExternalLink className="h-3 w-3 transition-transform duration-150 group-hover/launch:translate-x-0.5 group-hover/launch:-translate-y-0.5 lg:h-3.5 lg:w-3.5" />
                     </a>
                   </div>
                 </article>
@@ -672,10 +759,16 @@ export function HeroSection({
             {/* Dedicated Mouse-Draggable / Wheel-Scrollable Slider */}
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-current/25 bg-[#120403] px-3.5 py-2 text-[#fff4d8] shadow-md lg:px-4 lg:py-2.5">
               <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#fcecd3] lg:text-xs">
-                <span className="inline-flex">
+                <span className="animate-drag-cue inline-flex">
                   <MoveHorizontal className="h-3.5 w-3.5 text-[#ef5530] lg:h-4 lg:w-4" />
                 </span>
-                <span>Drag Cards or Slide Track ({activeIndex + 1}/{total})</span>
+                <span>
+                  Drag Cards or Slide Track (
+                  <span key={activeIndex} className="animate-pop-check inline-block font-bold text-[#ef5530]">
+                    {activeIndex + 1}
+                  </span>
+                  /{total})
+                </span>
               </div>
 
               <input
@@ -717,28 +810,34 @@ export function HeroSection({
                   type="button"
                   onClick={() => stepBy(-1)}
                   aria-label="Previous project card"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-current/25 bg-[#120403] text-[#fff4d8] transition-all duration-150 hover:bg-[#ef5530] active:scale-90 lg:h-9 lg:w-9 cursor-pointer"
+                  className="group inline-flex h-8 w-8 items-center justify-center rounded-full border border-current/25 bg-[#120403] text-[#fff4d8] transition-all duration-150 hover:bg-[#ef5530] active:scale-90 lg:h-9 lg:w-9 cursor-pointer"
                 >
-                  <ChevronLeft className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
+                  <ChevronLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5 lg:h-4 lg:w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => stepBy(1)}
                   aria-label="Next project card"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-current/25 bg-[#120403] text-[#fff4d8] transition-all duration-150 hover:bg-[#ef5530] active:scale-90 lg:h-9 lg:w-9 cursor-pointer"
+                  className="group inline-flex h-8 w-8 items-center justify-center rounded-full border border-current/25 bg-[#120403] text-[#fff4d8] transition-all duration-150 hover:bg-[#ef5530] active:scale-90 lg:h-9 lg:w-9 cursor-pointer"
                 >
-                  <ChevronRight className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
+                  <ChevronRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 lg:h-4 lg:w-4" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setAutoRotate((v) => !v)}
-                  className="inline-flex h-8 items-center gap-1 rounded-full border border-current/25 bg-[#120403] px-2.5 font-[family-name:var(--font-display)] text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#fff4d8] transition hover:bg-[#ef5530] lg:h-9 lg:gap-1.5 lg:px-3.5 lg:text-xs cursor-pointer"
+                  className="inline-flex h-8 items-center gap-1 rounded-full border border-current/25 bg-[#120403] px-2.5 font-[family-name:var(--font-display)] text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#fff4d8] transition hover:bg-[#ef5530] active:scale-95 lg:h-9 lg:gap-1.5 lg:px-3.5 lg:text-xs cursor-pointer"
                 >
                   {autoRotate ? (
-                    <Pause className="h-3 w-3" />
+                    <span className="relative flex h-2 w-2 items-center justify-center" aria-hidden="true">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ef5530] opacity-75 motion-reduce:animate-none" />
+                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#ef5530]" />
+                    </span>
+                  ) : null}
+                  {autoRotate ? (
+                    <Pause key="pause" className="animate-pop-check h-3 w-3" />
                   ) : (
-                    <Play className="h-3 w-3" />
+                    <Play key="play" className="animate-pop-check h-3 w-3" />
                   )}
                   <span>{autoRotate ? "Orbiting" : "Paused"}</span>
                 </button>
@@ -751,9 +850,9 @@ export function HeroSection({
                       onClick={() => selectIndex(i)}
                       aria-label={`Select ${item.title}`}
                       className={cn(
-                        "h-2 rounded-full transition-all cursor-pointer",
+                        "h-2 rounded-full transition-all duration-200 hover:scale-125 cursor-pointer",
                         i === activeIndex
-                          ? "w-5 bg-[#ef5530] lg:w-6"
+                          ? "w-5 bg-[#ef5530] shadow-[0_0_8px_rgba(239,85,48,0.65)] lg:w-6"
                           : "w-1.5 bg-current/35 hover:bg-current/60 lg:w-2",
                       )}
                     />
@@ -771,10 +870,10 @@ export function HeroSection({
                     href={IDENTITY.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#ef5530] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
+                    className="group/cta inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#ef5530] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
                   >
                     <span data-magnetic-text className="inline-flex items-center gap-1 md:gap-1.5 lg:gap-2 will-change-transform">
-                      <GitHubIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
+                      <GitHubIcon className="h-3 w-3 shrink-0 transition-transform duration-200 group-hover/cta:scale-110 group-hover/cta:-rotate-6 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
                       <span>GitHub</span>
                     </span>
                   </a>
@@ -785,10 +884,10 @@ export function HeroSection({
                     href={IDENTITY.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#ef5530] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
+                    className="group/cta inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#ef5530] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
                   >
                     <span data-magnetic-text className="inline-flex items-center gap-1 md:gap-1.5 lg:gap-2 will-change-transform">
-                      <LinkedInIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
+                      <LinkedInIcon className="h-3 w-3 shrink-0 transition-transform duration-200 group-hover/cta:scale-110 group-hover/cta:-rotate-6 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
                       <span>LinkedIn</span>
                     </span>
                   </a>
@@ -799,10 +898,10 @@ export function HeroSection({
                     href={IDENTITY.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#ef5530] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
+                    className="group/cta inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-current/25 bg-[#120403] px-2.5 text-[10px] font-medium text-[#fff4d8] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#ef5530] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs"
                   >
                     <span data-magnetic-text className="inline-flex items-center gap-1 md:gap-1.5 lg:gap-2 will-change-transform">
-                      <InstagramIcon className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
+                      <InstagramIcon className="h-3 w-3 shrink-0 transition-transform duration-200 group-hover/cta:scale-110 group-hover/cta:rotate-6 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
                       <span className="sm:hidden">Insta</span>
                       <span className="hidden sm:inline">Instagram</span>
                     </span>
@@ -814,10 +913,10 @@ export function HeroSection({
                     <button
                       type="button"
                       onClick={(e) => onOpenResume(getClickOrigin(e))}
-                      className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-[#160504]/25 bg-[#fff4d8] px-2.5 font-[family-name:var(--font-display)] text-[10px] font-bold text-[#160504] shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#ef5530] hover:text-[#fff4d8] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs cursor-pointer"
+                      className="group/cta inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-[#160504]/25 bg-[#fff4d8] px-2.5 font-[family-name:var(--font-display)] text-[10px] font-bold text-[#160504] shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#ef5530] hover:text-[#fff4d8] active:scale-95 md:h-8 md:gap-1.5 md:px-2.5 md:text-[10.5px] lg:h-10 lg:gap-2 lg:px-4 lg:text-xs cursor-pointer"
                     >
                       <span data-magnetic-text className="inline-flex items-center gap-1 md:gap-1.5 lg:gap-2 will-change-transform">
-                        <FileText className="h-3 w-3 shrink-0 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
+                        <FileText className="h-3 w-3 shrink-0 transition-transform duration-200 group-hover/cta:-translate-y-0.5 group-hover/cta:-rotate-6 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" />
                         <span className="sm:hidden">Resume</span>
                         <span className="hidden sm:inline">Resume / CV</span>
                       </span>

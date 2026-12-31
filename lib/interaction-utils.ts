@@ -59,6 +59,25 @@ export function computeModalOriginOffset(origin?: ClickOrigin): {
   };
 }
 
+/**
+ * Updates CSS custom properties (--gx, --gy) and data-glare on a card element
+ * for GPU-friendly radial specular glare on fine pointers (skipped on touch).
+ */
+export function handleSpotlightMove(e: React.PointerEvent<HTMLElement>): void {
+  if (e.pointerType !== "mouse") return;
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  const gx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+  const gy = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+  el.style.setProperty("--gx", `${gx.toFixed(1)}%`);
+  el.style.setProperty("--gy", `${gy.toFixed(1)}%`);
+  el.dataset.glare = "1";
+}
+
+export function handleSpotlightLeave(e: React.PointerEvent<HTMLElement>): void {
+  e.currentTarget.dataset.glare = "0";
+}
+
 export function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = React.useState(false);
 

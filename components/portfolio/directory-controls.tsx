@@ -171,8 +171,10 @@ export function ElasticFilterTabs({
           height: pillHeight,
           opacity: pillReady ? 1 : 0,
         }}
-        className="pointer-events-none absolute top-0 left-0 z-0 rounded-xl bg-[#fff4d8] shadow-sm will-change-transform"
-      />
+        className="pointer-events-none absolute top-0 left-0 z-0 flex flex-col justify-end items-center rounded-xl bg-[#fff4d8] pb-0.5 shadow-sm will-change-transform"
+      >
+        <span className="h-[2px] w-4 rounded-full bg-[#ef5530]" />
+      </motion.span>
 
       {categories.map((cat) => {
         const active = selected === cat;
@@ -187,10 +189,10 @@ export function ElasticFilterTabs({
             aria-selected={active}
             onClick={() => onSelect(cat)}
             className={cn(
-              "relative z-10 whitespace-nowrap rounded-xl px-2.5 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.05em] transition-colors duration-150 active:scale-95 lg:px-3.5 lg:py-2 lg:text-xs lg:tracking-[0.06em] cursor-pointer",
+              "animate-tap-ring relative z-10 whitespace-nowrap rounded-xl px-2.5 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.05em] transition-all duration-150 active:scale-95 lg:px-3.5 lg:py-2 lg:text-xs lg:tracking-[0.06em] cursor-pointer",
               active
                 ? "font-bold text-[#160504]"
-                : "text-[#fff4d8]/80 hover:text-[#fff4d8]",
+                : "text-[#fff4d8]/80 hover:-translate-y-0.5 hover:text-[#fff4d8]",
             )}
           >
             {cat}
@@ -251,11 +253,16 @@ export function ExpandableDirectorySearch({
         aria-label={isOpen ? "Focus project search" : "Expand project search"}
         title="Search projects, stack or repos"
         className={cn(
-          "inline-flex h-full shrink-0 items-center justify-center text-[#ef5530] transition hover:text-[#fff4d8] cursor-pointer",
+          "animate-tap-ring group inline-flex h-full shrink-0 items-center justify-center text-[#ef5530] transition hover:text-[#fff4d8] cursor-pointer",
           isOpen ? "pl-2.5 pr-1" : "w-full",
         )}
       >
-        <Search className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
+        <Search
+          className={cn(
+            "h-3.5 w-3.5 transition-transform duration-200 lg:h-4 lg:w-4",
+            isOpen ? "scale-105 -rotate-12" : "group-hover:scale-110",
+          )}
+        />
       </button>
 
       <input
@@ -283,13 +290,20 @@ export function ExpandableDirectorySearch({
         )}
       />
 
+      {query.trim().length > 0 ? (
+        <span
+          aria-hidden="true"
+          className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ef5530] animate-ping motion-reduce:animate-none"
+        />
+      ) : null}
+
       {isOpen ? (
         <button
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={closeOrClear}
           aria-label={query.length > 0 ? "Clear search" : "Collapse search"}
-          className="ml-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#731e17]/75 text-[#fff4d8] transition hover:bg-[#ef5530] active:scale-90 cursor-pointer"
+          className="ml-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#731e17]/75 text-[#fff4d8] transition-all duration-200 hover:rotate-90 hover:bg-[#ef5530] active:scale-90 cursor-pointer"
         >
           <X className="h-3 w-3" />
         </button>

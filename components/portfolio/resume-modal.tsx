@@ -107,9 +107,10 @@ export function ResumeModal({
               <div>
                 <h2
                   id="resume-modal-title"
-                  className="font-[family-name:var(--font-display)] text-base font-bold text-[#fff4d8] sm:text-lg"
+                  className="flex items-center gap-2 font-[family-name:var(--font-display)] text-base font-bold text-[#fff4d8] sm:text-lg"
                 >
-                  ATS Resume / Curriculum Vitae
+                  <span className="h-2 w-2 rounded-full bg-[#ef5530] animate-pulse motion-reduce:animate-none" />
+                  <span>ATS Resume / Curriculum Vitae</span>
                 </h2>
                 <p className="font-[family-name:var(--font-sans)] text-xs text-[#e5a97c]">
                   Generated directly from verified projects, credentials &amp; coursework
@@ -123,16 +124,16 @@ export function ResumeModal({
                   data-track-managed="true"
                   data-track-label="PDF Print"
                   data-track-event="resume_print"
-                  className="inline-flex h-9 items-center gap-2 rounded-full bg-[#ef5530] px-4 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.06em] text-[#fff4d8] transition hover:bg-[#ff6944] cursor-pointer"
+                  className="animate-tap-ring card-hover-sweep group/print inline-flex h-9 items-center gap-2 rounded-full bg-[#ef5530] px-4 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.06em] text-[#fff4d8] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#ff6944] active:scale-95 cursor-pointer"
                 >
-                  <Printer className="h-3.5 w-3.5" />
+                  <Printer className="h-3.5 w-3.5 transition-transform duration-200 group-hover/print:-translate-y-0.5 group-hover/print:scale-110" />
                   <span>Print / Save PDF</span>
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label="Close resume preview"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#fff4d8]/25 bg-[#731e17] text-[#fff4d8] transition hover:bg-[#ef5530] cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#fff4d8]/25 bg-[#731e17] text-[#fff4d8] transition-all duration-200 hover:scale-105 hover:rotate-90 hover:bg-[#ef5530] active:scale-90 cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -140,7 +141,7 @@ export function ResumeModal({
             </div>
 
             {/* Clean Printable ATS Sheet */}
-            <div className="resume-sheet-scroll overscroll-contain overflow-y-auto bg-[#faf7f2] p-5 text-[#111111] sm:p-8">
+            <div className="resume-sheet-scroll overscroll-contain overflow-y-auto bg-[#faf7f2] p-5 text-[#111111] transition-shadow duration-300 hover:shadow-inner sm:p-8">
               <article id="resume-print-sheet" className="mx-auto max-w-[780px] space-y-4 font-[family-name:var(--font-sans)]">
                 <header className="border-b-2 border-[#160504] pb-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">

@@ -19,7 +19,12 @@ import {
   TechLogoMark,
 } from "@/components/portfolio/brand-icons";
 import { TechBandBackdrop } from "@/components/portfolio/tech-backdrop";
-import { type ClickOrigin, getClickOrigin } from "@/lib/interaction-utils";
+import {
+  type ClickOrigin,
+  getClickOrigin,
+  handleSpotlightLeave,
+  handleSpotlightMove,
+} from "@/lib/interaction-utils";
 import {
   ACHIEVEMENTS,
   EDUCATION,
@@ -39,6 +44,7 @@ export function AboutAndStackSections({
   const [selectedLogoId, setSelectedLogoId] = React.useState(
     LANGUAGE_LOGOS[0].id,
   );
+  const [logoSelectTick, setLogoSelectTick] = React.useState(0);
   const [avatarLoaded, setAvatarLoaded] = React.useState(false);
 
   const aboutRef = React.useRef<HTMLElement>(null);
@@ -257,6 +263,7 @@ export function AboutAndStackSections({
                 aria-hidden="true"
               >
                 <circle
+                  data-gsap-stroke
                   cx="180"
                   cy="180"
                   r="146"
@@ -276,12 +283,20 @@ export function AboutAndStackSections({
                   strokeWidth="2"
                   strokeDasharray="8 12"
                 />
+                <g className="animate-orbit-cw">
+                  <circle cx="180" cy="16" r="4.5" fill="#ef5530" />
+                  <circle cx="180" cy="344" r="3.5" fill="#fff4d8" fillOpacity="0.8" />
+                </g>
               </svg>
 
               {/* Big Circular Instagram-DP Style Portrait */}
               <div data-gsap-pop className="relative z-20">
-                <div className="flex flex-col items-center transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]">
+                <div className="group/dp flex flex-col items-center transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]">
                   <div className="relative rounded-full p-[4px] shadow-[0_24px_54px_rgba(22,5,4,0.48)]">
+                    <div
+                      aria-hidden="true"
+                      className="animate-halo-breath pointer-events-none absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(239,85,48,0.34)_0%,transparent_68%)]"
+                    />
                     <div
                       ref={spinRingRef}
                       aria-hidden="true"
@@ -310,8 +325,11 @@ export function AboutAndStackSections({
                       </div>
                     </div>
                   </div>
-                  <span className="-mt-4 relative z-10 inline-flex items-center gap-1.5 rounded-full border border-[#fff4d8]/35 bg-[#120403] px-3 py-1 font-[family-name:var(--font-display)] text-[9.5px] font-bold uppercase leading-none tracking-[0.07em] text-[#fff4d8] shadow-lg lg:px-3.5 lg:py-1.5 lg:text-[10px] lg:tracking-[0.08em]">
-                    <span className="h-2 w-2 rounded-full bg-[#ef5530]" />
+                  <span className="-mt-4 relative z-10 inline-flex items-center gap-1.5 rounded-full border border-[#fff4d8]/35 bg-[#120403] px-3 py-1 font-[family-name:var(--font-display)] text-[9.5px] font-bold uppercase leading-none tracking-[0.07em] text-[#fff4d8] shadow-lg transition-transform duration-200 group-hover/dp:-translate-y-0.5 lg:px-3.5 lg:py-1.5 lg:text-[10px] lg:tracking-[0.08em]">
+                    <span className="relative flex h-2 w-2 items-center justify-center transition-transform duration-200 group-hover/dp:scale-125">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ef5530] opacity-75 motion-reduce:animate-none" />
+                      <span className="relative h-2 w-2 rounded-full bg-[#ef5530]" />
+                    </span>
                     <span>Shaurya Bhatia · CSE ’30</span>
                   </span>
                 </div>
@@ -327,14 +345,15 @@ export function AboutAndStackSections({
                   onPointerDown={handlePassPointerDown}
                   onPointerMove={handlePassPointerMove}
                   onPointerLeave={handlePassPointerLeave}
-                  className="w-full touch-pan-y select-none overflow-hidden rounded-3xl border-2 border-[#160504] bg-[#120403] p-4 text-[#fff4d8] shadow-[10px_12px_0px_#731e17] transition-transform duration-200 ease-out active:cursor-grabbing active:scale-[0.985] cursor-grab lg:p-6 lg:shadow-[14px_16px_0px_#731e17]"
+                  className="card-hover-sweep group/pass w-full touch-pan-y select-none overflow-hidden rounded-3xl border-2 border-[#160504] bg-[#120403] p-4 text-[#fff4d8] shadow-[10px_12px_0px_#731e17] transition-transform duration-200 ease-out active:cursor-grabbing active:scale-[0.985] cursor-grab lg:p-6 lg:shadow-[14px_16px_0px_#731e17]"
                 >
                   <div className="holo-card-glare" aria-hidden="true" />
                   <div className="flex items-center justify-between border-b border-[#fff4d8]/15 pb-2.5 lg:pb-3">
-                    <span className="font-[family-name:var(--font-display)] text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#e5a97c] lg:text-[10px] lg:tracking-[0.16em]">
-                      DEVELOPER PASS · ’30
+                    <span className="inline-flex items-center gap-1.5 font-[family-name:var(--font-display)] text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#e5a97c] lg:text-[10px] lg:tracking-[0.16em]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#ef5530] animate-pulse motion-reduce:animate-none" />
+                      <span>DEVELOPER PASS · ’30</span>
                     </span>
-                    <span className="animate-badge-float rounded-full bg-[#ef5530] px-2 py-0.5 font-[family-name:var(--font-display)] text-[9px] font-bold uppercase tracking-[0.06em] text-[#fff4d8] lg:px-2.5 lg:text-[10px]">
+                    <span className="badge-glint animate-badge-float rounded-full bg-[#ef5530] px-2 py-0.5 font-[family-name:var(--font-display)] text-[9px] font-bold uppercase tracking-[0.06em] text-[#fff4d8] lg:px-2.5 lg:text-[10px]">
                       GOOGLE STEP
                     </span>
                   </div>
@@ -348,7 +367,7 @@ export function AboutAndStackSections({
                       B.Tech CSE Core · Bennett University
                     </p>
                   </div>
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#fff4d8]/25 bg-[#731e17] font-condensed text-lg text-[#fff4d8] lg:h-11 lg:w-11 lg:text-xl">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#fff4d8]/25 bg-[#731e17] font-condensed text-lg text-[#fff4d8] transition-transform duration-300 group-hover/pass:scale-105 group-hover/pass:rotate-6 lg:h-11 lg:w-11 lg:text-xl">
                     SB
                   </div>
                 </div>
@@ -358,7 +377,7 @@ export function AboutAndStackSections({
                 </p>
 
                 <div className="mt-3 flex items-center gap-1.5 font-[family-name:var(--font-display)] text-[11px] text-[#e5a97c] lg:mt-4 lg:gap-2 lg:text-xs">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[#ef5530]" />
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[#ef5530] transition-transform duration-200 group-hover/pass:-translate-y-0.5" />
                   <span>{IDENTITY.location}</span>
                 </div>
 
@@ -367,27 +386,27 @@ export function AboutAndStackSections({
                     href={IDENTITY.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#fff4d8]/20 bg-[#731e17]/70 px-1.5 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-medium transition hover:bg-[#ef5530] lg:gap-1.5 lg:px-2 lg:py-2 lg:text-xs"
+                    className="group/social inline-flex items-center justify-center gap-1 rounded-xl border border-[#fff4d8]/20 bg-[#731e17]/70 px-1.5 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-medium transition hover:bg-[#ef5530] active:scale-95 lg:gap-1.5 lg:px-2 lg:py-2 lg:text-xs"
                   >
-                    <GitHubIcon className="h-3 w-3 shrink-0 lg:h-3.5 lg:w-3.5" />
+                    <GitHubIcon className="h-3 w-3 shrink-0 transition-transform duration-200 group-hover/social:scale-110 group-hover/social:-rotate-6 lg:h-3.5 lg:w-3.5" />
                     <span>GitHub</span>
                   </a>
                   <a
                     href={IDENTITY.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#fff4d8]/20 bg-[#731e17]/70 px-1.5 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-medium transition hover:bg-[#ef5530] lg:gap-1.5 lg:px-2 lg:py-2 lg:text-xs"
+                    className="group/social inline-flex items-center justify-center gap-1 rounded-xl border border-[#fff4d8]/20 bg-[#731e17]/70 px-1.5 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-medium transition hover:bg-[#ef5530] active:scale-95 lg:gap-1.5 lg:px-2 lg:py-2 lg:text-xs"
                   >
-                    <LinkedInIcon className="h-3 w-3 shrink-0 lg:h-3.5 lg:w-3.5" />
+                    <LinkedInIcon className="h-3 w-3 shrink-0 transition-transform duration-200 group-hover/social:scale-110 group-hover/social:-rotate-6 lg:h-3.5 lg:w-3.5" />
                     <span>LinkedIn</span>
                   </a>
                   <a
                     href={IDENTITY.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#fff4d8]/20 bg-[#731e17]/70 px-1.5 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-medium transition hover:bg-[#ef5530] lg:gap-1.5 lg:px-2 lg:py-2 lg:text-xs"
+                    className="group/social inline-flex items-center justify-center gap-1 rounded-xl border border-[#fff4d8]/20 bg-[#731e17]/70 px-1.5 py-1.5 font-[family-name:var(--font-display)] text-[10px] font-medium transition hover:bg-[#ef5530] active:scale-95 lg:gap-1.5 lg:px-2 lg:py-2 lg:text-xs"
                   >
-                    <InstagramIcon className="h-3 w-3 shrink-0 lg:h-3.5 lg:w-3.5" />
+                    <InstagramIcon className="h-3 w-3 shrink-0 transition-transform duration-200 group-hover/social:scale-110 group-hover/social:rotate-6 lg:h-3.5 lg:w-3.5" />
                     <span>Instagram</span>
                   </a>
                 </div>
@@ -398,13 +417,13 @@ export function AboutAndStackSections({
                   data-track-managed="true"
                   data-track-label="Email Copy"
                   data-track-event="email_copy"
-                  className="mt-2 flex w-full items-center justify-between rounded-xl bg-[#fff4d8] px-3 py-2 font-mono text-[10px] font-semibold text-[#160504] transition hover:bg-[#fcecd3] active:scale-[0.98] lg:mt-2.5 lg:px-3.5 lg:py-2.5 lg:text-[11px] cursor-pointer"
+                  className="animate-tap-ring group/email mt-2 flex w-full items-center justify-between rounded-xl bg-[#fff4d8] px-3 py-2 font-mono text-[10px] font-semibold text-[#160504] transition hover:bg-[#fcecd3] active:scale-[0.98] lg:mt-2.5 lg:px-3.5 lg:py-2.5 lg:text-[11px] cursor-pointer"
                 >
                   <span className="truncate">{IDENTITY.email}</span>
                   {copiedEmail ? (
-                    <Check className="h-3 w-3 shrink-0 text-[#731e17] lg:h-3.5 lg:w-3.5" />
+                    <Check className="animate-pop-check h-3 w-3 shrink-0 text-[#731e17] lg:h-3.5 lg:w-3.5" />
                   ) : (
-                    <Copy className="h-3 w-3 shrink-0 lg:h-3.5 lg:w-3.5" />
+                    <Copy className="h-3 w-3 shrink-0 transition-transform duration-200 group-hover/email:scale-110 group-hover/email:rotate-6 lg:h-3.5 lg:w-3.5" />
                   )}
                 </button>
 
@@ -415,9 +434,9 @@ export function AboutAndStackSections({
                     data-track-managed="true"
                     data-track-label="Resume/CV"
                     data-track-event="resume_open"
-                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#ef5530]/60 bg-[#ef5530] px-3 py-2 font-[family-name:var(--font-display)] text-[10.5px] font-bold uppercase tracking-[0.05em] text-[#fff4d8] transition hover:bg-[#ff6944] active:scale-[0.98] lg:gap-2 lg:px-3.5 lg:py-2.5 lg:text-xs lg:tracking-[0.06em] cursor-pointer"
+                    className="animate-tap-ring group/res mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#ef5530]/60 bg-[#ef5530] px-3 py-2 font-[family-name:var(--font-display)] text-[10.5px] font-bold uppercase tracking-[0.05em] text-[#fff4d8] transition hover:bg-[#ff6944] active:scale-[0.98] lg:gap-2 lg:px-3.5 lg:py-2.5 lg:text-xs lg:tracking-[0.06em] cursor-pointer"
                   >
-                    <FileText className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
+                    <FileText className="h-3 w-3 transition-transform duration-200 group-hover/res:-translate-y-0.5 group-hover/res:-rotate-6 lg:h-3.5 lg:w-3.5" />
                     <span>Open Printable Resume (PDF)</span>
                   </button>
                 ) : null}
@@ -435,30 +454,35 @@ export function AboutAndStackSections({
                     SYSTEMS BUILDER
                   </h2>
                   <Sparkles
-                    className="animate-badge-float mt-1.5 h-7 w-7 shrink-0 text-[#fff4d8] md:h-8 md:w-8 lg:mt-2 lg:h-11 lg:w-11"
+                    className="animate-sparkle-twinkle mt-1.5 h-7 w-7 shrink-0 text-[#fff4d8] md:h-8 md:w-8 lg:mt-2 lg:h-11 lg:w-11"
                     aria-hidden="true"
                   />
                 </div>
               </div>
 
-              <div data-gsap-pop className="mt-4 border-t border-current/25 pt-4 lg:mt-6 lg:pt-5">
-                <p className="max-w-2xl text-sm leading-relaxed font-medium md:text-[14.5px] lg:text-lg">
+              <div className="relative mt-4 pt-4 lg:mt-6 lg:pt-5">
+                <span
+                  data-gsap-line
+                  className="absolute top-0 right-0 left-0 h-px origin-left bg-current/25"
+                  aria-hidden="true"
+                />
+                <p data-gsap-clip className="max-w-2xl text-sm leading-relaxed font-medium md:text-[14.5px] lg:text-lg">
                   {IDENTITY.narrative}
                 </p>
 
                 <div className="mt-3.5 flex flex-wrap gap-2 font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.05em] lg:mt-4 lg:gap-2.5 lg:text-[11px]">
                   <span
                     data-gsap-pill
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#120403] px-3 py-1.5 leading-none text-[#fff4d8] lg:px-3.5"
+                    className="group/chip inline-flex items-center gap-1.5 rounded-full bg-[#120403] px-3 py-1.5 leading-none text-[#fff4d8] transition-transform duration-150 hover:-translate-y-0.5 lg:px-3.5"
                   >
-                    <Cpu className="h-3 w-3 shrink-0 text-[#ef5530] lg:h-3.5 lg:w-3.5" />
+                    <Cpu className="h-3 w-3 shrink-0 text-[#ef5530] transition-transform duration-200 group-hover/chip:rotate-12 lg:h-3.5 lg:w-3.5" />
                     Software + Verilog RTL / RISC-V
                   </span>
                   <span
                     data-gsap-pill
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#fff4d8] px-3 py-1.5 leading-none font-semibold text-[#160504] lg:px-3.5"
+                    className="group/chip inline-flex items-center gap-1.5 rounded-full bg-[#fff4d8] px-3 py-1.5 leading-none font-semibold text-[#160504] transition-transform duration-150 hover:-translate-y-0.5 lg:px-3.5"
                   >
-                    <GraduationCap className="h-3 w-3 shrink-0 text-[#731e17] lg:h-3.5 lg:w-3.5" />
+                    <GraduationCap className="h-3 w-3 shrink-0 text-[#731e17] transition-transform duration-200 group-hover/chip:-rotate-6 lg:h-3.5 lg:w-3.5" />
                     {IDENTITY.availability}
                   </span>
                 </div>
@@ -468,7 +492,7 @@ export function AboutAndStackSections({
               <div className="mt-5 grid grid-cols-2 gap-2.5 md:gap-3 lg:mt-7 lg:gap-4">
                 {EDUCATION.map((edu, idx) => (
                   <div key={edu.id} data-gsap-pop className="h-full">
-                    <div className="h-full rounded-2xl border border-[#160504]/25 bg-[#fff4d8] p-2.5 text-[#160504] shadow-lg transition-transform duration-200 hover:-translate-y-1 active:scale-[0.985] md:p-3 lg:p-4">
+                    <div className="group/edu h-full rounded-2xl border border-[#160504]/25 bg-[#fff4d8] p-2.5 text-[#160504] shadow-lg transition-all duration-200 hover:-translate-y-1 hover:border-[#ef5530] active:scale-[0.985] md:p-3 lg:p-4">
                     <div className="flex flex-wrap items-center justify-between gap-1">
                       <span
                         className={cn(
@@ -480,7 +504,7 @@ export function AboutAndStackSections({
                       >
                         {edu.status}
                       </span>
-                      <span className="font-[family-name:var(--font-display)] text-[9.5px] font-semibold text-[#731e17] lg:text-[11px]">
+                      <span className="font-[family-name:var(--font-display)] text-[9.5px] font-semibold text-[#731e17] transition-all duration-200 group-hover/edu:scale-105 group-hover/edu:text-[#ef5530] lg:text-[11px]">
                         {edu.period}
                       </span>
                     </div>
@@ -494,11 +518,15 @@ export function AboutAndStackSections({
                     <p className="mt-0.5 font-[family-name:var(--font-sans)] text-[9.5px] leading-snug opacity-75 lg:text-[11px]">
                       {edu.department} · {edu.location}
                     </p>
+                    <span
+                      aria-hidden="true"
+                      className="my-1.5 block h-px origin-left scale-x-0 bg-[#ef5530]/45 transition-transform duration-300 group-hover/edu:scale-x-100"
+                    />
 
-                    <ul className="mt-1.5 space-y-1 text-[10px] leading-[1.3] opacity-90 md:mt-2 lg:mt-2.5 lg:space-y-1.5 lg:text-xs lg:leading-snug">
+                    <ul data-gsap-list className="space-y-1 text-[10px] leading-[1.3] opacity-90 lg:space-y-1.5 lg:text-xs lg:leading-snug">
                       {edu.highlights.map((h) => (
                         <li key={h} className="flex items-start gap-1.5 sm:gap-2">
-                          <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-[#ef5530] sm:mt-1.5 sm:h-1.5 sm:w-1.5" />
+                          <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-[#ef5530] transition-transform duration-200 group-hover/edu:scale-125 sm:mt-1.5 sm:h-1.5 sm:w-1.5" />
                           <span>{h}</span>
                         </li>
                       ))}
@@ -527,7 +555,10 @@ export function AboutAndStackSections({
                   LIVE BUILDS
                 </h2>
               </div>
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#120403] px-3 py-1 font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#fff4d8] lg:px-4 lg:py-1.5 lg:text-xs">
+                <span
+                  data-gsap-badge
+                  className="badge-glint inline-flex items-center gap-2 rounded-full bg-[#120403] px-3 py-1 font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#fff4d8] lg:px-4 lg:py-1.5 lg:text-xs"
+                >
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ef5530] opacity-80" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-[#ef5530]" />
@@ -555,20 +586,28 @@ export function AboutAndStackSections({
                       href={proj.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onPointerMove={handleSpotlightMove}
+                      onPointerLeave={handleSpotlightLeave}
                       className={cn(
-                        "group block h-full rounded-2xl border p-3 text-[#fff4d8] shadow-xl transition-all duration-200 hover:-translate-y-1.5 hover:rotate-0 hover:border-[#ef5530] active:scale-[0.98] lg:p-4",
+                        "group relative block h-full overflow-hidden rounded-2xl border p-3 text-[#fff4d8] shadow-xl transition-all duration-200 hover:-translate-y-1.5 hover:rotate-0 hover:border-[#ef5530] active:scale-[0.98] lg:p-4",
                         proj.isFlagship
                           ? "border-2 border-[#ef5530] bg-gradient-to-br from-[#1b0504] via-[#120403] to-[#2e0b08]"
-                          : cn(
-                              "border-[#160504]/25 bg-[#120403]",
-                              idx % 2 === 0 ? "-rotate-[0.7deg]" : "rotate-[0.7deg]",
-                            ),
+                          : proj.isTopProject
+                            ? cn(
+                                "border-[#ef5530]/65 bg-gradient-to-br from-[#190504] to-[#260908]",
+                                idx % 2 === 0 ? "-rotate-[0.7deg]" : "rotate-[0.7deg]",
+                              )
+                            : cn(
+                                "border-[#160504]/25 bg-[#120403]",
+                                idx % 2 === 0 ? "-rotate-[0.7deg]" : "rotate-[0.7deg]",
+                              ),
                       )}
                     >
+                      <div className="holo-card-glare" aria-hidden="true" />
                       <div className="flex items-center justify-between gap-2 font-[family-name:var(--font-display)] text-[9px] font-semibold tracking-[0.06em] lg:text-[10px]">
                         <span
                           className={
-                            proj.isFlagship
+                            proj.isFlagship || proj.isTopProject
                               ? "rounded-full bg-[#ef5530] px-2 py-0.5 font-bold uppercase text-[#fff4d8]"
                               : "text-[#e5a97c]"
                           }
@@ -585,21 +624,25 @@ export function AboutAndStackSections({
                       <div className="mt-0.5 font-[family-name:var(--font-sans)] text-[10px] text-[#fcecd3]/80 lg:mt-1 lg:text-[11px]">
                         {proj.cardMetric}
                       </div>
+                      <span
+                        aria-hidden="true"
+                        className="mt-2 block h-[2px] origin-left scale-x-0 rounded-full bg-[#ef5530] transition-transform duration-300 group-hover:scale-x-100"
+                      />
                     </a>
                   </div>
                 ))}
               </div>
 
               <div className="grid gap-4 border-t border-current/25 pt-5 sm:grid-cols-2 md:col-span-6 md:border-t-0 md:border-l md:pt-0 md:pl-6 lg:gap-6 lg:pl-8">
-                <div data-gsap-pop>
+                <div data-gsap-clip>
                   <p className="font-[family-name:var(--font-display)] text-[11px] font-bold uppercase tracking-[0.08em] text-[#731e17] lg:text-xs">
-                    Flagship Cloud to 3D WebGL
+                    Flagship Cloud, FinTech &amp; 3D WebGL
                   </p>
                   <p className="mt-1.5 text-xs leading-relaxed font-medium md:text-[13px] lg:mt-2 lg:text-base">
-                    Led by AttendX (React 19, Firebase Cloud, Gemini Vision AI &amp; Android Capacitor) alongside a 120 Hz Three.js driving simulator, AI workspace, and FinTech EMI analytics.
+                    Led by AttendX (#1 Flagship Ecosystem) and LoanEMI Pro (Top Indian FinTech EMI Analytics), alongside a 120 Hz Three.js driving simulator, AI workspace, and e-commerce builds.
                   </p>
                 </div>
-                <div data-gsap-pop>
+                <div data-gsap-clip>
                   <p className="font-[family-name:var(--font-display)] text-[11px] font-bold uppercase tracking-[0.08em] text-[#731e17] lg:text-xs">
                     Built From Scratch
                   </p>
@@ -621,8 +664,13 @@ export function AboutAndStackSections({
 
             <div data-gsap-pop className="md:col-span-5 md:border-l md:border-current/25 md:pl-6 lg:pl-8">
               <p className="text-sm leading-relaxed font-semibold md:text-[15px] lg:text-xl">
-                <span className="border-b-2 border-[#731e17] pb-0.5">
+                <span className="relative inline-block pb-0.5">
                   Python, C++, C, SQL, TypeScript &amp; Verilog RTL
+                  <span
+                    data-gsap-line
+                    aria-hidden="true"
+                    className="absolute right-0 bottom-0 left-0 h-[2.5px] origin-left bg-[#731e17]"
+                  />
                 </span>{" "}
                 — click any technology card below to inspect where it powers real shipped projects.
               </p>
@@ -632,6 +680,9 @@ export function AboutAndStackSections({
                     {selectedLogo.name}
                   </span>{" "}
                   · {selectedLogo.category} → {selectedLogo.projectsNote}
+                  <span aria-hidden="true" className="animate-terminal-cursor ml-1 inline-block font-bold text-[#ef5530]">
+                    _
+                  </span>
                 </div>
               </div>
             </div>
@@ -641,8 +692,15 @@ export function AboutAndStackSections({
         {/* Photo 3 Exact Replacement: GSAP Scroll-Velocity & Draggable Tech Logo Strip */}
         <div
           data-gsap-pop
-          className="relative z-10 border-t border-current/25 bg-[#731e17] pt-6 pb-12 sm:pt-7 sm:pb-14 lg:pb-20"
+          className="relative z-10 border-t border-current/25 bg-[#731e17] pt-4 pb-12 sm:pt-5 sm:pb-14 lg:pb-20"
         >
+          <div className="mx-auto mb-3 flex max-w-[1640px] items-center justify-between px-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#fcecd3]/70 sm:px-5 lg:px-10">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#ef5530] animate-pulse motion-reduce:animate-none" />
+              <span>Interactive Stack Track · Drag or Click Tile</span>
+            </span>
+            <span className="animate-drag-cue hidden text-[#e5a97c] sm:inline-block">⇄ SLIDE</span>
+          </div>
           <div className="touch-pan-y select-none overflow-hidden cursor-grab active:cursor-grabbing">
             <div
               data-gsap-marquee
@@ -654,20 +712,31 @@ export function AboutAndStackSections({
                   <button
                     key={`${item.id}-${idx}`}
                     type="button"
-                    onClick={() => setSelectedLogoId(item.id)}
+                    data-tile-active={isSelected ? "true" : "false"}
+                    onClick={() => {
+                      setSelectedLogoId(item.id);
+                      setLogoSelectTick((t) => t + 1);
+                    }}
                     className={cn(
-                      "group flex h-[120px] w-[120px] shrink-0 flex-col items-center justify-between rounded-2xl border p-3 text-center transition-all duration-200 hover:-translate-y-1.5 hover:scale-[1.03] active:scale-[0.97] cursor-pointer md:h-[132px] md:w-[132px] md:p-3.5 lg:h-[154px] lg:w-[154px] lg:p-4",
+                      "card-hover-sweep group relative flex h-[120px] w-[120px] shrink-0 flex-col items-center justify-between overflow-hidden rounded-2xl border p-3 text-center transition-all duration-200 hover:-translate-y-1.5 hover:scale-[1.04] active:scale-[0.96] cursor-pointer md:h-[132px] md:w-[132px] md:p-3.5 lg:h-[154px] lg:w-[154px] lg:p-4",
                       isSelected
-                        ? "border-[#fff4d8] bg-[#ef5530] text-[#fff4d8] shadow-xl"
+                        ? "border-[#fff4d8] bg-[#ef5530] text-[#fff4d8] shadow-[0_14px_30px_-8px_rgba(239,85,48,0.65)]"
                         : "border-[#fff4d8]/20 bg-[#120403] text-[#fff4d8] hover:border-[#e5a97c]",
+                      isSelected && logoSelectTick > 0 ? "animate-tile-bounce" : "",
                     )}
                   >
+                    {isSelected ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-[#fff4d8] animate-ping motion-reduce:animate-none"
+                      />
+                    ) : null}
                     <span className="font-[family-name:var(--font-display)] text-[9.5px] font-medium uppercase tracking-[0.06em] opacity-80 lg:text-[10px]">
                       {item.category}
                     </span>
                     <TechLogoMark
                       id={item.id}
-                      className="h-10 w-10 transition-transform duration-300 group-hover:scale-110 md:h-11 md:w-11 lg:h-14 lg:w-14"
+                      className="h-10 w-10 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3 md:h-11 md:w-11 lg:h-14 lg:w-14"
                     />
                     <span className="font-[family-name:var(--font-display)] text-xs font-bold tracking-tight lg:text-sm">
                       {item.name}
@@ -694,18 +763,18 @@ export function AboutAndStackSections({
                   <h2 className="font-condensed text-[clamp(2.8rem,7.2vw,7.4rem)] uppercase tracking-tight leading-[0.86]">
                     MILESTONES
                   </h2>
-                  <span className="animate-badge-float font-condensed text-4xl text-[#ef5530] md:text-5xl lg:text-6xl">
+                  <span className="animate-badge-float inline-block font-condensed text-4xl text-[#ef5530] transition-transform duration-300 hover:rotate-90 hover:scale-125 md:text-5xl lg:text-6xl">
                     *
                   </span>
                 </div>
               </div>
 
-              <p data-gsap-pop className="mt-4 max-w-md text-sm leading-relaxed opacity-90 md:text-[14.5px] lg:mt-6 lg:text-lg">
+              <p data-gsap-clip className="mt-4 max-w-md text-sm leading-relaxed opacity-90 md:text-[14.5px] lg:mt-6 lg:text-lg">
                 Verifiable first-semester engineering output — backed by deployed URLs, public GitHub repositories, automated Node checks, and official credentials.
               </p>
 
-              <div data-gsap-pill className="mt-4 inline-flex items-center gap-2 rounded-full border border-current/25 px-3 py-1.5 font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.06em] lg:mt-6 lg:px-4 lg:py-2 lg:text-xs">
-                <Award className="h-3.5 w-3.5 text-[#ef5530] lg:h-4 lg:w-4" />
+              <div data-gsap-badge className="animate-tap-ring card-hover-sweep group/proof mt-4 inline-flex items-center gap-2 rounded-full border border-current/25 px-3 py-1.5 font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.06em] transition-colors duration-200 hover:border-[#ef5530] lg:mt-6 lg:px-4 lg:py-2 lg:text-xs">
+                <Award className="h-3.5 w-3.5 text-[#ef5530] transition-transform duration-200 group-hover/proof:rotate-12 group-hover/proof:scale-110 lg:h-4 lg:w-4" />
                 <span>Every Claim Backed by Proof</span>
               </div>
             </div>
@@ -718,12 +787,14 @@ export function AboutAndStackSections({
                 aria-hidden="true"
               >
                 <path
+                  data-gsap-stroke
                   d="M45 55 L355 345"
                   stroke="#ef5530"
                   strokeWidth="34"
                   strokeLinecap="round"
                 />
                 <path
+                  data-gsap-stroke
                   d="M345 45 L55 355"
                   stroke="#ef5530"
                   strokeWidth="34"
@@ -741,12 +812,26 @@ export function AboutAndStackSections({
                       idx % 2 === 1 ? "translate-y-2 lg:translate-y-4" : "",
                     )}
                   >
-                    <article className="group flex h-full min-h-[124px] flex-col justify-between rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-2.5 text-[#fff4d8] shadow-2xl transition-all duration-200 hover:-translate-y-1.5 hover:border-[#ef5530] active:scale-[0.98] md:min-h-[144px] md:p-3.5 lg:min-h-[168px] lg:p-5">
-                    <div className="flex items-center justify-between gap-1.5">
-                      <span className="font-mono text-xs font-bold text-[#e5a97c] lg:text-sm">
+                    <article
+                      onPointerMove={handleSpotlightMove}
+                      onPointerLeave={handleSpotlightLeave}
+                      className="group relative flex h-full min-h-[124px] flex-col justify-between overflow-hidden rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-2.5 text-[#fff4d8] shadow-2xl transition-all duration-200 hover:-translate-y-1.5 hover:border-[#ef5530] active:scale-[0.98] md:min-h-[144px] md:p-3.5 lg:min-h-[168px] lg:p-5"
+                    >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-2 bottom-1.5 font-mono text-[10px] text-[#ef5530] opacity-25 transition-all duration-200 group-hover:scale-125 group-hover:opacity-85"
+                    >
+                      +
+                    </span>
+                    <div className="holo-card-glare" aria-hidden="true" />
+                    <div className="relative z-10 flex items-center justify-between gap-1.5">
+                      <span
+                        data-gsap-milestone-num
+                        className="font-mono text-xs font-bold text-[#e5a97c] transition-transform duration-200 group-hover:scale-110 lg:text-sm"
+                      >
                         {item.num}
                       </span>
-                      <span className="truncate rounded-full bg-[#731e17] px-2 py-0.5 font-[family-name:var(--font-display)] text-[8.5px] font-semibold uppercase tracking-[0.04em] text-[#fff4d8] lg:px-2.5 lg:text-[10px]">
+                      <span className="badge-glint truncate rounded-full bg-[#731e17] px-2 py-0.5 font-[family-name:var(--font-display)] text-[8.5px] font-semibold uppercase tracking-[0.04em] text-[#fff4d8] lg:px-2.5 lg:text-[10px]">
                         {item.metric}
                       </span>
                     </div>

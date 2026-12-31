@@ -16,7 +16,7 @@ function readNavigatorMobileFlag(): boolean | undefined {
 function CuteLaptopMascot() {
   return (
     <div
-      className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#fff4d8]/25 bg-gradient-to-br from-[#ef5530] to-[#731e17] shadow-inner md:h-12 md:w-12 md:rounded-2xl"
+      className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#fff4d8]/25 bg-gradient-to-br from-[#ef5530] to-[#731e17] shadow-inner transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-6 md:h-12 md:w-12 md:rounded-2xl"
       aria-hidden="true"
     >
       {/* Floating mini coral-cream sparkle */}
@@ -43,12 +43,12 @@ function CuteLaptopMascot() {
         />
         <rect x="12" y="13" width="24" height="14" rx="2" fill="#fff4d8" />
         {/* Cute mascot eyes & rosy cheeks */}
-        <g>
+        <g className="animate-mascot-blink">
           <circle cx="19.5" cy="19" r="1.5" fill="#120403" />
           <circle cx="28.5" cy="19" r="1.5" fill="#120403" />
         </g>
-        <circle cx="16.5" cy="21" r="1.2" fill="#ef5530" opacity="0.65" />
-        <circle cx="31.5" cy="21" r="1.2" fill="#ef5530" opacity="0.65" />
+        <circle cx="16.5" cy="21" r="1.2" fill="#ef5530" opacity="0.65" className="origin-center transition-transform duration-200 group-hover:scale-125 group-hover:opacity-100" />
+        <circle cx="31.5" cy="21" r="1.2" fill="#ef5530" opacity="0.65" className="origin-center transition-transform duration-200 group-hover:scale-125 group-hover:opacity-100" />
         <path
           d="M21.5 22.2C22.4 23.4 25.6 23.4 26.5 22.2"
           stroke="#731e17"
@@ -140,7 +140,7 @@ export function LaptopExperienceNotice() {
       role="region"
       aria-label="Laptop viewing tip"
     >
-      <div className="animate-ui-rise pointer-events-auto relative w-full max-w-[440px] overflow-hidden rounded-[20px] border-2 border-[#ef5530] bg-[#120403]/95 px-3 py-2.5 text-[#fff4d8] shadow-[6px_8px_0px_#731e17] md:max-w-[660px] md:rounded-[22px] md:px-4 md:py-3">
+      <div className="group animate-ui-rise pointer-events-auto relative w-full max-w-[440px] overflow-hidden rounded-[20px] border-2 border-[#ef5530] bg-[#120403]/95 px-3 py-2.5 text-[#fff4d8] shadow-[6px_8px_0px_#731e17] md:max-w-[660px] md:rounded-[22px] md:px-4 md:py-3">
         {/* Subtle warm AURELLO ambient glow via zero-blur radial gradient */}
         <div
           aria-hidden="true"
@@ -152,8 +152,8 @@ export function LaptopExperienceNotice() {
 
           <div className="min-w-0 flex-1 pr-2">
             <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-2 py-0.5 font-[family-name:var(--font-display)] text-[9px] font-bold uppercase tracking-[0.08em] text-[#fff4d8] md:px-2.5 md:text-[10px]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#fff4d8]" />
+              <span className="badge-glint inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-2 py-0.5 font-[family-name:var(--font-display)] text-[9px] font-bold uppercase tracking-[0.08em] text-[#fff4d8] md:px-2.5 md:text-[10px]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#fff4d8] animate-pulse motion-reduce:animate-none" />
                 <span>Laptop Tip</span>
               </span>
               <span className="font-script-accent text-base leading-none font-bold text-[#e5a97c] md:text-lg">
@@ -175,7 +175,7 @@ export function LaptopExperienceNotice() {
             <button
               type="button"
               onClick={dismiss}
-              className="hidden items-center gap-1.5 rounded-full border border-[#fff4d8]/25 bg-[#fff4d8] px-3.5 py-1.5 font-[family-name:var(--font-display)] text-[11px] font-bold uppercase tracking-[0.05em] text-[#120403] transition hover:bg-[#ef5530] hover:text-[#fff4d8] active:scale-95 md:inline-flex cursor-pointer"
+              className="animate-tap-ring card-hover-sweep hidden items-center gap-1.5 rounded-full border border-[#fff4d8]/25 bg-[#fff4d8] px-3.5 py-1.5 font-[family-name:var(--font-display)] text-[11px] font-bold uppercase tracking-[0.05em] text-[#120403] transition hover:bg-[#ef5530] hover:text-[#fff4d8] active:scale-95 md:inline-flex cursor-pointer"
             >
               <span>Got it</span>
             </button>

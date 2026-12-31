@@ -246,26 +246,50 @@ export function Navbar({
       {/* Sticky AURELLO coral strip housing ThreeUI AnimatedTopDock Command Bar ("modern") */}
       <div className="sticky top-0 z-40 border-b border-[#fff4d8]/25 bg-gradient-to-r from-[#ef5530] via-[#f25d39] to-[#e64b27] px-3 py-3 shadow-md sm:px-6">
         <div className="animated-top-dock-component atd-modern portfolio-command-bar mx-auto max-w-[1460px]">
-          <header className="atd-modern__bar portfolio-command-bar__bar">
-            {/* Wordmark left */}
+          <header className="atd-modern__bar portfolio-command-bar__bar transition-shadow duration-300 hover:shadow-[0_24px_48px_-16px_rgba(239,85,48,0.28)]">
+            {/* Wordmark left with live Scroll Progress Halo ring */}
             <a
-              className="atd-modern__brand portfolio-command-bar__brand"
+              className="atd-modern__brand portfolio-command-bar__brand group"
               href="#hero"
               onClick={(e) => {
                 e.preventDefault();
                 navigateTo("hero", "#hero");
               }}
             >
-              <span className="atd-modern__mark portfolio-command-bar__mark bg-[#120403] ring-2 ring-[#ef5530]/90 shadow-sm">
+              <span className="atd-modern__mark portfolio-command-bar__mark relative bg-[#120403] shadow-sm transition-transform duration-200 group-hover:scale-105">
+                <svg
+                  viewBox="0 0 38 38"
+                  className="pointer-events-none absolute inset-0 h-full w-full -rotate-90 transition-transform duration-300 group-hover:scale-110"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="19"
+                    cy="19"
+                    r="17"
+                    fill="none"
+                    stroke="rgba(255,244,216,0.22)"
+                    strokeWidth="2.5"
+                  />
+                  <circle
+                    data-gsap-avatar-ring
+                    cx="19"
+                    cy="19"
+                    r="17"
+                    fill="none"
+                    stroke="#ef5530"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
                 <img
                   src="/images/shaurya-avatar.jpg"
                   alt="Shaurya Bhatia"
                   width={30}
                   height={30}
-                  className="h-full w-full rounded-full object-cover object-center"
+                  className="h-[calc(100%-5px)] w-[calc(100%-5px)] rounded-full object-cover object-center transition-transform duration-300 group-hover:scale-105 group-hover:rotate-[8deg]"
                 />
               </span>
-              <span className="atd-modern__word portfolio-command-bar__word">
+              <span className="atd-modern__word portfolio-command-bar__word transition-transform duration-200 group-hover:translate-x-0.5">
                 Shaurya
               </span>
             </a>
@@ -304,7 +328,7 @@ export function Navbar({
             <div className="atd-modern__actions">
               {onOpenResume ? (
                 <button
-                  className="atd-modern__ghost portfolio-command-bar__ghost hidden sm:inline-flex items-center gap-1.5"
+                  className="atd-modern__ghost portfolio-command-bar__ghost group/btn hidden sm:inline-flex items-center gap-1.5"
                   type="button"
                   onClick={(e) => onOpenResume(getClickOrigin(e))}
                   data-track-managed="true"
@@ -312,13 +336,13 @@ export function Navbar({
                   data-track-event="resume_open"
                   aria-label="Open printable Resume / CV"
                 >
-                  <FileText className="h-3.5 w-3.5 text-[#ef5530]" />
+                  <FileText className="h-3.5 w-3.5 text-[#ef5530] transition-transform duration-200 group-hover/btn:scale-110 group-hover/btn:-rotate-6" />
                   <span>Resume</span>
                 </button>
               ) : null}
 
               <button
-                className="atd-modern__ghost portfolio-command-bar__ghost hidden sm:inline-flex items-center gap-1.5"
+                className="atd-modern__ghost portfolio-command-bar__ghost animate-tap-ring group/btn hidden sm:inline-flex items-center gap-1.5"
                 type="button"
                 onClick={handleCopyEmail}
                 data-track-managed="true"
@@ -327,13 +351,13 @@ export function Navbar({
                 aria-label="Copy primary email"
               >
                 {copied ? (
-                  <>
+                  <span className="animate-pop-check inline-flex items-center gap-1.5">
                     <Check className="h-3.5 w-3.5 text-[#ef5530]" />
                     <span>Copied!</span>
-                  </>
+                  </span>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5 text-[#e5a97c]" />
+                    <Copy className="h-3.5 w-3.5 text-[#e5a97c] transition-transform duration-200 group-hover/btn:scale-110 group-hover/btn:rotate-6" />
                     <span className="hidden md:inline">Email</span>
                   </>
                 )}
@@ -387,16 +411,16 @@ export function Navbar({
                   )}
                 >
                   {isCreamMode ? (
-                    <Sun className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                    <Sun key="sun" className="animate-pop-check h-2.5 w-2.5 sm:h-3 sm:w-3" />
                   ) : (
-                    <Palette className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                    <Palette key="palette" className="animate-pop-check h-2.5 w-2.5 sm:h-3 sm:w-3" />
                   )}
                 </span>
               </button>
 
               <button
                 ref={ctaRef}
-                className="atd-modern__cta portfolio-command-bar__cta"
+                className="atd-modern__cta portfolio-command-bar__cta card-hover-sweep active:scale-95"
                 type="button"
                 data-active-cta={active === "contact" ? "true" : "false"}
                 onClick={() => navigateTo("contact", "#contact")}
@@ -412,12 +436,12 @@ export function Navbar({
                 onClick={() => setMobileOpen((v) => !v)}
                 aria-label={mobileOpen ? "Close menu" : "Open menu"}
                 aria-expanded={mobileOpen}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#731e17] text-[#fff4d8] md:hidden cursor-pointer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#731e17] text-[#fff4d8] transition-all duration-150 hover:bg-[#ef5530] active:scale-90 md:hidden cursor-pointer"
               >
                 {mobileOpen ? (
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4 transition-transform duration-200 rotate-0" />
                 ) : (
-                  <Menu className="h-4 w-4" />
+                  <Menu className="h-4 w-4 transition-transform duration-200" />
                 )}
               </button>
             </div>
@@ -449,16 +473,17 @@ export function Navbar({
               className="mx-auto mt-2.5 max-w-[1460px] rounded-2xl border border-[#fff4d8]/20 bg-[#120403] p-3.5 text-[#fff4d8] shadow-2xl will-change-transform md:hidden"
             >
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {NAV_DOCK_ITEMS.map((item) => (
+                {NAV_DOCK_ITEMS.map((item, idx) => (
                   <a
                     key={item.id}
                     href={item.href}
+                    style={{ animationDelay: `${idx * 30}ms` }}
                     onClick={(e) => {
                       e.preventDefault();
                       navigateTo(item.id, item.href);
                     }}
                     className={cn(
-                      "rounded-xl border border-[#fff4d8]/15 px-3 py-2 text-center font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.06em] transition",
+                      "animate-ui-rise rounded-xl border border-[#fff4d8]/15 px-3 py-2 text-center font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.06em] transition active:scale-95",
                       active === item.id
                         ? "bg-[#fff4d8] font-bold text-[#120403]"
                         : "bg-[#731e17]/50 text-[#fff4d8] hover:bg-[#ef5530]",

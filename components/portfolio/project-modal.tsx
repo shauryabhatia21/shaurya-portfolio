@@ -91,8 +91,12 @@ export function ProjectDeepDiveModal({
                   }
             }
             onClick={(e) => e.stopPropagation()}
-            className="overscroll-contain max-h-[90svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border-2 border-[#ef5530]/60 bg-[#120403] p-6 text-[#fff4d8] shadow-2xl will-change-transform sm:rounded-3xl sm:p-8"
+            className="relative overscroll-contain max-h-[90svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border-2 border-[#ef5530]/60 bg-[#120403] p-6 text-[#fff4d8] shadow-2xl will-change-transform sm:rounded-3xl sm:p-8"
           >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 right-10 left-10 h-[2px] bg-gradient-to-r from-transparent via-[#ef5530] to-transparent animate-pulse motion-reduce:animate-none"
+            />
             <div className="flex items-start justify-between gap-4 border-b border-[#fff4d8]/15 pb-5">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -120,7 +124,7 @@ export function ProjectDeepDiveModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close deep-dive dialog"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#fff4d8]/25 bg-[#731e17] text-[#fff4d8] transition hover:bg-[#ef5530] cursor-pointer"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#fff4d8]/25 bg-[#731e17] text-[#fff4d8] transition-all duration-200 hover:scale-105 hover:rotate-90 hover:bg-[#ef5530] active:scale-90 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -128,14 +132,19 @@ export function ProjectDeepDiveModal({
 
             <div className="mt-6 space-y-6">
               {item.kind === "featured" ? (
-                <ProjectLivePreview
-                  id={item.data.id}
-                  title={item.data.title}
-                  heightClass="h-44 sm:h-56"
-                />
+                <div className="animate-ui-rise" style={{ animationDelay: "30ms" }}>
+                  <ProjectLivePreview
+                    id={item.data.id}
+                    title={item.data.title}
+                    heightClass="h-44 sm:h-56"
+                  />
+                </div>
               ) : null}
 
-              <div className="rounded-2xl border border-[#fff4d8]/15 bg-[#731e17]/40 p-4 sm:p-5">
+              <div
+                className="animate-ui-rise rounded-2xl border border-[#fff4d8]/15 bg-[#731e17]/40 p-4 transition-colors duration-200 hover:border-[#ef5530]/50 sm:p-5"
+                style={{ animationDelay: "65ms" }}
+              >
                 <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.08em] text-[#ef5530]">
                   <Cpu className="h-4 w-4" />
                   <span>Engineering Role</span>
@@ -145,7 +154,7 @@ export function ProjectDeepDiveModal({
                 </p>
               </div>
 
-              <div>
+              <div className="animate-ui-rise" style={{ animationDelay: "100ms" }}>
                 <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.08em] text-[#e5a97c]">
                   <Layers className="h-4 w-4" />
                   <span>System Architecture</span>
@@ -155,24 +164,27 @@ export function ProjectDeepDiveModal({
                 </p>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div
+                className="animate-ui-rise grid gap-4 sm:grid-cols-2"
+                style={{ animationDelay: "135ms" }}
+              >
                 <div className="rounded-2xl border border-[#fff4d8]/15 bg-[#1e0806] p-4">
                   <p className="font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.08em] text-[#e5a97c]">
                     Technical Highlights
                   </p>
                   <ul className="mt-3 space-y-2 text-sm text-[#fcecd3]/90">
                     {item.data.deepDive.engineeringMetrics.map((metric) => (
-                      <li key={metric} className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#ef5530]" />
+                      <li key={metric} className="group/met flex items-start gap-2">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#ef5530] transition-transform duration-200 group-hover/met:scale-110" />
                         <span>{metric}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="rounded-2xl border border-[#fff4d8]/15 bg-[#1e0806] p-4">
+                <div className="group/ver rounded-2xl border border-[#fff4d8]/15 bg-[#1e0806] p-4 transition-colors duration-200 hover:border-[#ef5530]/45">
                   <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.08em] text-[#fff4d8]">
-                    <ShieldCheck className="h-4 w-4 text-[#ef5530]" />
+                    <ShieldCheck className="h-4 w-4 text-[#ef5530] transition-transform duration-200 group-hover/ver:scale-110 group-hover/ver:rotate-6" />
                     <span>Testing &amp; Verification</span>
                   </div>
                   <p className="mt-3 text-sm leading-relaxed text-[#fcecd3]/90">
@@ -181,13 +193,18 @@ export function ProjectDeepDiveModal({
                 </div>
               </div>
 
-              <div>
+              <div className="animate-ui-rise" style={{ animationDelay: "170ms" }}>
                 <p className="font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.08em] text-[#e5a97c]">
                   Stack &amp; APIs
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-2">
-                  {item.data.stack.map((tech) => (
-                    <Badge key={tech} variant="default">
+                  {item.data.stack.map((tech, idx) => (
+                    <Badge
+                      key={tech}
+                      variant="default"
+                      style={{ animationDelay: `${180 + Math.min(idx, 8) * 25}ms` }}
+                      className="animate-ui-rise transition-transform duration-150 hover:-translate-y-0.5 hover:border-[#ef5530]/70"
+                    >
                       {tech}
                     </Badge>
                   ))}
@@ -202,14 +219,16 @@ export function ProjectDeepDiveModal({
                     href={item.data.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-[#fff4d8] px-5 text-xs font-bold uppercase tracking-wider text-[#160504] transition hover:bg-[#ef5530] hover:text-[#fff4d8]"
+                    className="group/btn inline-flex h-10 items-center gap-2 rounded-full bg-[#fff4d8] px-5 text-xs font-bold uppercase tracking-wider text-[#160504] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#ef5530] hover:text-[#fff4d8] active:scale-95"
                   >
                     <span>
-                      {item.data.repoUrl || (item.kind === "featured" && item.data.isFlagship)
+                      {item.data.repoUrl ||
+                      (item.kind === "featured" &&
+                        (item.data.isFlagship || item.data.isTopProject))
                         ? "Open Live App"
                         : "Visit Website"}
                     </span>
-                    <ExternalLink className="h-3.5 w-3.5" />
+                    <ExternalLink className="h-3.5 w-3.5 transition-transform duration-150 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
                   </a>
                 ) : null}
 
@@ -218,9 +237,9 @@ export function ProjectDeepDiveModal({
                     href={item.data.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-2 rounded-full border border-[#fff4d8]/25 bg-[#731e17] px-5 text-xs font-medium uppercase tracking-wider text-[#fff4d8] transition hover:bg-[#ef5530]"
+                    className="group/btn inline-flex h-10 items-center gap-2 rounded-full border border-[#fff4d8]/25 bg-[#731e17] px-5 text-xs font-medium uppercase tracking-wider text-[#fff4d8] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#ef5530] active:scale-95"
                   >
-                    <GitHubIcon className="h-3.5 w-3.5" />
+                    <GitHubIcon className="h-3.5 w-3.5 transition-transform duration-150 group-hover/btn:scale-110 group-hover/btn:-rotate-6" />
                     <span>View Repository</span>
                   </a>
                 ) : null}

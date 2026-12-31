@@ -20,6 +20,12 @@ export interface FeaturedProject {
   badge: string;
   priorityLabel?: string;
   isFlagship?: boolean;
+  isTopProject?: boolean;
+  spotlightMetrics?: {
+    label: string;
+    value: string;
+    highlight?: boolean;
+  }[];
   cardMetric: string;
   locationOrScope: string;
   deepDive: {
@@ -242,6 +248,12 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     badge: "★ #1 Flagship Build",
     priorityLabel: "Top Priority System · Full-Stack + AI + Android",
     isFlagship: true,
+    isTopProject: true,
+    spotlightMetrics: [
+      { label: "Platforms", value: "Web PWA + Android" },
+      { label: "Backend", value: "Firebase + 11 APIs" },
+      { label: "Quality", value: "92 Unit + Rules", highlight: true },
+    ],
     cardMetric: "Firebase · Gemini AI · 92 Tests",
     locationOrScope: "React 19 · Firebase · Capacitor · Vercel",
     summary:
@@ -274,6 +286,44 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       ],
       verification:
         "Continuously verified via tsc --noEmit, ESLint, 14 Vitest unit/UI suites (92 tests), Firebase Firestore Security Rules & Emulator integration suites, plus live Vercel production endpoint benchmarks.",
+    },
+  },
+  {
+    id: "loanemi-pro",
+    title: "LoanEMI Pro — Loan Approval & Indian Banking EMI Platform",
+    shortTitle: "LoanEMI Pro",
+    subtitle: "Client-Side FinTech Eligibility, Risk Scoring & Bank Comparison",
+    category: "Live Web & 3D",
+    tags: ["Live Web & 3D", "AI & Data"],
+    badge: "★ #2 Top FinTech",
+    priorityLabel: "Top Project · Indian FinTech & Banking Analytics",
+    isTopProject: true,
+    spotlightMetrics: [
+      { label: "Benchmarks", value: "6 Indian Banks" },
+      { label: "Privacy", value: "100% Client-Side" },
+      { label: "Suite", value: "EMI + Tax + Risk", highlight: true },
+    ],
+    cardMetric: "6 Indian Banks · 0 Tracking",
+    locationOrScope: "React 19 · TypeScript · Vercel",
+    summary:
+      "Privacy-first Indian FinTech web platform calculating loan approval eligibility, monthly EMI schedules, risk profiles, and rate comparisons across major Indian banks.",
+    highlights: [
+      "Compares retail lending rates across SBI, HDFC, ICICI, Axis, PNB, and Bank of Baroda in real time.",
+      "Computes amortization-aligned monthly EMI breakdowns, approval risk scoring, and affordability ratios purely client-side with zero data tracking.",
+    ],
+    stack: ["React 19", "TypeScript", "TailwindCSS", "Vercel"],
+    liveUrl: "https://loan-approval-prediction-system-pi.vercel.app/",
+    deepDive: {
+      role: "Full-Stack Frontend & FinTech Modeling Developer",
+      architecture:
+        "Type-safe React 19 + TypeScript application deployed on Vercel executing deterministic EMI amortization and multi-factor risk heuristics entirely in-browser without server persistence.",
+      engineeringMetrics: [
+        "6 major Indian retail banks benchmarked (SBI, HDFC, ICICI, Axis, PNB, BoB)",
+        "100% client-side calculation with zero personal data tracking",
+        "Instant principal-vs-interest ratio & eligibility recalculation",
+      ],
+      verification:
+        "Tested TypeScript type safety and boundary cases across tenure, principal, and interest rate edge inputs.",
     },
   },
   {
@@ -357,37 +407,6 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       ],
       verification:
         "Cross-checked persistence roundtrips, malformed input escaping, and offline fallback execution paths in browser sessions.",
-    },
-  },
-  {
-    id: "loanemi-pro",
-    title: "LoanEMI Pro — Loan Approval & Indian Banking EMI Platform",
-    shortTitle: "LoanEMI Pro",
-    subtitle: "Client-Side FinTech Eligibility, Risk Scoring & Bank Comparison",
-    category: "Live Web & 3D",
-    tags: ["Live Web & 3D", "AI & Data"],
-    badge: "React 19 + TS",
-    cardMetric: "6 Indian Banks · 0 Tracking",
-    locationOrScope: "React 19 · TypeScript · Vercel",
-    summary:
-      "Privacy-first Indian FinTech web platform calculating loan approval eligibility, monthly EMI schedules, risk profiles, and rate comparisons across major Indian banks.",
-    highlights: [
-      "Compares retail lending rates across SBI, HDFC, ICICI, Axis, PNB, and Bank of Baroda in real time.",
-      "Computes amortization-aligned monthly EMI breakdowns, approval risk scoring, and affordability ratios purely client-side with zero data tracking.",
-    ],
-    stack: ["React 19", "TypeScript", "TailwindCSS", "Vercel"],
-    liveUrl: "https://loan-approval-prediction-system-pi.vercel.app/",
-    deepDive: {
-      role: "Full-Stack Frontend & FinTech Modeling Developer",
-      architecture:
-        "Type-safe React 19 + TypeScript application deployed on Vercel executing deterministic EMI amortization and multi-factor risk heuristics entirely in-browser without server persistence.",
-      engineeringMetrics: [
-        "6 major Indian retail banks benchmarked (SBI, HDFC, ICICI, Axis, PNB, BoB)",
-        "100% client-side calculation with zero personal data tracking",
-        "Instant principal-vs-interest ratio & eligibility recalculation",
-      ],
-      verification:
-        "Tested TypeScript type safety and boundary cases across tenure, principal, and interest rate edge inputs.",
     },
   },
   {

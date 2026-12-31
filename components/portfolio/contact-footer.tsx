@@ -53,10 +53,18 @@ export function ContactFooterSection({
   const [noteCopied, setNoteCopied] = React.useState(false);
   const [hideFloatingCta, setHideFloatingCta] = React.useState(false);
   const [avatarLoaded, setAvatarLoaded] = React.useState(false);
+  const [formShake, setFormShake] = React.useState(false);
+  const [selectedMiniTile, setSelectedMiniTile] = React.useState<string | null>(null);
+  const [miniTileTick, setMiniTileTick] = React.useState(0);
   const footerRef = React.useRef<HTMLElement>(null);
   const avatarImgRef = React.useRef<HTMLImageElement>(null);
   const progressRafRef = React.useRef(0);
   const resetTimerRef = React.useRef(0);
+  const shakeTimerRef = React.useRef(0);
+  const isNoteReady =
+    senderName.trim().length >= 2 &&
+    contactInfo.trim().length >= 2 &&
+    noteText.trim().length >= 2;
 
   React.useEffect(() => {
     const img = avatarImgRef.current;
@@ -64,6 +72,7 @@ export function ContactFooterSection({
     return () => {
       if (progressRafRef.current) cancelAnimationFrame(progressRafRef.current);
       if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current);
+      if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
     };
   }, []);
 
@@ -126,6 +135,10 @@ export function ContactFooterSection({
     const note = noteText.trim();
 
     if (!name || contact.length < 2 || note.length < 2) {
+      if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
+      setFormShake(false);
+      requestAnimationFrame(() => setFormShake(true));
+      shakeTimerRef.current = window.setTimeout(() => setFormShake(false), 450);
       setSubmitStatus({
         kind: "error",
         message:
@@ -263,7 +276,10 @@ export function ContactFooterSection({
                 <h2 className="font-condensed text-[clamp(3.8rem,10.5vw,10.5rem)] uppercase tracking-tight leading-[0.82] text-[#fff4d8]">
                   CONNECT
                 </h2>
-                <span className="animate-badge-float font-script-accent pointer-events-none absolute -top-2 right-0 -rotate-6 text-3xl font-bold text-[#ef5530] md:-top-2.5 md:text-4xl lg:-top-3 lg:text-6xl">
+                <span
+                  data-gsap-script
+                  className="animate-badge-float font-script-accent absolute -top-2 right-0 -rotate-6 cursor-default text-3xl font-bold text-[#ef5530] transition-transform duration-200 hover:rotate-0 hover:scale-110 md:-top-2.5 md:text-4xl lg:-top-3 lg:text-6xl"
+                >
                   Now
                 </span>
               </div>
@@ -271,7 +287,7 @@ export function ContactFooterSection({
               {/* Circular Founder Lockup matching desktop column scale on 980px+ */}
               <div
                 data-gsap-pop
-                className="mt-2 inline-flex items-center gap-3 rounded-full border border-[#fff4d8]/25 bg-[#120403]/90 py-1.5 pr-4 pl-1.5 shadow-xl md:mt-4 md:gap-3 lg:mt-5 lg:gap-3.5 lg:pr-5"
+                className="mt-2 inline-flex items-center gap-3 rounded-full border border-[#fff4d8]/25 bg-[#120403]/90 py-1.5 pr-4 pl-1.5 shadow-xl transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ef5530]/60 md:mt-4 md:gap-3 lg:mt-5 lg:gap-3.5 lg:pr-5"
               >
                 <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[#1e0806] ring-2 ring-[#ef5530] md:h-11 md:w-11 lg:h-12 lg:w-12">
                   <div
@@ -308,19 +324,46 @@ export function ContactFooterSection({
             {/* Tech Tiles: 1 clean row across 980px+ & phone */}
             <div className="mt-5 grid grid-cols-6 gap-2 md:mt-4 md:flex md:flex-wrap md:items-center md:gap-2.5 lg:mt-5 lg:gap-3">
               {["python", "cpp", "sql", "typescript", "threejs", "verilog"].map(
-                (id, idx) => (
-                  <div key={id} data-gsap-pill>
-                    <div
-                      className={`flex h-12 w-full items-center justify-center rounded-xl border border-[#fff4d8]/25 bg-[#120403] p-2 shadow-lg transition-transform duration-200 hover:-translate-y-1 hover:scale-105 active:scale-95 md:h-12 md:w-12 md:p-2 lg:h-14 lg:w-14 lg:p-2.5 ${
-                        idx % 2 === 0 ? "-rotate-[1.5deg]" : "rotate-[1.5deg]"
-                      }`}
-                    >
-                      <TechLogoMark id={id} className="h-7 w-7 md:h-8 md:w-8 lg:h-9 lg:w-9" />
+                (id, idx) => {
+                  const isActive = selectedMiniTile === id;
+                  return (
+                    <div key={id} data-gsap-pill>
+                      <button
+                        type="button"
+                        data-tile-active={isActive ? "true" : "false"}
+                        aria-label={`Highlight ${id} stack icon`}
+                        onClick={() => {
+                          setSelectedMiniTile(id);
+                          setMiniTileTick((t) => t + 1);
+                        }}
+                        className={cn(
+                          "group/tile flex h-12 w-full items-center justify-center rounded-xl border p-2 shadow-lg transition-all duration-200 hover:-translate-y-1 hover:scale-105 hover:border-[#ef5530] active:scale-95 md:h-12 md:w-12 md:p-2 lg:h-14 lg:w-14 lg:p-2.5 cursor-pointer",
+                          isActive
+                            ? "border-[#ef5530] bg-[#731e17] ring-1 ring-[#ef5530]"
+                            : "border-[#fff4d8]/25 bg-[#120403]",
+                          idx % 2 === 0 ? "-rotate-[1.5deg]" : "rotate-[1.5deg]",
+                          isActive && miniTileTick > 0 ? "animate-tile-bounce" : "",
+                        )}
+                      >
+                        <TechLogoMark
+                          id={id}
+                          className="h-7 w-7 transition-transform duration-200 group-hover/tile:scale-110 group-hover/tile:-rotate-6 md:h-8 md:w-8 lg:h-9 lg:w-9"
+                        />
+                      </button>
                     </div>
-                  </div>
-                ),
+                  );
+                },
               )}
             </div>
+            {selectedMiniTile ? (
+              <div
+                key={miniTileTick}
+                className="animate-ui-rise mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#ef5530]/40 bg-[#120403] px-3 py-0.5 font-mono text-[10px] text-[#e5a97c]"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ef5530] animate-ping motion-reduce:animate-none" />
+                <span>{selectedMiniTile.toUpperCase()} · active focus</span>
+              </div>
+            ) : null}
 
             <div
               data-gsap-pop
@@ -347,12 +390,12 @@ export function ContactFooterSection({
             <p className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e5a97c] lg:text-xs">
               Open to Google STEP, SWE Internships &amp; Collaborations
             </p>
-            <p className="max-w-xl text-sm leading-relaxed text-[#fcecd3]/90 md:text-[14.5px] lg:text-lg">
+            <p data-gsap-clip className="max-w-xl text-sm leading-relaxed text-[#fcecd3]/90 md:text-[14.5px] lg:text-lg">
               Ready to contribute to software systems, interactive web/3D products, AI/data workflows, and hardware-aware CS teams across Noida, Greater Noida, or hybrid setups.
             </p>
 
-            <div className="flex items-center gap-2 font-[family-name:var(--font-display)] text-[11px] font-medium text-[#e5a97c] lg:text-xs">
-              <MapPin className="h-3.5 w-3.5 text-[#ef5530] lg:h-4 lg:w-4" />
+            <div className="group/loc flex items-center gap-2 font-[family-name:var(--font-display)] text-[11px] font-medium text-[#e5a97c] lg:text-xs">
+              <MapPin className="h-3.5 w-3.5 text-[#ef5530] transition-transform duration-200 group-hover/loc:-translate-y-0.5 lg:h-4 lg:w-4" />
               <span>{IDENTITY.location}</span>
             </div>
 
@@ -363,7 +406,7 @@ export function ContactFooterSection({
               data-track-managed="true"
               data-track-label="Email Copy"
               data-track-event="email_copy"
-              className="flex w-full items-center justify-between rounded-2xl border border-[#fff4d8]/25 bg-[#120403] px-4 py-3 text-left transition hover:border-[#ef5530] active:scale-[0.985] lg:px-5 lg:py-4 cursor-pointer"
+              className="animate-tap-ring group/copy flex w-full items-center justify-between rounded-2xl border border-[#fff4d8]/25 bg-[#120403] px-4 py-3 text-left transition hover:border-[#ef5530] active:scale-[0.985] lg:px-5 lg:py-4 cursor-pointer"
             >
               <div>
                 <div className="font-[family-name:var(--font-display)] text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#e5a97c] lg:text-[10px]">
@@ -374,23 +417,46 @@ export function ContactFooterSection({
                 </div>
               </div>
               {copied ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[11px] font-bold text-[#fff4d8] lg:px-3 lg:py-1 lg:text-xs">
+                <span className="animate-pop-check inline-flex items-center gap-1 rounded-full bg-[#ef5530] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[11px] font-bold text-[#fff4d8] lg:px-3 lg:py-1 lg:text-xs">
                   <Check className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
                   Copied
                 </span>
               ) : (
-                <Copy className="h-4 w-4 text-[#e5a97c]" />
+                <Copy className="h-4 w-4 text-[#e5a97c] transition-transform duration-200 group-hover/copy:scale-110 group-hover/copy:rotate-6" />
               )}
             </button>
 
             {/* Direct Lead Capture Form + Mailto / Copy Fallbacks */}
             <form
               data-gsap-pop
+              noValidate
               onSubmit={handleSubmitLead}
-              className="relative space-y-2 rounded-2xl border border-[#fff4d8]/20 bg-[#120403]/90 p-3.5 lg:space-y-2.5 lg:p-4"
+              className={cn(
+                "relative space-y-2 rounded-2xl border border-[#fff4d8]/20 bg-[#120403]/90 p-3.5 transition-all duration-200 focus-within:border-[#ef5530]/80 focus-within:shadow-[0_0_28px_-10px_rgba(239,85,48,0.45)] lg:space-y-2.5 lg:p-4",
+                formShake && "animate-form-shake",
+              )}
             >
-              <div className="font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#e5a97c] lg:text-[11px]">
-                Quick Note to Shaurya
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-[family-name:var(--font-display)] text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#e5a97c] lg:text-[11px]">
+                  Quick Note to Shaurya
+                </div>
+                <span
+                  key={isNoteReady ? "ready" : "draft"}
+                  className={cn(
+                    "animate-pop-check inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider",
+                    isNoteReady
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+                      : "bg-[#fff4d8]/10 text-[#fcecd3]/65 border border-[#fff4d8]/15",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "h-1.5 w-1.5 rounded-full",
+                      isNoteReady ? "bg-emerald-400 animate-pulse motion-reduce:animate-none" : "bg-[#e5a97c]/60",
+                    )}
+                  />
+                  {isNoteReady ? "Ready" : "Drafting"}
+                </span>
               </div>
 
               <input
@@ -413,7 +479,7 @@ export function ContactFooterSection({
                   onChange={(e) => setSenderName(e.target.value)}
                   placeholder="Your name"
                   aria-label="Your name"
-                  className="w-full rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3.5 py-2 text-xs text-[#fff4d8] placeholder:text-[#fcecd3]/45 focus:border-[#ef5530] focus:outline-none"
+                  className="w-full rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3.5 py-2 text-xs text-[#fff4d8] placeholder:text-[#fcecd3]/45 transition-all duration-150 focus:-translate-y-[1px] focus:border-[#ef5530] focus:outline-none"
                 />
                 <input
                   type="text"
@@ -423,7 +489,7 @@ export function ContactFooterSection({
                   onChange={(e) => setContactInfo(e.target.value)}
                   placeholder="Email or @instagram"
                   aria-label="Your email or @instagram handle"
-                  className="w-full rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3 py-2 text-[11px] text-[#fff4d8] placeholder:text-[#fcecd3]/45 focus:border-[#ef5530] focus:outline-none lg:px-3.5 lg:text-xs"
+                  className="w-full rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3 py-2 text-[11px] text-[#fff4d8] placeholder:text-[#fcecd3]/45 transition-all duration-150 focus:-translate-y-[1px] focus:border-[#ef5530] focus:outline-none lg:px-3.5 lg:text-xs"
                 />
               </div>
 
@@ -434,7 +500,7 @@ export function ContactFooterSection({
                 onChange={(e) => setCompanyInfo(e.target.value)}
                 placeholder="Company / role (optional)"
                 aria-label="Company or role (optional)"
-                className="w-full rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3.5 py-2 text-xs text-[#fff4d8] placeholder:text-[#fcecd3]/45 focus:border-[#ef5530] focus:outline-none"
+                className="w-full rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3.5 py-2 text-xs text-[#fff4d8] placeholder:text-[#fcecd3]/45 transition-all duration-150 focus:-translate-y-[1px] focus:border-[#ef5530] focus:outline-none"
               />
 
               <textarea
@@ -445,7 +511,7 @@ export function ContactFooterSection({
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="Write a brief internship / project note..."
                 aria-label="Message note"
-                className="w-full resize-none rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3.5 py-2 text-xs text-[#fff4d8] placeholder:text-[#fcecd3]/45 focus:border-[#ef5530] focus:outline-none"
+                className="w-full resize-none rounded-xl border border-[#fff4d8]/20 bg-[#1e0806] px-3.5 py-2 text-xs text-[#fff4d8] placeholder:text-[#fcecd3]/45 transition-all duration-150 focus:-translate-y-[1px] focus:border-[#ef5530] focus:outline-none"
               />
 
               {submitStatus.kind === "success" ? (
@@ -474,7 +540,7 @@ export function ContactFooterSection({
                   disabled={submitPhase !== "idle"}
                   aria-live="polite"
                   className={cn(
-                    "relative inline-flex h-8 min-w-[132px] flex-1 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border px-3 font-[family-name:var(--font-display)] text-[10px] font-bold transition-colors duration-300 disabled:cursor-default lg:h-9 lg:min-w-[144px] lg:flex-none lg:gap-1.5 lg:px-4 lg:text-xs cursor-pointer",
+                    "animate-tap-ring group/submit relative inline-flex h-8 min-w-[132px] flex-1 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border px-3 font-[family-name:var(--font-display)] text-[10px] font-bold transition-colors duration-300 disabled:cursor-default lg:h-9 lg:min-w-[144px] lg:flex-none lg:gap-1.5 lg:px-4 lg:text-xs cursor-pointer",
                     submitPhase === "idle"
                       ? "border-[#ef5530] bg-[#ef5530] text-[#fff4d8] hover:bg-[#ff6944]"
                       : submitPhase === "loading"
@@ -506,7 +572,7 @@ export function ContactFooterSection({
                       </>
                     ) : (
                       <>
-                        <Send className="h-3 w-3 shrink-0 lg:h-3.5 lg:w-3.5" />
+                        <Send className="h-3 w-3 shrink-0 transition-transform duration-200 group-hover/submit:translate-x-0.5 group-hover/submit:-translate-y-0.5 group-hover/submit:-rotate-12 lg:h-3.5 lg:w-3.5" />
                         <span>Send Note</span>
                       </>
                     )}
@@ -518,24 +584,24 @@ export function ContactFooterSection({
                   data-track-managed="true"
                   data-track-label="Email Send"
                   data-track-event="email_compose"
-                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#fff4d8]/25 bg-transparent px-2.5 font-[family-name:var(--font-display)] text-[10px] font-semibold text-[#fcecd3] transition hover:border-[#ef5530] lg:h-9 lg:flex-none lg:gap-1.5 lg:px-4 lg:text-xs cursor-pointer"
+                  className="group/compose inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#fff4d8]/25 bg-transparent px-2.5 font-[family-name:var(--font-display)] text-[10px] font-semibold text-[#fcecd3] transition hover:border-[#ef5530] active:scale-95 lg:h-9 lg:flex-none lg:gap-1.5 lg:px-4 lg:text-xs cursor-pointer"
                 >
-                  <Mail className="h-3 w-3 shrink-0 lg:h-3.5 lg:w-3.5" />
+                  <Mail className="h-3 w-3 shrink-0 transition-transform duration-200 group-hover/compose:-translate-y-0.5 group-hover/compose:-rotate-6 lg:h-3.5 lg:w-3.5" />
                   <span>Compose Email</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleCopyPitch}
-                  className="inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#fff4d8]/25 bg-transparent px-2.5 font-[family-name:var(--font-display)] text-[10px] font-semibold text-[#fcecd3] transition hover:border-[#ef5530] lg:h-9 lg:flex-none lg:gap-1.5 lg:px-4 lg:text-xs cursor-pointer"
+                  className="group/copynote inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#fff4d8]/25 bg-transparent px-2.5 font-[family-name:var(--font-display)] text-[10px] font-semibold text-[#fcecd3] transition hover:border-[#ef5530] active:scale-95 lg:h-9 lg:flex-none lg:gap-1.5 lg:px-4 lg:text-xs cursor-pointer"
                 >
                   {noteCopied ? (
                     <>
-                      <Check className="h-3 w-3 shrink-0 text-[#ef5530] lg:h-3.5 lg:w-3.5" />
+                      <Check className="animate-pop-check h-3 w-3 shrink-0 text-[#ef5530] lg:h-3.5 lg:w-3.5" />
                       <span>Note Copied!</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3 w-3 shrink-0 lg:h-3.5 lg:w-3.5" />
+                      <Copy className="h-3 w-3 shrink-0 transition-transform duration-200 group-hover/copynote:scale-110 group-hover/copynote:rotate-6 lg:h-3.5 lg:w-3.5" />
                       <span>Copy Formatted Note</span>
                     </>
                   )}
@@ -606,13 +672,23 @@ export function ContactFooterSection({
           <p className="font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e5a97c] lg:text-[11px]">
             SOFTWARE SYSTEMS · 3D WEBGL · AI &amp; DATA · VERILOG RTL
           </p>
-          <div className="mt-2 font-condensed text-[clamp(3.2rem,13.5vw,12rem)] uppercase tracking-[-0.02em] leading-[0.84] text-[#fff4d8] select-none">
-            SHAURYA BHATIA
+          <div
+            data-gsap-scrub-scale
+            className="mt-2 font-condensed text-[clamp(3.2rem,13.5vw,12rem)] uppercase tracking-[-0.02em] leading-[0.84] text-[#fff4d8] will-change-transform select-none"
+          >
+            <span className="inline-block transition-transform duration-500 hover:scale-[1.015]">
+              SHAURYA BHATIA
+            </span>
           </div>
         </div>
 
         {/* Bottom Architectural Metadata + BACK TO TOP Circle (AURELLO + ARCA Footer) */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-[#fff4d8]/20 pt-6 font-[family-name:var(--font-display)] text-xs text-[#fcecd3]/85 md:flex-row">
+        <div className="relative mt-8 flex flex-col items-center justify-between gap-4 pt-6 font-[family-name:var(--font-display)] text-xs text-[#fcecd3]/85 md:flex-row">
+          <span
+            data-gsap-line
+            className="absolute top-0 right-0 left-0 h-px origin-left bg-[#fff4d8]/20"
+            aria-hidden="true"
+          />
           <div>
             <div>2026 © {IDENTITY.name}</div>
             <div className="text-[11px] text-[#e5a97c]">
@@ -621,16 +697,16 @@ export function ContactFooterSection({
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-5 uppercase">
-            <a href="#about" className="hover:text-[#ef5530]">
+            <a href="#about" className="link-underline hover:text-[#ef5530]">
               About
             </a>
-            <a href="#stack" className="hover:text-[#ef5530]">
+            <a href="#stack" className="link-underline hover:text-[#ef5530]">
               Stack
             </a>
-            <a href="#credentials" className="hover:text-[#ef5530]">
+            <a href="#credentials" className="link-underline hover:text-[#ef5530]">
               Certs
             </a>
-            <a href="#directory" className="hover:text-[#ef5530]">
+            <a href="#directory" className="link-underline hover:text-[#ef5530]">
               Projects
             </a>
           </div>
@@ -641,7 +717,7 @@ export function ContactFooterSection({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#fff4d8]/25 bg-[#120403] text-[#fff4d8] transition hover:bg-[#ef5530]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#fff4d8]/25 bg-[#120403] text-[#fff4d8] transition-all duration-150 hover:-translate-y-1 hover:scale-105 hover:bg-[#ef5530] active:scale-95"
             >
               <GitHubIcon className="h-4 w-4" />
             </a>
@@ -650,7 +726,7 @@ export function ContactFooterSection({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#fff4d8]/25 bg-[#120403] text-[#fff4d8] transition hover:bg-[#ef5530]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#fff4d8]/25 bg-[#120403] text-[#fff4d8] transition-all duration-150 hover:-translate-y-1 hover:scale-105 hover:bg-[#ef5530] active:scale-95"
             >
               <LinkedInIcon className="h-4 w-4" />
             </a>
@@ -659,7 +735,7 @@ export function ContactFooterSection({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#fff4d8]/25 bg-[#120403] text-[#fff4d8] transition hover:bg-[#ef5530]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#fff4d8]/25 bg-[#120403] text-[#fff4d8] transition-all duration-150 hover:-translate-y-1 hover:scale-105 hover:bg-[#ef5530] active:scale-95"
             >
               <InstagramIcon className="h-4 w-4" />
             </a>
@@ -671,7 +747,7 @@ export function ContactFooterSection({
                 <span data-magnetic-text className="inline-block will-change-transform">
                   BACK TO TOP
                 </span>
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#fff4d8]/40 transition-transform duration-300 group-hover:-translate-y-1 group-hover:border-[#ef5530]">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#fff4d8]/40 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:scale-105 group-hover:border-[#ef5530]">
                   <ArrowUp className="h-4 w-4" />
                 </span>
               </a>
@@ -685,14 +761,15 @@ export function ContactFooterSection({
         href="#directory"
         aria-hidden={hideFloatingCta}
         tabIndex={hideFloatingCta ? -1 : 0}
-        className={`fixed right-4 bottom-4 z-30 hidden items-center gap-3 rounded-xl border border-[#fff4d8]/30 bg-[#120403]/95 px-4 py-2.5 font-[family-name:var(--font-display)] text-xs font-semibold text-[#fff4d8] shadow-2xl backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ef5530] xl:inline-flex ${
+        className={`group/float star-portal-pill fixed right-4 bottom-4 z-30 hidden items-center gap-3 overflow-hidden rounded-xl border border-[#fff4d8]/30 bg-[#120403]/95 px-4 py-2.5 font-[family-name:var(--font-display)] text-xs font-semibold text-[#fff4d8] shadow-2xl backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ef5530] xl:inline-flex ${
           hideFloatingCta
             ? "pointer-events-none translate-y-4 opacity-0"
             : "translate-y-0 opacity-100"
         }`}
       >
-        <span>Browse Directory</span>
-        <ArrowRight className="h-3.5 w-3.5" />
+        <span aria-hidden="true" className="star-portal-pill__sheen" />
+        <span className="relative z-10">Browse Directory</span>
+        <ArrowRight className="relative z-10 h-3.5 w-3.5 transition-transform duration-200 group-hover/float:translate-x-1" />
       </a>
     </footer>
   );

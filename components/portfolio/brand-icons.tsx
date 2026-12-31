@@ -177,7 +177,7 @@ export function TechLogoMark({
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
           <circle cx="32" cy="32" r="4.5" fill="#61DAFB" />
-          <g fill="none" stroke="#61DAFB" strokeWidth="2.6">
+          <g className="react-orbit-group" fill="none" stroke="#61DAFB" strokeWidth="2.6">
             <ellipse cx="32" cy="32" rx="23" ry="9" />
             <ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(60 32 32)" />
             <ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(120 32 32)" />
@@ -195,7 +195,14 @@ export function TechLogoMark({
     case "threejs":
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-          <g fill="none" stroke="#FFF4D8" strokeWidth="2.4" strokeLinejoin="round">
+          <g
+            fill="none"
+            stroke="#FFF4D8"
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+            style={{ transformOrigin: "32px 32px" }}
+            className="transition-transform duration-300 group-hover:scale-105 group-hover:rotate-12"
+          >
             <polygon points="12,12 52,22 22,52" />
             <polygon points="22,22 44,28 28,44" stroke="#EF5530" />
             <line x1="12" y1="12" x2="28" y2="44" />
@@ -258,7 +265,7 @@ export function TechLogoMark({
             stroke="#FFF4D8"
             strokeWidth="2"
           />
-          <g stroke="#FFF4D8" strokeWidth="2.4" strokeLinecap="round">
+          <g className="rtl-chip-pin" stroke="#FFF4D8" strokeWidth="2.4" strokeLinecap="round">
             <line x1="24" y1="8" x2="24" y2="16" />
             <line x1="32" y1="8" x2="32" y2="16" />
             <line x1="40" y1="8" x2="40" y2="16" />
@@ -288,11 +295,11 @@ export function TechLogoMark({
     case "pandas":
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-          <rect x="17" y="10" width="6" height="16" rx="1.5" fill="#FFF4D8" />
-          <rect x="17" y="34" width="6" height="20" rx="1.5" fill="#FFF4D8" />
-          <rect x="29" y="10" width="6" height="44" rx="1.5" fill="#EF5530" />
-          <rect x="41" y="18" width="6" height="16" rx="1.5" fill="#E5A97C" />
-          <rect x="41" y="42" width="6" height="12" rx="1.5" fill="#FFF4D8" />
+          <rect x="17" y="10" width="6" height="16" rx="1.5" fill="#FFF4D8" className="pandas-bar" />
+          <rect x="17" y="34" width="6" height="20" rx="1.5" fill="#FFF4D8" className="pandas-bar" style={{ animationDelay: "120ms" }} />
+          <rect x="29" y="10" width="6" height="44" rx="1.5" fill="#EF5530" className="pandas-bar" style={{ animationDelay: "220ms" }} />
+          <rect x="41" y="18" width="6" height="16" rx="1.5" fill="#E5A97C" className="pandas-bar" style={{ animationDelay: "320ms" }} />
+          <rect x="41" y="42" width="6" height="12" rx="1.5" fill="#FFF4D8" className="pandas-bar" style={{ animationDelay: "420ms" }} />
         </svg>
       );
     default:
@@ -380,9 +387,10 @@ export function ProjectLivePreview({
             : "scale-[1.015] opacity-0"
         }`}
       />
-      <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#120403]/70 via-transparent to-transparent" />
-      <span className="pointer-events-none absolute right-2.5 bottom-2.5 z-20 rounded-full border border-[#fff4d8]/30 bg-[#120403]/92 px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[#fff4d8]">
-        Live UI Snapshot
+      <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#120403]/70 via-transparent to-transparent transition-opacity duration-300 group-hover/img:opacity-90" />
+      <span className="pointer-events-none absolute right-2.5 bottom-2.5 z-20 inline-flex items-center gap-1.5 rounded-full border border-[#fff4d8]/30 bg-[#120403]/92 px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[#fff4d8] transition-all duration-300 group-hover/img:-translate-y-0.5 group-hover/img:border-[#ef5530]/75">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#ef5530] animate-pulse motion-reduce:animate-none" />
+        <span>Live UI Snapshot</span>
       </span>
     </div>
   );
@@ -402,19 +410,28 @@ export function ProjectCardArt({ id }: { id: string }) {
         />
         <div className="relative z-10 flex h-full flex-col justify-between font-mono text-[10px] text-[#fff4d8]">
           <div className="flex items-center justify-between gap-1">
-            <span className="rounded bg-[#ef5530] px-1.5 py-0.5 text-[9px] font-bold text-[#fff4d8]">
-              ★ FLAGSHIP #1
+            <span className="inline-flex items-center gap-1 rounded bg-[#ef5530] px-1.5 py-0.5 text-[9px] font-bold text-[#fff4d8]">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#fff4d8] opacity-85" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#fff4d8]" />
+              </span>
+              <span>FLAGSHIP #1</span>
             </span>
             <span className="text-[#e5a97c]">FIREBASE + AI</span>
           </div>
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-[#fff4d8]/20 bg-[#160504]/88 px-2.5 py-1.5">
-            <div>
-              <div className="text-[8px] text-[#e5a97c]">SAFE BUNK ENGINE</div>
-              <div className="text-xs font-bold text-[#fff4d8]">84.2% SAFE · +14</div>
+          <div className="space-y-1.5 rounded-lg border border-[#fff4d8]/20 bg-[#160504]/88 px-2.5 py-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <div className="text-[8px] text-[#e5a97c]">SAFE BUNK ENGINE</div>
+                <div className="text-xs font-bold text-[#fff4d8]">84.2% SAFE · +14</div>
+              </div>
+              <span className="rounded bg-[#fff4d8] px-1.5 py-0.5 text-[8.5px] font-bold text-[#160504]">
+                92 TESTS
+              </span>
             </div>
-            <span className="rounded bg-[#fff4d8] px-1.5 py-0.5 text-[8.5px] font-bold text-[#160504]">
-              92 TESTS
-            </span>
+            <div className="h-1 w-full overflow-hidden rounded-full bg-[#fff4d8]/15">
+              <div className="loan-bar-fill h-full w-[84.2%] rounded-full bg-[#ef5530]" />
+            </div>
           </div>
         </div>
       </div>
@@ -441,7 +458,7 @@ export function ProjectCardArt({ id }: { id: string }) {
               <polygon points="122,36 158,36 245,110 35,110" />
             </clipPath>
           </defs>
-          <line x1="0" y1="36" x2="280" y2="36" stroke="#ef5530" strokeWidth="1" strokeDasharray="4 4" />
+          <line x1="0" y1="36" x2="280" y2="36" stroke="#ef5530" strokeWidth="1" strokeDasharray="4 4" className="animate-pulse motion-reduce:animate-none" />
           <polygon points="122,36 158,36 245,110 35,110" fill="#731e17" />
           <g clipPath="url(#velora-road-clip)">
             <line
@@ -452,10 +469,11 @@ export function ProjectCardArt({ id }: { id: string }) {
               stroke="#fff4d8"
               strokeWidth="2"
               strokeDasharray="7 7"
+              className="velora-center-dash"
             />
           </g>
-          <path d="M18 36 Q72 10 120 36" stroke="#e5a97c" strokeWidth="1.5" fill="none" />
-          <path d="M162 36 Q210 14 264 36" stroke="#ef5530" strokeWidth="1.5" fill="none" />
+          <path d="M18 36 Q72 10 120 36" stroke="#e5a97c" strokeWidth="1.5" fill="none" className="velora-bridge-cable" />
+          <path d="M162 36 Q210 14 264 36" stroke="#ef5530" strokeWidth="1.5" fill="none" className="velora-bridge-cable" />
         </svg>
         <div className="relative z-10 flex h-full flex-col justify-between font-mono text-[10px] text-[#fff4d8]">
           <div className="flex items-center justify-between">
@@ -487,21 +505,27 @@ export function ProjectCardArt({ id }: { id: string }) {
         />
         <div className="relative z-10 flex h-full flex-col justify-between font-mono text-[10px] text-[#fff4d8]">
           <div className="flex items-center justify-between">
-            <span className="rounded bg-[#e5a97c] px-1.5 py-0.5 text-[9px] font-bold text-[#160504]">
+            <span className="badge-glint rounded bg-[#e5a97c] px-1.5 py-0.5 text-[9px] font-bold text-[#160504]">
               GEMINI VISION
             </span>
             <span className="text-[#ef5530]">XSS-SAFE</span>
           </div>
           <div className="grid grid-cols-3 gap-1.5 text-center">
-            <div className="rounded-lg border border-[#fff4d8]/15 bg-[#160504]/80 py-1.5">
+            <div className="lifeos-cell rounded-lg border border-[#fff4d8]/15 bg-[#160504]/80 py-1.5">
               <div className="text-[8px] text-[#e5a97c]">FOCUS</div>
               <div className="text-xs font-bold">25:00</div>
             </div>
-            <div className="rounded-lg border border-[#fff4d8]/15 bg-[#160504]/80 py-1.5">
+            <div
+              className="lifeos-cell rounded-lg border border-[#fff4d8]/15 bg-[#160504]/80 py-1.5"
+              style={{ animationDelay: "260ms" }}
+            >
               <div className="text-[8px] text-[#e5a97c]">STREAK</div>
               <div className="text-xs font-bold">7-DAY</div>
             </div>
-            <div className="rounded-lg border border-[#fff4d8]/15 bg-[#160504]/80 py-1.5">
+            <div
+              className="lifeos-cell rounded-lg border border-[#fff4d8]/15 bg-[#160504]/80 py-1.5"
+              style={{ animationDelay: "520ms" }}
+            >
               <div className="text-[8px] text-[#e5a97c]">INR ₹</div>
               <div className="text-xs font-bold">BUDGET</div>
             </div>
@@ -533,13 +557,13 @@ export function ProjectCardArt({ id }: { id: string }) {
               { name: "SBI", w: "68%" },
               { name: "HDFC", w: "80%" },
               { name: "ICICI", w: "86%" },
-            ].map((b) => (
+            ].map((b, idx) => (
               <div key={b.name} className="flex items-center gap-2">
                 <span className="w-9 text-[9px] text-[#fcecd3]/80">{b.name}</span>
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#fff4d8]/15">
                   <div
-                    className="h-full rounded-full bg-[#ef5530]"
-                    style={{ width: b.w }}
+                    className="loan-bar-fill h-full rounded-full bg-[#ef5530]"
+                    style={{ width: b.w, animationDelay: `${idx * 110}ms` }}
                   />
                 </div>
               </div>
@@ -570,7 +594,7 @@ export function ProjectCardArt({ id }: { id: string }) {
           <div className="rounded-lg border border-[#fff4d8]/15 bg-[#160504]/85 p-2">
             <div className="flex items-center justify-between text-[9px] text-[#e5a97c]">
               <span>SEVA CUSTOMIZER</span>
-              <span>WHATSAPP ORDER ✓</span>
+              <span className="text-[#fff4d8]">WHATSAPP ORDER ✓</span>
             </div>
             <div className="mt-1 text-xs font-bold text-[#fff4d8]">
               Thakurji Poshak Atelier
@@ -593,7 +617,7 @@ export function ProjectCardArt({ id }: { id: string }) {
         />
         <div className="relative z-10 flex h-full flex-col justify-between font-mono text-[10px] text-[#fff4d8]">
           <div className="flex items-center justify-between">
-            <span className="rounded bg-[#ef5530] px-1.5 py-0.5 text-[9px] font-bold">
+            <span className="badge-glint rounded bg-[#ef5530] px-1.5 py-0.5 text-[9px] font-bold">
               CUSTOMER SITE
             </span>
             <span className="text-[#e5a97c]">NEXT.JS 16</span>
@@ -601,7 +625,7 @@ export function ProjectCardArt({ id }: { id: string }) {
           <div className="rounded-lg border border-[#fff4d8]/15 bg-[#160504]/85 p-2">
             <div className="flex items-center justify-between text-[9px] text-[#e5a97c]">
               <span>WHATSAPP + BLOB</span>
-              <span>ADMIN ✓</span>
+              <span className="text-[#fff4d8]">ADMIN ✓</span>
             </div>
             <div className="mt-1 text-xs font-bold text-[#fff4d8]">
               Avni Sharma · Crochet

@@ -181,6 +181,8 @@ assert.equal(EDUCATION.length, 2);
 assert.equal(FEATURED_PROJECTS.length, 5);
 assert.equal(FEATURED_PROJECTS[0]?.id, "attendx");
 assert.equal(FEATURED_PROJECTS[0]?.isFlagship, true);
+assert.equal(FEATURED_PROJECTS[1]?.id, "loanemi-pro");
+assert.equal(FEATURED_PROJECTS[1]?.isTopProject, true);
 assert.ok(projectsSrc.includes("FlagshipSpotlightCard"));
 assert.ok(CUSTOMER_WEBSITES.length >= 2);
 assert.ok(
@@ -231,9 +233,9 @@ assert.deepEqual(
   FEATURED_PROJECTS.map((p) => p.liveUrl),
   [
     "https://attendx-beta-rosy.vercel.app/",
+    "https://loan-approval-prediction-system-pi.vercel.app/",
     "https://velora-liard-zeta.vercel.app/",
     "https://shauryabhatia21.github.io/lifeos-ai/",
-    "https://loan-approval-prediction-system-pi.vercel.app/",
     "https://braj-poshak-studio.vercel.app/",
   ],
 );

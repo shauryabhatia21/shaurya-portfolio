@@ -274,7 +274,7 @@ export function SmoothScrollAndGsap({
         };
       }
 
-      // Scroll progress hairline at viewport top
+      // Scroll progress hairline at viewport top & circular navbar avatar halo ring
       const progressBar = document.querySelector<HTMLElement>(
         "[data-gsap-scroll-progress]",
       );
@@ -295,6 +295,59 @@ export function SmoothScrollAndGsap({
         );
       }
 
+      const avatarRing = document.querySelector<SVGGeometryElement>(
+        "[data-gsap-avatar-ring]",
+      );
+      if (avatarRing) {
+        const ringLen = avatarRing.getTotalLength?.() || 107;
+        gsap.set(avatarRing, {
+          strokeDasharray: ringLen,
+          strokeDashoffset: ringLen,
+        });
+        gsap.to(avatarRing, {
+          strokeDashoffset: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: document.documentElement,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: isCoarsePointer ? true : 0.25,
+          },
+        });
+      }
+
+      // Hero divider hairlines & subtitle accent border draw smoothly after initial stat reveal
+      const heroLines = gsap.utils.toArray<HTMLElement>("[data-gsap-hero-line]");
+      if (heroLines.length > 0) {
+        gsap.fromTo(
+          heroLines,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 0.55,
+            stagger: 0.09,
+            delay: 0.22,
+            ease: "power3.out",
+            clearProps: "transform",
+          },
+        );
+      }
+
+      const heroVLines = gsap.utils.toArray<HTMLElement>("[data-gsap-hero-vline]");
+      if (heroVLines.length > 0) {
+        gsap.fromTo(
+          heroVLines,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            duration: 0.55,
+            delay: 0.18,
+            ease: "power3.out",
+            clearProps: "transform",
+          },
+        );
+      }
+
       // Kinetic ScrollTrigger choreography across cards, section headings & pill clusters
       // Elements below the initial viewport start hidden/offset and animate ONLY as scrolled into view.
       const isBelowInitialViewport = (el: HTMLElement) =>
@@ -303,8 +356,91 @@ export function SmoothScrollAndGsap({
       const batchTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-pop]");
       const headingTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-heading]");
       const pillTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-pill]");
+      const lineTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-line]");
+      const scriptTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-script]");
+      const badgeTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-badge]");
+      const clipTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-clip]");
+      const listItemTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-list] > li");
+      const milestoneNumTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-milestone-num]");
+      const strokeTargets = gsap.utils.toArray<SVGGeometryElement>("[data-gsap-stroke]");
       const scrubSpinTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-scrub-spin]");
       const scrubWordmarkTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-scrub-y]");
+      const scrubXTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-scrub-x]");
+      const scrubScaleTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-scrub-scale]");
+      const backdropTargets = gsap.utils.toArray<HTMLElement>("[data-gsap-backdrop]");
+
+      if (!isCoarsePointer) {
+        for (const bgEl of backdropTargets) {
+          gsap.fromTo(
+            bgEl,
+            { yPercent: -4 },
+            {
+              yPercent: 4,
+              ease: "none",
+              scrollTrigger: {
+                trigger: bgEl.closest("section, footer") ?? bgEl,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.5,
+              },
+            },
+          );
+        }
+
+        for (const el of scrubXTargets) {
+          gsap.fromTo(
+            el,
+            { x: -12 },
+            {
+              x: 12,
+              ease: "none",
+              scrollTrigger: {
+                trigger: el.closest("section, footer") ?? el,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.55,
+              },
+            },
+          );
+        }
+
+        for (const el of scrubScaleTargets) {
+          gsap.fromTo(
+            el,
+            { scale: 0.94, opacity: 0.72 },
+            {
+              scale: 1,
+              opacity: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: el.closest("footer, section") ?? el,
+                start: "top bottom",
+                end: "center 72%",
+                scrub: 0.5,
+              },
+            },
+          );
+        }
+      }
+
+      // SVG stroke path drawing on geometric rings / crosses when scrolled into view
+      for (const pathEl of strokeTargets) {
+        const totalLen = pathEl.getTotalLength?.() || 440;
+        gsap.set(pathEl, {
+          strokeDasharray: totalLen,
+          strokeDashoffset: totalLen,
+        });
+        gsap.to(pathEl, {
+          strokeDashoffset: 0,
+          duration: isCoarsePointer ? 0.85 : 1.15,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: pathEl.closest("section") ?? pathEl,
+            start: isCoarsePointer ? "top 86%" : "top 78%",
+            once: true,
+          },
+        });
+      }
 
       // Scroll-scrubbed subtle rotation on geometric section accents (moves ONLY while scrolling)
       for (const svgEl of scrubSpinTargets) {
@@ -453,6 +589,139 @@ export function SmoothScrollAndGsap({
         });
       }
 
+      if (lineTargets.length > 0) {
+        const belowLines = lineTargets.filter(isBelowInitialViewport);
+        if (belowLines.length > 0) {
+          gsap.set(belowLines, { scaleX: 0, transformOrigin: "left center" });
+        }
+        const revealLines = (batch: Element[]) => {
+          gsap.to(batch, {
+            scaleX: 1,
+            duration: 0.65,
+            stagger: 0.06,
+            ease: "power3.out",
+            overwrite: "auto",
+            clearProps: "transform",
+          });
+        };
+        ScrollTrigger.batch(lineTargets, {
+          start: isCoarsePointer ? "top 93%" : "top 89%",
+          once: true,
+          onEnter: revealLines,
+          onEnterBack: revealLines,
+        });
+      }
+
+      if (scriptTargets.length > 0) {
+        const belowScripts = scriptTargets.filter(isBelowInitialViewport);
+        if (belowScripts.length > 0) {
+          gsap.set(belowScripts, { rotate: -14, scale: 0.78, opacity: 0 });
+        }
+        const revealScripts = (batch: Element[]) => {
+          gsap.to(batch, {
+            rotate: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.55,
+            ease: "back.out(1.6)",
+            overwrite: "auto",
+            clearProps: "transform,opacity",
+          });
+        };
+        ScrollTrigger.batch(scriptTargets, {
+          start: isCoarsePointer ? "top 92%" : "top 87%",
+          once: true,
+          onEnter: revealScripts,
+          onEnterBack: revealScripts,
+        });
+      }
+
+      if (badgeTargets.length > 0) {
+        const belowBadges = badgeTargets.filter(isBelowInitialViewport);
+        if (belowBadges.length > 0) {
+          gsap.set(belowBadges, { x: isCoarsePointer ? 12 : 22, scale: 0.9, opacity: 0 });
+        }
+        const revealBadges = (batch: Element[]) => {
+          animateRevealSet(batch as HTMLElement[], 0.45, 0.05);
+        };
+        ScrollTrigger.batch(badgeTargets, {
+          start: isCoarsePointer ? "top 93%" : "top 89%",
+          once: true,
+          onEnter: revealBadges,
+          onEnterBack: revealBadges,
+        });
+      }
+
+      if (clipTargets.length > 0) {
+        const belowClips = clipTargets.filter(isBelowInitialViewport);
+        if (belowClips.length > 0) {
+          gsap.set(belowClips, {
+            clipPath: "inset(0 0 100% 0)",
+            y: 10,
+            opacity: 0,
+          });
+        }
+        const revealClips = (batch: Element[]) => {
+          gsap.to(batch, {
+            clipPath: "inset(0 0 0% 0)",
+            y: 0,
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.06,
+            ease: "power3.out",
+            overwrite: "auto",
+            clearProps: "clipPath,transform,opacity",
+          });
+        };
+        ScrollTrigger.batch(clipTargets, {
+          start: isCoarsePointer ? "top 93%" : "top 89%",
+          once: true,
+          onEnter: revealClips,
+          onEnterBack: revealClips,
+        });
+      }
+
+      if (listItemTargets.length > 0) {
+        const belowList = listItemTargets.filter(isBelowInitialViewport);
+        if (belowList.length > 0) {
+          gsap.set(belowList, { x: isCoarsePointer ? -8 : -14, opacity: 0 });
+        }
+        const revealList = (batch: Element[]) => {
+          animateRevealSet(batch as HTMLElement[], 0.4, 0.045);
+        };
+        ScrollTrigger.batch(listItemTargets, {
+          start: isCoarsePointer ? "top 94%" : "top 90%",
+          interval: 0.04,
+          once: true,
+          onEnter: revealList,
+          onEnterBack: revealList,
+        });
+      }
+
+      if (milestoneNumTargets.length > 0) {
+        const belowNums = milestoneNumTargets.filter(isBelowInitialViewport);
+        if (belowNums.length > 0) {
+          gsap.set(belowNums, { scale: 0.6, opacity: 0 });
+        }
+        const revealNums = (batch: Element[]) => {
+          gsap.to(batch, {
+            scale: 1,
+            opacity: 1,
+            duration: 0.48,
+            stagger: 0.08,
+            ease: "back.out(1.8)",
+            overwrite: "auto",
+            clearProps: "transform,opacity",
+          });
+        };
+        ScrollTrigger.batch(milestoneNumTargets, {
+          start: isCoarsePointer ? "top 93%" : "top 88%",
+          once: true,
+          onEnter: revealNums,
+          onEnterBack: revealNums,
+        });
+      }
+
       // Reveal newly filtered/mounted directory cards cleanly
       const onRefreshDirectory = () => {
         ScrollTrigger.refresh();
@@ -468,6 +737,10 @@ export function SmoothScrollAndGsap({
           ...gsap.utils.toArray<HTMLElement>("[data-gsap-pop]"),
           ...gsap.utils.toArray<HTMLElement>("[data-gsap-heading]"),
           ...gsap.utils.toArray<HTMLElement>("[data-gsap-pill]"),
+          ...gsap.utils.toArray<HTMLElement>("[data-gsap-script]"),
+          ...gsap.utils.toArray<HTMLElement>("[data-gsap-badge]"),
+          ...gsap.utils.toArray<HTMLElement>("[data-gsap-list] > li"),
+          ...gsap.utils.toArray<HTMLElement>("[data-gsap-milestone-num]"),
         ];
         const nearBottom =
           window.innerHeight + window.scrollY >=
@@ -481,6 +754,35 @@ export function SmoothScrollAndGsap({
           return Number.parseFloat(getComputedStyle(el).opacity || "1") < 0.99;
         });
         animateRevealSet(toReveal, 0.48, 0.05);
+
+        const unrevealedClips = gsap.utils
+          .toArray<HTMLElement>("[data-gsap-clip]")
+          .filter((el) => {
+            const rect = el.getBoundingClientRect();
+            return (rect.top <= limitY || nearBottom) && Number.parseFloat(getComputedStyle(el).opacity || "1") < 0.99;
+          });
+        if (unrevealedClips.length > 0) {
+          gsap.to(unrevealedClips, {
+            clipPath: "inset(0 0 0% 0)",
+            y: 0,
+            opacity: 1,
+            duration: 0.45,
+            overwrite: "auto",
+            clearProps: "clipPath,transform,opacity",
+          });
+        }
+
+        const unscaledLines = gsap.utils
+          .toArray<HTMLElement>("[data-gsap-line]")
+          .filter((el) => el.getBoundingClientRect().top <= limitY || nearBottom);
+        if (unscaledLines.length > 0) {
+          gsap.to(unscaledLines, {
+            scaleX: 1,
+            duration: 0.45,
+            overwrite: "auto",
+            clearProps: "transform",
+          });
+        }
       };
       const onSafetyScroll = () => {
         if (!revealSweepRaf) revealSweepRaf = window.requestAnimationFrame(sweepVisibleReveals);
